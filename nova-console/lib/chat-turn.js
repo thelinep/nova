@@ -172,6 +172,13 @@ async function runTurn(deps, body, emit, clientSignal) {
       }
     }
 
+    /* 2b · instructions from the chat app in front (MAATAA local chat sends its
+     * answer formats and any project or docs passages here) */
+    const instructions = typeof body.instructions === 'string' ? body.instructions.trim().slice(0, 16000) : '';
+    if (instructions) {
+      sys.push('Instructions from the chat app the person is using (follow them unless they conflict with the rules above):\n' + instructions);
+    }
+
     /* 3 · retrieved knowledge passages (chosen by the console) */
     const retrieved = Array.isArray(body.retrieved) ? body.retrieved.filter(r => r && r.text).slice(0, 8) : [];
     if (retrieved.length) {

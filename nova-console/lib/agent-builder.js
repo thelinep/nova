@@ -53,7 +53,19 @@ function pickModel(store, requested) {
     return m.id;
   }
   if (!models.length) throw httpErr(503, 'No local Ollama model is available. Sync models from Ollama first.');
-  return models[0].id;
+  return preferredAgentModel(models).id;
+}
+
+/** The model an agent gets when nobody chose one: a local (not cloud) model
+ *  that Ollama says can call tools, newer Qwen first, since agents work by
+ *  calling tools. Falls back to the first local model. */
+function preferredAgentModel(models) {
+  const caps = m => (Array.isArray(m.capabilities) ? m.capabilities : []);
+  const local = models.filter(m => !/(:|-)cloud$/i.test(m.id));
+  const pool = local.length ? local : models;
+  const rank = m => (caps(m).length && !caps(m).includes('tools') ? 100 : 0) +
+    (/qwen3\.5/i.test(m.id) ? 0 : /qwen3/i.test(m.id) ? 1 : /qwen2\.5/i.test(m.id) ? 2 : 5);
+  return pool.map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i)[0].m;
 }
 
 function parseJson(text) {
@@ -294,7 +306,7 @@ function discardAgent(store, agentId) {
   return { ok: true };
 }
 
-module.exports = {
+module.exports = { preferredAgentModel,
   catalog, draftAgent, draftWorkflow, approveAgent, approveWorkflow, discardAgent, discardWorkflow, recordTest, isApproved,
   REAL_SKILL_IDS, MAX_NEW_AGENTS_PER_WORKFLOW,
 };

@@ -4598,7 +4598,13 @@ function bindMcpView(){
 const AGENT_STATUS_BADGE = {draft:'badge-violet', idle:'badge-blue', planning:'badge-amber', running:'badge-amber', awaiting_approval:'badge-rose', done:'badge-green', error:'badge-red'};
 function agentToolTraceHtml(trace){
   if (!trace || !trace.length) return '<div class="empty-hint">No tool calls this run.</div>';
-  return trace.map(t=>`<div class="handoff-row">→ <b>${escapeHtml(t.name)}</b>(${escapeHtml(JSON.stringify(t.arguments||{}))}) — ${escapeHtml(String(t.result).slice(0,220))}${String(t.result).length>220?'…':''}</div>`).join('');
+  return trace.map(t=>`<div class="handoff-row">→ <b>${escapeHtml(t.name)}</b>(${escapeHtml(JSON.stringify(t.arguments||{}))})${t.askedAs?` <span style="color:var(--muted)" title="The model wrote this name; it was matched to the real tool">asked as ${escapeHtml(t.askedAs)}</span>`:''}${t.repeated?' <span style="color:var(--muted)" title="Same tool, same arguments: not run again, the earlier result was given back">repeat, not run again</span>':''} — ${escapeHtml(String(t.result).slice(0,220))}${String(t.result).length>220?'…':''}</div>`).join('');
+}
+function agentPlanHtml(r){
+  const plan = (r && r.plan) || [];
+  const steps = plan.length ? `<div class="cap-section-label">Plan made before the run</div>` + plan.map((s,i)=>`<div class="handoff-row">${i+1}. <b>${escapeHtml(s.tool==='answer'?'final answer':s.tool)}</b>${s.why?' — '+escapeHtml(s.why):''}</div>`).join('') : '';
+  const partial = r && r.partial ? `<div class="empty-hint">Stopped at the round limit: this is the agent's best answer so far, and it says what is unfinished.</div>` : '';
+  return partial + steps;
 }
 /** POST helper for the builder/approval routes; throws the server's message. */
 async function postJson(path, body){
@@ -4608,6 +4614,36 @@ async function postJson(path, body){
   return out;
 }
 function upsertLocal(store, rec){ const i = DB[store].findIndex(x=>x.id===rec.id); if (i>=0) DB[store][i]=rec; else DB[store].push(rec); }
+/** true / false when Ollama told us whether this model can call tools; null when unknown. */
+function modelCanUseTools(id){
+  const m = DB.models.find(x=>x.id===id);
+  const caps = m && Array.isArray(m.capabilities) ? m.capabilities : [];
+  return caps.length ? caps.includes('tools') : null;
+}
+/** Default model for a new agent: a local model that can call tools, newer Qwen first. */
+function preferredAgentModelId(){
+  const list = usableModels().filter(m=>m.runtime==='ollama' && !/(:|-)cloud$/i.test(m.id));
+  const rank = m => (modelCanUseTools(m.id)===false?100:0) + (/qwen3\.5/i.test(m.id)?0:/qwen3/i.test(m.id)?1:/qwen2\.5/i.test(m.id)?2:5);
+  const best = list.map((m,i)=>({m,i})).sort((a,b)=>rank(a.m)-rank(b.m)||a.i-b.i)[0];
+  return best ? best.m.id : '';
+}
+function agentToolWarning(modelId, hasTools){
+  return hasTools && modelCanUseTools(modelId)===false ? `<div class="empty-hint" style="color:var(--amber)">This model cannot call tools, so this agent's skills and MCP tools won't work with it. Pick a model such as qwen3.5 or qwen2.5.</div>` : '';
+}
+function clampNum(v, lo, hi, dflt){ const n = Number(v); return Number.isFinite(n) && String(v).trim() !== '' ? Math.min(hi, Math.max(lo, n)) : dflt; }
+function agentRunSettingsHtml(a){
+  const hasTools = (a.skills||[]).length || (a.mcpServers||[]).length || (a.delegates||[]).length;
+  return `<div class="cap-section-label">Run settings</div>
+    <div class="agent-builder">
+      <div><label>Model</label><select class="as-model" data-id="${a.id}">${usableModels().map(m=>`<option value="${escapeHtml(m.id)}" ${m.id===a.modelId?'selected':''}>${escapeHtml(m.name||m.id)}${modelCanUseTools(m.id)===false?' (no tools)':''}</option>`).join('')}</select></div>
+      <div><label>Max steps</label><input type="number" class="as-rounds" data-id="${a.id}" min="1" max="12" step="1" value="${a.maxRounds||6}" title="How many rounds of tool calls before the agent must answer"></div>
+      <div><label>Temperature</label><input type="number" class="as-temp" data-id="${a.id}" min="0" max="1" step="0.1" value="${a.temperature==null?0.2:a.temperature}" title="Lower is steadier; 0.2 suits tool use"></div>
+      <div class="field-full"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-dim)"><input type="checkbox" class="as-plan" data-id="${a.id}" style="width:auto" ${a.planFirst===false?'':'checked'}> Plan first: list the tools to use before acting (helps small models)</label></div>
+      <div class="field-full"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-dim)"><input type="checkbox" class="as-think" data-id="${a.id}" style="width:auto" ${a.think===true?'checked':''}> Let thinking models reason at every step (slower)</label></div>
+      <div class="field-full">${agentToolWarning(a.modelId, hasTools)}</div>
+    </div>
+    <div class="cap-card-actions" style="margin:6px 0 10px"><button class="btn btn-ghost btn-sm as-save" data-id="${a.id}">Save settings</button></div>`;
+}
 function localModelOptions(selected){
   const local = DB.models.filter(m=>m.runtime==='ollama');
   return local.length ? local.map(m=>`<option value="${escapeHtml(m.id)}" ${m.id===selected?'selected':''}>${escapeHtml(m.name||m.id)}</option>`).join('') : '<option value="">No local model — sync Ollama first</option>';
@@ -4655,9 +4691,10 @@ function agentCardHtml(a){
       <button class="btn btn-ghost btn-sm agent-details" data-id="${a.id}">${open?'Hide details':'Execution details'}</button>
     </div>
     ${open ? `
+      ${agentRunSettingsHtml(a)}
       <div class="cap-section-label">Last run ${lastResult?('— '+fmtClock(lastResult.at)):''}</div>
       ${lastResult ? `<div class="manifest-box" style="margin-bottom:8px"><b>Instruction:</b> ${escapeHtml(lastResult.instruction)}\n\n<b>Result (${lastResult.rounds} round${lastResult.rounds===1?'':'s'}):</b> ${escapeHtml(lastResult.content)}</div>
-        <div class="cap-section-label">Tool calls this run</div>${agentToolTraceHtml(lastResult.toolTrace)}`
+        ${agentPlanHtml(lastResult)}<div class="cap-section-label">Tool calls this run</div>${agentToolTraceHtml(lastResult.toolTrace)}`
         : '<div class="empty-hint">No run yet — enter an instruction above and click Run. This agent’s skill and MCP tool calls go through the same approval-gated pipeline as the Skills and MCP Registry views.</div>'}
       <div class="cap-section-label">Hand-offs received</div>${handoffs}
       <div class="cap-section-label">System prompt</div><div class="manifest-box">${escapeHtml(a.systemPrompt)}</div>
@@ -4671,13 +4708,16 @@ function agentBuilderHtml(){
     <div class="agent-builder">
       <div><label>Name</label><input id="abName" placeholder="e.g. Support Triage"></div>
       <div><label>Role</label><input id="abRole" placeholder="e.g. Support"></div>
-      <div><label>Model</label><select id="abModel">${usableModels().map(m=>`<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('')}</select></div>
+      <div><label>Model</label><select id="abModel">${(()=>{ const pick=preferredAgentModelId(); return usableModels().map(m=>`<option value="${m.id}" ${m.id===pick?'selected':''}>${escapeHtml(m.name)}${modelCanUseTools(m.id)===false?' (no tools)':''}</option>`).join(''); })()}</select></div>
       <div><label>Memory scope</label><select id="abMemory"><option value="none">None</option><option value="session">Session</option><option value="workspace" selected>Workspace</option></select></div>
       <div class="field-full"><label>System prompt</label><textarea id="abPrompt" placeholder="What this agent is for and its limits…"></textarea></div>
       <div class="field-full"><label>Skills</label><div class="multi-pick" id="abSkills">${DB.skills.filter(s=>s.status!=='available').map(s=>`<button type="button" class="tag-chip ab-skill-pick ${abSelectedSkills.has(s.id)?'active-tag':''}" data-id="${s.id}">${escapeHtml(s.name)}</button>`).join('')}</div></div>
       <div class="field-full"><label>MCP servers</label><div class="multi-pick" id="abMcp">${DB.mcpServers.map(s=>`<button type="button" class="tag-chip ab-mcp-pick ${abSelectedMcp.has(s.id)?'active-tag':''}" data-id="${s.id}">${escapeHtml(s.name)}</button>`).join('')}</div></div>
       <div class="field-full"><label>Can hand work to (approved agents)</label><div class="multi-pick" id="abDelegates">${DB.agents.filter(x=>x.status!=='draft').map(x=>`<button type="button" class="tag-chip ab-delegate-pick ${abSelectedDelegates.has(x.id)?'active-tag':''}" data-id="${x.id}">${escapeHtml(x.name)}</button>`).join('') || '<span class="empty-hint">No other agents yet.</span>'}</div></div>
       <div class="field-full"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-dim)"><input type="checkbox" id="abCanDraft" style="width:auto"> Can propose new agents (saved as drafts you must test and approve)</label></div>
+      <div><label>Max steps</label><input type="number" id="abRounds" min="1" max="12" step="1" value="6" title="How many rounds of tool calls before the agent must answer"></div>
+      <div><label>Temperature</label><input type="number" id="abTemp" min="0" max="1" step="0.1" value="0.2" title="Lower is steadier; 0.2 suits tool use"></div>
+      <div class="field-full"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink-dim)"><input type="checkbox" id="abPlan" style="width:auto" checked> Plan first: list the tools to use before acting (helps small models)</label></div>
     </div>
     <div class="cap-card-actions" style="margin-top:14px">
       <button class="btn btn-amber btn-sm" id="abCreate">Create agent</button>
@@ -4692,7 +4732,7 @@ function agentAutoBuildHtml(){
     <div class="cap-card-sub" style="margin-bottom:10px">Describe what the agent should do. A local model drafts it using only the skills, tool servers and agents installed here. You then test it and approve it.</div>
     <div class="agent-builder">
       <div class="field-full"><label>Goal</label><textarea id="aabGoal" placeholder="e.g. Turn my shoot notes into a call sheet and translate it to Hindi" ${agentAutoBuildBusy?'disabled':''}></textarea></div>
-      <div><label>Model</label><select id="aabModel" ${agentAutoBuildBusy?'disabled':''}>${localModelOptions()}</select></div>
+      <div><label>Model</label><select id="aabModel" ${agentAutoBuildBusy?'disabled':''}>${localModelOptions(preferredAgentModelId())}</select></div>
     </div>
     <div class="cap-card-actions" style="margin-top:14px">
       <button class="btn btn-amber btn-sm" id="aabGo" ${agentAutoBuildBusy?'disabled':''}>${agentAutoBuildBusy?'Drafting…':'Draft agent'}</button>
@@ -4746,12 +4786,24 @@ function bindAgentsView(){
         systemPrompt:$('abPrompt').value.trim()||'You are a helpful workspace agent.',
         modelId:$('abModel').value, skills:Array.from(abSelectedSkills), mcpServers:Array.from(abSelectedMcp),
         delegates:Array.from(abSelectedDelegates), canDraftAgents:$('abCanDraft').checked,
+        maxRounds:Math.round(clampNum($('abRounds').value,1,12,6)), temperature:clampNum($('abTemp').value,0,1,0.2), planFirst:$('abPlan').checked,
         memoryScope:$('abMemory').value, plan:[], handoffs:[], createdAt:nowIso(), lastRun:null};
       idbPut('agents', a); logEvent('AGENT', name+' created'); logExecution('agent', name+' · create', 'success', 'Agent created', a.id);
       agentBuilderOpen = false; toast(name+' created.'); renderAgentsView();
     };
   }
   $$('.agent-details').forEach(b=>b.onclick=()=>{ agentDetailId = agentDetailId===b.dataset.id ? null : b.dataset.id; renderAgentsView(); });
+  $$('.as-save').forEach(b=>b.onclick=()=>{
+    const a = DB.agents.find(x=>x.id===b.dataset.id); if (!a) return;
+    const q = cls => document.querySelector('.'+cls+'[data-id="'+a.id+'"]');
+    const next = { ...a,
+      modelId: q('as-model') ? q('as-model').value : a.modelId,
+      maxRounds: Math.round(clampNum(q('as-rounds') && q('as-rounds').value, 1, 12, 6)),
+      temperature: clampNum(q('as-temp') && q('as-temp').value, 0, 1, 0.2),
+      planFirst: !!(q('as-plan') && q('as-plan').checked),
+      think: !!(q('as-think') && q('as-think').checked) };
+    idbPut('agents', next); logEvent('AGENT', a.name+' run settings saved'); toast('Saved settings for '+a.name+'.'); renderAgentsView();
+  });
   $$('.agent-start').forEach(b=>b.onclick=()=>{
     const a = DB.agents.find(x=>x.id===b.dataset.id); if (!a) return;
     const input = document.querySelector('.agent-instruction-input[data-id="'+a.id+'"]');
@@ -4780,7 +4832,7 @@ async function runAgentNow(id, instruction){
     const body = await res.json().catch(()=>({}));
     if (!res.ok) throw new Error(body.error || ('HTTP '+res.status));
     const idx = DB.agents.findIndex(x=>x.id===id); if (idx>=0) DB.agents[idx] = body.agent;
-    logEvent('AGENT', body.agent.name+' run completed — '+(body.result.toolTrace||[]).length+' tool call(s), '+body.result.rounds+' round(s)');
+    logEvent('AGENT', body.agent.name+' run completed — '+(body.result.toolTrace||[]).length+' tool call(s), '+body.result.rounds+' round(s)'+(body.result.partial?', stopped at the round limit':''));
     toast(body.agent.name+' finished.');
   } catch (e) {
     const idx = DB.agents.findIndex(x=>x.id===id); if (idx>=0) DB.agents[idx].status='error';

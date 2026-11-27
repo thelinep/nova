@@ -181,9 +181,11 @@ class OllamaClient {
    *  client guessing at their shape. Non-streaming because the loop needs
    *  to decide — synchronously, before producing any more output — whether
    *  the model asked for a tool call or gave a final answer. Thin wrapper
-   *  over chatFull() for callers that only care about the message. */
-  async chat(modelName, messages, tools) {
-    const json = await this.chatFull(modelName, messages, { tools });
+   *  over chatFull() for callers that only care about the message.
+   *  `extra` may carry sampling `options`, a structured-output `format` and `think`. */
+  async chat(modelName, messages, tools, extra) {
+    extra = extra || {};
+    const json = await this.chatFull(modelName, messages, { tools, options: extra.options, format: extra.format, think: extra.think });
     return json.message || { role: 'assistant', content: '' };
   }
 

@@ -32,6 +32,7 @@ const workflowEngine = require('./lib/workflow-engine');
 const evalBench = require('./lib/eval-bench');
 const scheduler = require('./lib/scheduler');
 const { uid, logExecution } = require('./lib/exec-log');
+const systemDisk = require('./lib/system-disk');
 const { checkLocalAccess } = require('./lib/local-access');
 const collectorWorkflows = require('./lib/collector-workflows');
 const codePlanner = require('./lib/code-planner');
@@ -135,6 +136,11 @@ const PORT = process.env.PORT === undefined ? 8787 : Number(process.env.PORT);
 if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) throw new Error('PORT must be an integer from 0 to 65535');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+// The MAATAA chat, built with base /chat/ (launchers/Update Maataa chat.command). When it is there, it is the
+// main page and the older console moves to /console. NOVA_HOME=console keeps the console at /.
+// It lives in the data folder, so updating it needs no rebuild of the app.
+const chatDir = () => process.env.NOVA_CHAT_DIR ? path.resolve(process.env.NOVA_CHAT_DIR) : path.join(DATA_DIR, 'chat');
+const chatInstalled = () => process.env.NOVA_HOME !== 'console' && fs.existsSync(path.join(chatDir(), 'index.html'));
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
 
 function gitSnapshot() {
@@ -361,12 +367,12 @@ function readJsonBody(req) {
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.mp3': 'audio/mpeg' };
-function serveStatic(req, res, pathname) {
+function serveStatic(req, res, pathname, root = PUBLIC_DIR) {
   let rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-  const filePath = path.resolve(PUBLIC_DIR, rel);
-  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) { sendJson(res, 403, { error: 'Forbidden' }); return; }
+  const filePath = path.resolve(root, rel);
+  if (filePath !== root && !filePath.startsWith(root + path.sep)) { sendJson(res, 403, { error: 'Forbidden' }); return; }
   fs.realpath(filePath, (resolveError, canonical) => {
-    if (resolveError || (canonical !== PUBLIC_DIR && !canonical.startsWith(PUBLIC_DIR + path.sep))) { sendJson(res, resolveError?.code==='ENOENT'?404:403, { error: resolveError?.code==='ENOENT'?'Not found':'Forbidden' }); return; }
+    if (resolveError || (canonical !== root && !canonical.startsWith(fs.realpathSync(root) + path.sep))) { sendJson(res, resolveError?.code==='ENOENT'?404:403, { error: resolveError?.code==='ENOENT'?'Not found':'Forbidden' }); return; }
     fs.lstat(filePath, (linkError, stat) => {
       if (linkError || stat.isSymbolicLink()) { sendJson(res, linkError?404:403, { error: linkError?'Not found':'Forbidden' }); return; }
       fs.readFile(canonical, (err, data) => {
@@ -1152,6 +1158,7 @@ const routes = [
   { method: 'GET', pattern: /^\/api\/release\/check$/, handler: async (_req,res)=>sendJson(res,200,releaseGates.check(store)) },
   { method: 'POST', pattern: /^\/api\/release\/evidence$/, handler: async (req,res)=>sendJson(res,201,releaseGates.record(store,await readJsonBody(req))) },
   { method: 'GET', pattern: /^\/api\/health$/, handler: async (req, res) => sendJson(res, 200, { ok: true, pid: process.pid, dataDir: DATA_DIR }) },
+  { method: 'GET', pattern: /^\/api\/system\/disk$/, handler: async (_req, res) => sendJson(res, 200, systemDisk.diskInfo(DATA_DIR)) },
 
   { method: 'GET', pattern: /^\/api\/store\/([^/]+)$/, handler: async (req, res, [name]) => sendJson(res, 200, store.all(decodeURIComponent(name))) },
   /* Phase 5: real backend-driven pagination — see Store.page(). Used by the
@@ -1350,11 +1357,11 @@ const routes = [
         Object.assign(agent, store.get('agents', agent.id) || {});   // keep hand-off records written during the run
         agent.status = wasDraft ? 'draft' : 'idle';
         agent.lastRun = finishedAt;
-        agent.lastResult = { instruction, content: result.content, toolTrace: result.toolTrace, rounds: result.rounds, at: finishedAt };
+        agent.lastResult = { instruction, content: result.content, toolTrace: result.toolTrace, rounds: result.rounds, plan: result.plan || null, partial: !!result.partial, at: finishedAt };
         store.put('agents', agent);
         if (wasDraft) Object.assign(agent, agentBuilder.recordTest(store, agent.id, { ok: true, instruction, content: String(result.content || '').slice(0, 1000), toolCalls: result.toolTrace.map(t => t.name) }));
         const ex = store.get('executions', exec.id);
-        if (ex) { ex.status = 'success'; ex.finishedAt = finishedAt; ex.detail = result.toolTrace.length + ' tool call(s), ' + result.rounds + ' round(s)'; store.put('executions', ex); }
+        if (ex) { ex.status = 'success'; ex.finishedAt = finishedAt; ex.detail = result.toolTrace.length + ' tool call(s), ' + result.rounds + ' round(s)' + (result.partial ? ', stopped at the round limit (partial answer)' : ''); store.put('executions', ex); }
         sendJson(res, 200, { agent, result, startedAt, finishedAt });
       } catch (e) {
         agent.status = wasDraft ? 'draft' : 'error';
@@ -1645,6 +1652,22 @@ function summarizeSkillResult(skillId, result) {
   return 'Real sandboxed run completed.';
 }
 
+/** Pass one request on to Ollama and stream its answer back (chat replies arrive a line at a time). */
+function proxyToOllama(req, res, upstreamPath) {
+  let target;
+  try { target = new URL(ollama.host); } catch { sendJson(res, 502, { error: 'Ollama address is not valid' }); return; }
+  const headers = { ...req.headers, host: target.host };
+  if (headers.origin) headers.origin = target.origin;
+  delete headers.referer;
+  const up = http.request({ hostname: target.hostname, port: target.port || 80, method: req.method, path: upstreamPath, headers }, (r) => {
+    res.writeHead(r.statusCode || 502, r.headers);
+    r.pipe(res);
+  });
+  up.on('error', (e) => { if (!res.headersSent) sendJson(res, 502, { error: 'Ollama is not reachable: ' + e.message }); else res.end(); });
+  res.on('close', () => { if (!res.writableFinished) up.destroy(); });
+  req.pipe(up);
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
@@ -1657,6 +1680,17 @@ const server = http.createServer(async (req, res) => {
     pathname = decodeURI(url.pathname);
   } catch {
     sendJson(res, 400, { error: 'Malformed request URL' });
+    return;
+  }
+
+  // The MAATAA chat calls Workstation at /nova/… and Ollama at /ollama/… (the same paths its own
+  // desktop app and dev server forward). Served from here, /nova/ is this server and /ollama/ is
+  // passed on to Ollama.
+  if (pathname.startsWith('/nova/')) {
+    req.url = req.url.slice('/nova'.length);
+    pathname = pathname.slice('/nova'.length);
+  } else if (pathname.startsWith('/ollama/api/')) {
+    proxyToOllama(req, res, req.url.slice('/ollama'.length));
     return;
   }
 
@@ -1687,6 +1721,17 @@ const server = http.createServer(async (req, res) => {
       });
       return;
     }
+    if (pathname === '/console') { serveStatic(req, res, '/'); return; }
+    if (pathname === '/console/') { res.writeHead(302, { Location: '/console' }); res.end(); return; }
+    if (pathname === '/chat') { res.writeHead(302, { Location: '/chat/' }); res.end(); return; }
+    if (pathname.startsWith('/chat/')) {
+      if (!fs.existsSync(path.join(chatDir(), 'index.html'))) { sendJson(res, 404, { error: 'The MAATAA chat is not installed. Run launchers/Update Maataa chat.' }); return; }
+      const rest = pathname.slice('/chat'.length);
+      // Paths the chat routes itself (no file extension) get its page.
+      serveStatic(req, res, path.extname(rest) ? rest : '/', chatDir());
+      return;
+    }
+    if (pathname === '/' && chatInstalled()) { res.writeHead(302, { Location: '/chat/' }); res.end(); return; }
     serveStatic(req, res, pathname);
     return;
   }

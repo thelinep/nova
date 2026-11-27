@@ -26,7 +26,10 @@ use tauri::{
 };
 
 const PORT: u16 = 8787;
-const HEALTH_TIMEOUT: Duration = Duration::from_secs(15);
+// A large data folder (many sessions, media and runs) can take well over 15 s to open and
+// migrate on a busy Mac. Waiting too little killed a healthy server and closed the app with no
+// window and no message, so wait as long as the double-click launchers do, and longer.
+const HEALTH_TIMEOUT: Duration = Duration::from_secs(90);
 const PROVIDER_BROWSER_LABEL: &str = "provider-browser";
 const MAIN_WINDOW_LABEL: &str = "main";
 
@@ -144,6 +147,40 @@ fn process_is_running(pid: u32) -> bool {
         .is_ok_and(|status| status.success())
 }
 
+/// The executable name a process was started from, as `ps` reports it.
+fn process_executable_name(pid: u32) -> Option<String> {
+    let output = Command::new("ps")
+        .args(["-p", &pid.to_string(), "-o", "comm="])
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let comm = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let name = Path::new(&comm).file_name()?.to_string_lossy().into_owned();
+    (!name.is_empty()).then_some(name)
+}
+
+/// True only when `pid` is another running copy of this app. The pid in a lock file left
+/// behind by a crash can belong to an unrelated program later; trusting it made the app hand
+/// over to that "instance", quit, get relaunched by the hand-over, and loop with no window.
+fn process_is_other_instance(pid: u32) -> bool {
+    if pid == std::process::id() || !process_is_running(pid) {
+        return false;
+    }
+    let ours = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.file_name().map(|name| name.to_string_lossy().into_owned()));
+    match (ours, process_executable_name(pid)) {
+        // `ps` may shorten long names, so a prefix match in either direction counts.
+        (Some(ours), Some(theirs)) => {
+            theirs == ours || ours.starts_with(&theirs) || theirs.starts_with(&ours)
+        }
+        _ => false,
+    }
+}
+
 fn acquire_instance_lock(data_dir: &Path) -> std::io::Result<Option<InstanceLock>> {
     let path = data_dir.join("nova-runtime.pid");
     for _ in 0..2 {
@@ -157,7 +194,7 @@ fn acquire_instance_lock(data_dir: &Path) -> std::io::Result<Option<InstanceLock
                 let existing_pid = std::fs::read_to_string(&path)
                     .ok()
                     .and_then(|value| value.trim().parse::<u32>().ok());
-                if existing_pid.is_some_and(process_is_running) {
+                if existing_pid.is_some_and(process_is_other_instance) {
                     return Ok(None);
                 }
                 std::fs::remove_file(&path)?;
@@ -295,6 +332,76 @@ fn pick_local_folder() -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stale_lock_held_by_another_program_is_not_another_instance() {
+        let mut child = Command::new("sleep").arg("30").spawn().unwrap();
+        assert!(process_is_running(child.id()));
+        assert!(!process_is_other_instance(child.id()));
+        let _ = child.kill();
+        let _ = child.wait();
+    }
+
+    #[test]
+    fn this_process_and_dead_pids_are_not_another_instance() {
+        assert!(!process_is_other_instance(std::process::id()));
+        assert!(!process_is_other_instance(4_000_000));
+    }
+
+    #[test]
+    fn another_copy_of_this_program_is_another_instance() {
+        let exe = std::env::current_exe().unwrap();
+        let mut child = Command::new(&exe)
+            .args(["--ignored", "--exact", "tests::park_for_instance_check"])
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        thread::sleep(Duration::from_millis(500));
+        let result = process_is_other_instance(child.id());
+        let _ = child.kill();
+        let _ = child.wait();
+        assert!(result);
+    }
+
+    #[test]
+    #[ignore]
+    fn park_for_instance_check() {
+        thread::sleep(Duration::from_secs(30));
+    }
+
+    #[test]
+    fn a_stale_lock_file_is_replaced_instead_of_quitting() {
+        let dir = std::env::temp_dir().join(format!("nova-lock-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut other = Command::new("sleep").arg("30").spawn().unwrap();
+        std::fs::write(dir.join("nova-runtime.pid"), format!("{}\n", other.id())).unwrap();
+        let lock = acquire_instance_lock(&dir).unwrap();
+        let _ = other.kill();
+        let _ = other.wait();
+        assert!(lock.is_some(), "a lock held by an unrelated program must not stop the app");
+        let written = std::fs::read_to_string(dir.join("nova-runtime.pid")).unwrap();
+        assert_eq!(written.trim(), std::process::id().to_string());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_lock_held_by_a_running_copy_still_stops_a_second_copy() {
+        let dir = std::env::temp_dir().join(format!("nova-lock-test2-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let mut copy = Command::new(&exe)
+            .args(["--ignored", "--exact", "tests::park_for_instance_check"])
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        thread::sleep(Duration::from_millis(500));
+        std::fs::write(dir.join("nova-runtime.pid"), format!("{}\n", copy.id())).unwrap();
+        let lock = acquire_instance_lock(&dir).unwrap();
+        let _ = copy.kill();
+        let _ = copy.wait();
+        assert!(lock.is_none());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn accepts_only_successful_http_health_responses() {

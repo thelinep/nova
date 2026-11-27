@@ -19,7 +19,7 @@
  * ========================================================================= */
 const mcpManager = require('./mcp-manager');
 const { runSkillSandboxed } = require('./skill-runner');
-const { buildSkillHost } = require('./skill-host');
+const { buildSkillHost, modelThinks } = require('./skill-host');
 
 const MAX_TOOL_ROUNDS = 6;
 // How deep hand-offs may go: an agent (depth 0) may hand off to a delegate
@@ -43,9 +43,22 @@ function jsonSchemaFromManifestInputs(inputNames) {
 // {argName: 'string'} inputSchema rather than full JSON Schema — translate
 // it into the {type:'object', properties:{...}} shape Ollama's tools field
 // expects, same idea as jsonSchemaFromManifestInputs above.
+// A server that already sends full JSON Schema ({type:'object', properties, required}) is passed
+// through as it is: reading its keys as argument names would turn `required: []` into an
+// argument whose schema is an array, which Ollama refuses ("cannot unmarshal array into
+// api.ToolProperty") for every call that offers the tool.
 function toJsonSchema(inputSchema) {
+  const schema = inputSchema || {};
+  if (schema.type === 'object' || (schema.properties && typeof schema.properties === 'object' && !Array.isArray(schema.properties))) {
+    const out = { type: 'object', properties: {} };
+    for (const [k, v] of Object.entries(schema.properties || {})) {
+      out.properties[k] = typeof v === 'string' ? { type: v } : v;
+    }
+    if (Array.isArray(schema.required) && schema.required.length) out.required = schema.required.filter(r => typeof r === 'string');
+    return out;
+  }
   const properties = {};
-  for (const [k, v] of Object.entries(inputSchema || {})) {
+  for (const [k, v] of Object.entries(schema)) {
     properties[k] = typeof v === 'string' ? { type: v } : v;
   }
   return { type: 'object', properties };
@@ -186,8 +199,56 @@ async function executeTool(store, owners, name, args, origin, runtime = {}) {
 function parseToolArgs(call) {
   const raw = call.function && call.function.arguments;
   if (raw == null) return {};
-  if (typeof raw === 'object') return raw;
-  try { return JSON.parse(raw); } catch (e) { return {}; }
+  let args = raw;
+  if (typeof args === 'string') {
+    try { args = JSON.parse(args); } catch (e) { return {}; }
+  }
+  if (!args || typeof args !== 'object' || Array.isArray(args)) return {};
+  // Small models sometimes wrap the real arguments one level down.
+  const keys = Object.keys(args);
+  if (keys.length === 1 && (keys[0] === 'arguments' || keys[0] === 'parameters') && args[keys[0]] && typeof args[keys[0]] === 'object') {
+    return args[keys[0]];
+  }
+  return args;
+}
+
+function normalToolName(name) {
+  return String(name || '').toLowerCase().replace(/^functions?[.:]/, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+/** The tool the model meant. Exact name first; then the same name with
+ *  different separators or case ("skill_shotlist", "Skill__ShotList");
+ *  then the bare tool name without its kind prefix ("shotlist"), but only
+ *  when exactly one tool matches. Anything else stays unknown rather than
+ *  guessed, and the model is told the real names. */
+function resolveToolName(name, owners) {
+  if (owners.has(name)) return name;
+  const want = normalToolName(name);
+  if (!want) return null;
+  const names = [...owners.keys()];
+  const same = names.filter(n => normalToolName(n) === want);
+  if (same.length === 1) return same[0];
+  const bare = names.filter(n => { const parts = n.split('__'); return normalToolName(parts[parts.length - 1]) === want; });
+  return bare.length === 1 ? bare[0] : null;
+}
+
+/** Skills and most MCP tools declare string inputs; small models often send
+ *  numbers, booleans or objects there. Turn those into strings so the call
+ *  still works. Inputs the schema doesn't type are passed through as they are. */
+function coerceArgs(args, parameters) {
+  const props = (parameters && parameters.properties) || {};
+  const out = {};
+  for (const [k, v] of Object.entries(args || {})) {
+    const type = props[k] && props[k].type;
+    if (type === 'string' && v != null && typeof v !== 'string') out[k] = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    else out[k] = v;
+  }
+  return out;
+}
+
+function stableKey(name, args) {
+  const sort = v => Array.isArray(v) ? v.map(sort) : (v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = sort(v[k]), o), {}) : v);
+  return name + ' ' + JSON.stringify(sort(args));
 }
 
 function resolveOllamaModel(store, modelId) {
@@ -197,19 +258,122 @@ function resolveOllamaModel(store, modelId) {
   return m.id;
 }
 
+const MAX_PLAN_STEPS = 5;
+const ROUND_LIMIT = 12;
+
+function roundsFor(agent) {
+  const n = Number(agent && agent.maxRounds);
+  return Number.isFinite(n) && n >= 1 ? Math.min(ROUND_LIMIT, Math.floor(n)) : MAX_TOOL_ROUNDS;
+}
+
+function modelOptions(agent) {
+  const t = Number(agent && agent.temperature);
+  return { temperature: Number.isFinite(t) ? Math.max(0, Math.min(2, t)) : 0.2 };
+}
+
+/** One model turn, with the agent's sampling options. A model that cannot
+ *  call tools at all is a configuration problem, so it is reported as one
+ *  instead of letting the agent answer as if it had used its tools. */
+async function callModel(ollama, modelName, messages, specs, extra) {
+  extra = extra || {};
+  const sent = { options: extra.options };
+  if (extra.format) sent.format = extra.format;
+  if (extra.think !== undefined) sent.think = extra.think;
+  try {
+    return (await ollama.chat(modelName, messages, specs, sent)) || { role: 'assistant', content: '' };
+  } catch (e) {
+    if (specs && specs.length && /does not support tools/i.test(e.message || '')) {
+      throw Object.assign(new Error('Model "' + modelName + '" cannot call tools. Pick a tool-capable model for this agent (for example qwen3.5:9b or qwen2.5:7b), or remove its tools.'), { statusCode: 400 });
+    }
+    if (extra.think !== undefined && /think/i.test(e.message || '')) { // a build that refuses the option still answers
+      return callModel(ollama, modelName, messages, specs, { ...extra, think: undefined });
+    }
+    throw e;
+  }
+}
+
+/** Thinking models (qwen3.5, deepseek-r1, gpt-oss …) can reason for minutes
+ *  on every step. An agent takes many steps, so they are asked to answer
+ *  straight away unless the agent sets think:true, the same default the
+ *  chat's Think button uses. Models that don't think get no option. */
+async function thinkFor(ollama, modelName, agent) {
+  if (!(await modelThinks(ollama, modelName))) return undefined;
+  const want = !!(agent && agent.think === true);
+  return /gpt-oss/i.test(modelName) ? (want ? 'medium' : 'low') : want;
+}
+
+/** Plan first, then act (REWOO-style). Small local models wander when they
+ *  choose every step on the fly, so before the loop the model writes a
+ *  short plan: which tools, in what order, and why. Only real tool names
+ *  survive. The plan is guidance, not a script: the loop below still lets
+ *  the model change course when a result calls for it. Skipped when there
+ *  are fewer than two tools, when the agent sets planFirst:false, or when
+ *  the plan can't be read. */
+async function makePlan(ollama, modelName, messages, specs, owners, options, think) {
+  if (!ollama || specs.length < 2) return null;
+  const names = specs.map(s => s.function.name);
+  const list = specs.map(s => '- ' + s.function.name + ': ' + String(s.function.description || '').slice(0, 160)).join('\n');
+  const format = {
+    type: 'object',
+    properties: { steps: { type: 'array', maxItems: MAX_PLAN_STEPS, items: { type: 'object', properties: { tool: { type: 'string', enum: [...names, 'answer'] }, why: { type: 'string' } }, required: ['tool', 'why'] } } },
+    required: ['steps'],
+  };
+  const ask = [...messages, { role: 'user', content:
+    'Before doing anything, make a short plan. Tools you may use:\n' + list +
+    '\n\nReply with JSON only: {"steps":[{"tool":"<tool name, or answer>","why":"<one short line>"}]}. ' +
+    'Use at most ' + MAX_PLAN_STEPS + ' steps and only the tools the task needs. The last step is "answer".' }];
+  let text = '';
+  try {
+    const reply = await callModel(ollama, modelName, ask, [], { format, options, think });
+    text = (reply && reply.content) || '';
+  } catch (e) {
+    return null;
+  }
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let parsed;
+  try { parsed = JSON.parse(m[0]); } catch (e) { return null; }
+  const steps = [];
+  for (const s of Array.isArray(parsed.steps) ? parsed.steps : []) {
+    if (!s || typeof s !== 'object') continue;
+    const tool = String(s.tool || '').trim().toLowerCase() === 'answer' ? 'answer' : resolveToolName(s.tool, owners);
+    if (!tool) continue;
+    steps.push({ tool, why: String(s.why || '').slice(0, 200) });
+    if (steps.length >= MAX_PLAN_STEPS) break;
+  }
+  return steps.length ? steps : null;
+}
+
+function planMessage(plan) {
+  const lines = plan.map((s, i) => (i + 1) + '. ' + (s.tool === 'answer' ? 'Give the final answer' : s.tool) + (s.why ? ' — ' + s.why : ''));
+  return 'Plan (follow it, and change it only if a result shows it is wrong):\n' + lines.join('\n') +
+    '\nCall one tool at a time. When you have what you need, give the final answer without calling any tool.';
+}
+
 /** The real loop itself — ported from agent-router.ts's completeAsAgent():
  *  a system prompt, a capped round-trip loop against the model, real tool
  *  execution on every tool_call the model asks for, and a full trace of
  *  what was called and what came back. `origin` labels who's driving this
  *  (the Agents view's manual Run button, or a workflow's 'agent' node) so
- *  MCP logs and approval records say so honestly. */
+ *  MCP logs and approval records say so honestly.
+ *
+ *  Small-model guards: an optional plan first (above); misspelled tool
+ *  names mapped to the one real tool they clearly mean; string inputs
+ *  coerced; the same call with the same arguments is never run twice (its
+ *  earlier result is handed back instead, so nothing with side effects or
+ *  an approval prompt repeats); and when the round budget runs out, one
+ *  last turn without tools asks for the best answer so far, marked
+ *  partial, instead of throwing the whole run away. */
 async function runAgentLoop(store, ollama, agent, instruction, context, origin, opts = {}) {
   agent = require('./characters').withPersona(store, agent); // a Voice Studio character, when the agent has one
   const modelName = resolveOllamaModel(store, agent.modelId);
   const depth = opts.depth || 0;
   const chain = opts.chain || [agent.id];
   const { specs, owners } = buildToolSpecs(store, agent, { depth, chain });
+  const specByName = new Map(specs.map(s => [s.function.name, s.function]));
   const systemPrompt = agent.systemPrompt || 'You are a helpful workspace agent.';
+  const options = modelOptions(agent);
+  const maxRounds = roundsFor(agent);
 
   let messages = [
     { role: 'system', content: systemPrompt },
@@ -217,36 +381,61 @@ async function runAgentLoop(store, ollama, agent, instruction, context, origin, 
     { role: 'user', content: instruction },
   ];
   const toolTrace = [];
+  const seen = new Map();
 
-  for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const message = await ollama.chat(modelName, messages, specs);
+  const think = await thinkFor(ollama, modelName, agent);
+  const plan = agent.planFirst === false ? null : await makePlan(ollama, modelName, messages, specs, owners, options, think);
+  if (plan) messages = [...messages, { role: 'user', content: planMessage(plan) }];
+
+  for (let round = 0; round < maxRounds; round++) {
+    const message = await callModel(ollama, modelName, messages, specs, { options, think });
     const calls = message.tool_calls || [];
 
     if (!calls.length) {
-      return { content: message.content || '', toolTrace, rounds: round + 1 };
+      return { content: message.content || '', toolTrace, rounds: round + 1, plan, partial: false };
     }
 
     messages = [...messages, { role: 'assistant', content: message.content || '', tool_calls: calls }];
 
     for (const call of calls) {
-      const name = (call.function && call.function.name) || '';
-      const args = parseToolArgs(call);
+      const asked = (call.function && call.function.name) || '';
+      const name = resolveToolName(asked, owners);
+      const fn = name && specByName.get(name);
+      const args = coerceArgs(parseToolArgs(call), fn && fn.parameters);
+      const entry = { name: name || asked, arguments: args };
+      if (name && name !== asked) entry.askedAs = asked;
       let resultText;
-      try {
-        const result = await executeTool(store, owners, name, args, origin || 'agent', { ollama, modelId: agent.modelId, agent, depth, chain });
-        resultText = typeof result === 'string' ? result : JSON.stringify(result);
-      } catch (e) {
-        resultText = 'Error: ' + (e.message || String(e));
+      if (!name) {
+        resultText = 'Error: there is no tool called "' + asked + '". Available tools: ' + ([...owners.keys()].join(', ') || 'none') + '.';
+      } else if (seen.has(stableKey(name, args))) {
+        entry.repeated = true;
+        resultText = 'You already called ' + name + ' with these same arguments. Its result was:\n' +
+          seen.get(stableKey(name, args)).slice(0, 2000) + '\nDo not call it again; use this result or give the final answer.';
+      } else {
+        try {
+          const result = await executeTool(store, owners, name, args, origin || 'agent', { ollama, modelId: agent.modelId, agent, depth, chain });
+          resultText = typeof result === 'string' ? result : JSON.stringify(result);
+        } catch (e) {
+          resultText = 'Error: ' + (e.message || String(e));
+        }
+        seen.set(stableKey(name, args), resultText);
       }
-      toolTrace.push({ name, arguments: args, result: resultText });
-      messages = [...messages, { role: 'tool', content: resultText }];
+      entry.result = resultText;
+      toolTrace.push(entry);
+      messages = [...messages, { role: 'tool', tool_name: name || asked, content: resultText }];
     }
   }
 
-  throw Object.assign(
-    new Error('Agent "' + agent.name + '" did not finish within ' + MAX_TOOL_ROUNDS + ' tool-call rounds'),
-    { statusCode: 504 }
-  );
+  const last = await callModel(ollama, modelName, [...messages, { role: 'user', content:
+    'You have used all ' + maxRounds + ' tool rounds. Do not call any tool. Give your best final answer from the results above, and say plainly what is still unfinished.' }], [], { options, think });
+  const content = String(last.content || '').trim();
+  if (!content) {
+    throw Object.assign(
+      new Error('Agent "' + agent.name + '" did not finish within ' + maxRounds + ' tool-call rounds'),
+      { statusCode: 504 }
+    );
+  }
+  return { content, toolTrace, rounds: maxRounds, plan, partial: true };
 }
 
-module.exports = { runAgentLoop, buildToolSpecs, MAX_TOOL_ROUNDS, MAX_HANDOFF_DEPTH };
+module.exports = { runAgentLoop, buildToolSpecs, toJsonSchema, resolveToolName, coerceArgs, parseToolArgs, MAX_TOOL_ROUNDS, MAX_HANDOFF_DEPTH };
