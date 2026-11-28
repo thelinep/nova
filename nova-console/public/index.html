@@ -4,8 +4,34 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<!-- Web fonts load without blocking: a slow or offline fonts server must not stop the console's
+     scripts (a pending stylesheet holds back every script after it). Icons are served from here. -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="/vendor/lucide.min.js"></script>
+<script>
+/* Start-up watch: if start-up throws, or a step has not finished after 20 s, the page says
+   so (and which step) instead of staying an empty shell with buttons that do nothing. */
+var startupStep = 'starting', startupDone = false;
+function showStartupProblem(kind, detail){
+  if (startupDone) return;
+  if (!document.body) { document.addEventListener('DOMContentLoaded', () => showStartupProblem(kind, detail)); return; }
+  let box = document.getElementById('startupProblem');
+  if (!box){
+    box = document.createElement('div'); box.id = 'startupProblem'; box.setAttribute('role','alert');
+    box.style.cssText = 'position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:99999;max-width:720px;width:calc(100% - 48px);background:#2a1414;color:#ffd9d4;border:1px solid #b3261e;border-radius:10px;padding:14px 16px;font:13px/1.5 system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+    document.body.appendChild(box);
+  }
+  const msg = detail && detail.message ? detail.message : String(detail || '');
+  const where = detail && detail.stack ? String(detail.stack).split('\n').filter(l => /\d/.test(l)).slice(0,3).join('\n') : '';
+  const text = [msg, where].filter(Boolean).join('\n');
+  box.textContent = (kind === 'slow' ? 'Maataa is still starting: waiting on "' + startupStep + '" for over 20 s.' : 'Maataa could not finish starting (step "' + startupStep + '").') + (text ? '\n' + text : '');
+  const again = document.createElement('button'); again.textContent = 'Reload'; again.style.cssText = 'display:block;margin-top:10px;padding:6px 14px;border-radius:6px;border:0;background:#e8a33d;color:#111;font-weight:600;cursor:pointer';
+  again.onclick = () => location.reload(); box.appendChild(again);
+}
+window.addEventListener('error', e => showStartupProblem('error', e.error || e.message));
+window.addEventListener('unhandledrejection', e => showStartupProblem('error', e.reason));
+setTimeout(() => { if (!startupDone) showStartupProblem('slow'); }, 20000);
+</script>
 <style>
   /* ============ Tokens ============
      Deliberately single-theme: this is an operator console for a local
@@ -1836,8 +1862,11 @@ async function syncModelsFromOllamaIfAvailable(){
 }
 
 async function init(){
+  startupStep = 'loading saved data';
   await hydrate();
+  startupStep = 'first-run setup';
   await seedIfEmpty();
+  startupStep = 'recent activity';
   // runtimeEvents/executions are no longer part of hydrate()'s eager fetch
   // (see its comment) — seed the session's live buffers with just the
   // most recent real page so the Runtime inspector's "recent activity"
@@ -1850,7 +1879,9 @@ async function init(){
     if (evPage) DB.runtimeEvents = evPage.rows.slice().reverse();
     if (exPage) DB.executions = exPage.rows.slice().reverse();
   } catch(e) { /* backend unreachable this tick — buffers just start empty */ }
+  startupStep = 'models from Ollama';
   await syncModelsFromOllamaIfAvailable();
+  startupStep = 'drawing the console';
   if (!activeSessionId && DB.sessions.length) activeSessionId = visibleSessions().filter(s=>!s.archived)[0]?.id || null;
   inspectorTab = getPrefs().inspectorTab || 'context';
   applyAppearance();
@@ -1867,6 +1898,8 @@ async function init(){
   setInterval(()=>{ if (gitAutoRefresh) refreshGitStatus(); }, 10000);
   refreshGitStatus();
   if (window.lucide) lucide.createIcons();
+  startupDone = true;
+  const box = document.getElementById('startupProblem'); if (box) box.remove();
 }
 
 /* ===================== marker: RENDER:SHELL ===================== */
@@ -7945,7 +7978,7 @@ function mdToHtml(src){
     }
     if (/^&gt;\s?/.test(l)){ const buf = []; while (i < lines.length && /^&gt;\s?/.test(lines[i])) buf.push(lines[i++].replace(/^&gt;\s?/, '')); out.push(`<blockquote>${mdInline(buf.join('<br>'))}</blockquote>`); continue; }
     if (!l.trim()){ i++; continue; }
-    const buf = [];
+    const buf = [lines[i++]];
     while (i < lines.length && lines[i].trim() && !/^(```|#{1,6}\s|\s*([-*•]|\d+[.)])\s+|&gt;)/.test(lines[i]) && !/^\s*\|.*\|\s*$/.test(lines[i])) buf.push(lines[i++]);
     out.push(`<p>${mdInline(buf.join('<br>'))}</p>`);
   }
@@ -8703,7 +8736,7 @@ function bindGlobalUI(){
 }
 
 bindGlobalUI();
-init().then(routeHelpHash);
+init().then(routeHelpHash).catch(e => showStartupProblem('error', e));
 
 /* ===================== marker: HELPERS (search/filter/sort · inline help · prompt presets) ===================== */
 // Works on every view without each renderer knowing about it: after a view renders, lists get a
