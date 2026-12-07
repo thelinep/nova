@@ -68,7 +68,7 @@ test('clean-install check starts an unpacked app with an empty home and data fol
   const root = path.join(__dirname, '..');
   for (const e of ['server.js', 'package.json', 'lib', 'skills', 'public', 'mcp-servers', 'comfy']) if (fs.existsSync(path.join(root, e))) fs.symlinkSync(path.join(root, e), path.join(res, e));
   const out = path.join(d, 'report.json');
-  const r = spawnSync(process.execPath, ['scripts/clean-install-check.js', '--app-dir', path.join(d, 'Maataa Workstation.app'), '--out', out], { cwd: root, encoding: 'utf8', timeout: 85000 });
+  const r = spawnSync(process.execPath, ['scripts/clean-install-check.js', '--app-dir', path.join(d, 'Maataa Workstation.app'), '--out', out], { cwd: root, encoding: 'utf8', timeout: 85000, env: { ...process.env, MAATAA_CLEAN_INSTALL_TEST: '1' } });
   const report = JSON.parse(fs.readFileSync(out, 'utf8'));
   assert.equal(report.ok, true, r.stdout + r.stderr);
   assert.ok(report.checks.some(c => c.name === 'health check answers' && c.ok));

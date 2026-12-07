@@ -24,4 +24,7 @@ function pick(models) {
   return list.sort((a, b) => rank(a.id) - rank(b.id))[0] || null;
 }
 
-module.exports = { MAIN_MODEL, isMain, rank, pick };
+/** Ollama cloud models (name ending in :cloud or -cloud) run on ollama.com and may need a paid plan. */
+function isCloud(id) { return /(:|-)cloud$/i.test(String(id || '')); }
+
+module.exports = { MAIN_MODEL, isMain, rank, pick, isCloud };

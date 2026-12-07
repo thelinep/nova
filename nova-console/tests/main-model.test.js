@@ -29,3 +29,12 @@ test('the helper falls back to the main model when nothing is loaded', () => {
   assert.equal(helper.pickModel({ all: () => [{ ...models[0], loaded: true }, models[1]] }), 'maataa');
   assert.equal(helper.pickModel({ all: () => models }, 'maataa'), 'maataa');
 });
+
+test('cloud models are recognised and never picked for pictures on their own', () => {
+  assert.equal(main.isCloud('qwen3-vl:235b-cloud'), true);
+  assert.equal(main.isCloud('gpt-oss:120b-cloud'), true);
+  assert.equal(main.isCloud('qwen3.5:9b-q4_K_M'), false);
+  const { visionModels } = require('../lib/image-to-3d');
+  const models = [{ id: 'qwen3-vl:235b-cloud', capabilities: ['vision'] }, { id: 'gemma4:12b-it-q4_K_M', capabilities: ['vision'] }, { id: 'qwen3.5:9b-q4_K_M', capabilities: ['completion', 'vision'] }, { id: 'maataa', capabilities: ['completion'] }];
+  assert.deepEqual(visionModels({ all: () => models }), ['qwen3.5:9b-q4_K_M', 'gemma4:12b-it-q4_K_M']);
+});

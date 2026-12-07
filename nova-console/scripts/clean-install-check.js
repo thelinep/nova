@@ -47,7 +47,8 @@ async function main() {
     add('server, libraries, skills and pages are inside the app', !absent.length, absent.length ? 'missing: ' + absent.join(', ') : '');
     const bundledNode = path.join(res, 'node', 'bin', 'node');
     add('carries its own Node', fs.existsSync(bundledNode), fs.existsSync(bundledNode) ? '' : 'Contents/Resources/node/bin/node is missing');
-    if (process.platform === 'darwin' && fs.existsSync(bundledNode)) {
+    // MAATAA_CLEAN_INSTALL_TEST=1: the unit test links a development Node in, which may use Homebrew libraries.
+    if (process.platform === 'darwin' && fs.existsSync(bundledNode) && process.env.MAATAA_CLEAN_INSTALL_TEST !== '1') {
       const o = spawnSync('otool', ['-L', bundledNode], { encoding: 'utf8' });
       const foreign = String(o.stdout || '').split('\n').slice(1).map(s => s.trim()).filter(s => s && !/^\/(usr\/lib|System)\//.test(s));
       add('bundled Node needs no Homebrew libraries', o.status === 0 && !foreign.length, foreign.join(', '));

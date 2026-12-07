@@ -13,6 +13,12 @@ cd "$NOVA" || exit 1
 pause(){ [ -n "$MAATAA_CHAIN" ] && return; read -r -t 900 -p "Press Return to close." _; }
 up(){ curl -s -m 2 -o /dev/null -w '%{http_code}' "$1" | grep -q '^2'; }
 command -v node >/dev/null || { echo "Node is not installed (Maataa needs Node 22.5 or newer)."; pause; exit 1; }
+FREE=$(df -Pk "$NOVA" | awk 'NR==2{print int($4/1048576)}')
+if [ "${FREE:-0}" -lt 5 ]; then
+  echo "Only ${FREE} GB is free on this Mac. These checks need about 5 GB (browser, app build, model)."
+  echo "Free some space first (old app builds, unused Ollama models: ollama list / ollama rm <name>), then run this again."
+  pause; exit 1
+fi
 mkdir -p data/checks
 STAMP=$(date '+%Y-%m-%d %H:%M'); SHA=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)
 LOGDIR="data/checks/all-checks"; mkdir -p "$LOGDIR"

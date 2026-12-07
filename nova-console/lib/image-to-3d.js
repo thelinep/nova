@@ -1,4 +1,5 @@
 'use strict';
+const mainModel = require('./main-model');
 /* ===========================================================================
  * Character Studio: scan an image into a 3D character
  *
@@ -27,8 +28,12 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const dist = (a, b) => { const x = rgb(a), y = rgb(b); return Math.sqrt(x.reduce((s, v, i) => s + (v - y[i]) ** 2, 0)); };
 
 /* -------------------------------- match the rig -------------------------------- */
+// Local models only, the main model first: a cloud model (name ending in :cloud) runs on
+// ollama.com and may ask for payment, so it is used only when someone picks it by name.
 function visionModels(store) {
-  return store.all('models').filter(m => Array.isArray(m.capabilities) && m.capabilities.includes('vision') && !m.example).map(m => m.id || m.name).filter(Boolean);
+  return store.all('models').filter(m => Array.isArray(m.capabilities) && m.capabilities.includes('vision') && !m.example)
+    .map(m => m.id || m.name).filter(Boolean).filter(id => !mainModel.isCloud(id))
+    .map((id, i) => ({ id, i })).sort((a, b) => mainModel.rank(a.id) - mainModel.rank(b.id) || a.i - b.i).map(x => x.id);
 }
 const E = puppet.RIG3D;
 const PROMPT = `You are helping make a stylised 3D cartoon character that looks like the main person or character in this picture.
@@ -104,7 +109,8 @@ async function analyse({ store, dataDir, ollama }, input = {}) {
   const record = media.getMedia(store, String(input.mediaId || ''));
   if (record.kind !== 'image') throw error('Choose a picture (PNG, JPEG or WebP).');
   const models = visionModels(store);
-  const model = input.model && models.includes(input.model) ? input.model : models[0] || null;
+  const picked = input.model && store.get('models', String(input.model));
+  const model = input.model && (models.includes(input.model) || (picked && Array.isArray(picked.capabilities) && picked.capabilities.includes('vision'))) ? input.model : models[0] || null;
   let vision = null, visionNote = null;
   if (model && input.useVision !== false && ollama) {
     try {
