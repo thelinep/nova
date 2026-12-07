@@ -2,7 +2,8 @@
 # Double-click to pack Maataa Workstation (codename NOVA) into nova-console/packaging/dist/:
 #   - Maataa Workstation.app (Tauri, with its own Node runtime), zipped, and a .dmg when macOS can make one;
 #   - a portable folder (tar.gz) that starts NOVA in your browser with the same bundled Node.
-# Runs the unit tests first (temporary data only) and stops if any fail. The app is unsigned and
+# Runs the unit tests first (temporary data only) and stops if any fail. At the end it checks the app
+# starts from an empty folder and records release evidence (see `npm run release:check`). The app is unsigned and
 # not notarized, so it is for this Mac and machines you trust. Takes a few minutes (longer the first time).
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 NOVA="$ROOT/nova-console"
@@ -26,14 +27,14 @@ LOG="$DIST/$NAME-build.log"
 exec > >(tee "$LOG") 2>&1
 echo "== Packing $NAME"
 
-echo "== 1/5 Unit tests"
+echo "== 1/6 Unit tests"
 echo "   Node $(node -v) at $(command -v node)"
 TLOG="$DIST/$NAME-tests.log"
 node --test --test-reporter=tap tests/*.test.js > "$TLOG" 2>&1; TEST_EXIT=$?
 grep -E "^# (tests|pass|fail)|^not ok" "$TLOG" | sed 's/^/   /'
 [ "$TEST_EXIT" -eq 0 ] || fail "Tests failed; nothing was packed. Details: $TLOG"
 
-echo "== 2/5 Bundled Node runtime (official nodejs.org build, so it runs on Macs without Homebrew)"
+echo "== 2/6 Bundled Node runtime (official nodejs.org build, so it runs on Macs without Homebrew)"
 BUNDLED="$NOVA/packaging/runtime/node/bin/node"
 NODEV=$(node -v); NARCH=$([ "$ARCH" = arm64 ] && echo arm64 || echo x64)
 self_contained(){ [ -x "$1" ] && ! otool -L "$1" 2>/dev/null | tail -n +2 | grep -qvE '^[[:space:]]*/(usr/lib|System)/'; }
@@ -68,7 +69,7 @@ if [ ! -f "$PWCORE/package.json" ] || [ "$(node -p "require('$PWCORE/package.jso
 fi
 [ -f "$PWCORE/package.json" ] && echo "   Agent browser driver: playwright-core $(node -p "require('$PWCORE/package.json').version")"
 
-echo "== 3/5 Maataa Workstation.app (Tauri; engineering codename NOVA)"
+echo "== 3/6 Maataa Workstation.app (Tauri; engineering codename NOVA)"
 APP=""
 if command -v cargo >/dev/null; then
   if ! cargo tauri --version >/dev/null 2>&1; then
@@ -88,17 +89,17 @@ if [ -n "$APP" ] && [ -d "$APP" ]; then
   fi
   codesign --force --deep -s - "$APP" 2>/dev/null
   rm -f "$DIST/$NAME.app.zip"; ditto -c -k --norsrc --noextattr --keepParent "$APP" "$DIST/$NAME.app.zip" && echo "   → $NAME.app.zip"
-  echo "== 4/5 Disk image"
+  echo "== 4/6 Disk image"
   rm -f "$DIST/$NAME.dmg"
   STAGE=$(mktemp -d); cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
   if hdiutil create -volname "Maataa Workstation" -srcfolder "$STAGE" -ov -format UDZO "$DIST/$NAME.dmg" >/dev/null 2>&1; then echo "   → $NAME.dmg"; else echo "   macOS could not make a disk image here; use the .zip."; fi
   rm -rf "$STAGE"
 else
   echo "   App not built; the portable pack below still works."
-  echo "== 4/5 Disk image (skipped)"
+  echo "== 4/6 Disk image (skipped)"
 fi
 
-echo "== 5/5 Portable folder"
+echo "== 5/6 Portable folder"
 P=$(mktemp -d)/"Maataa Workstation"
 mkdir -p "$P/node/bin" "$P/scripts" "$P/docs"
 cp -X server.js package.json "$P/" && cp -RX lib skills mcp-servers public "$P/" && cp scripts/*.sh scripts/*.py "$P/scripts/" && cp -RX comfy "$P/" && cp docs/NOVA_USER_GUIDE.md "$P/docs/" \
@@ -111,6 +112,14 @@ T=$(mktemp -d)
 ( cd "$(dirname "$P")" && PORT=0 DATA_DIR="$T" NOVA_LIBRARY_DIR="$T/library" "./Maataa Workstation/node/bin/node" --no-warnings -e "setTimeout(()=>{console.log('   ! no listening event within 20 s');process.exit(1)},20000).unref(); const {server}=require('./Maataa Workstation/server.js'); server.on('listening',()=>{console.log('   Portable pack starts: OK'); process.exit(0)})" ) || echo "   ! The portable pack did not start cleanly; see above."
 rm -rf "$T"
 rm -rf "$(dirname "$P")"
+
+echo "== 6/6 Release evidence (tests, file list, clean install, signed update manifest)"
+if [ -f "$DIST/$NAME.app.zip" ]; then
+  node --no-warnings scripts/clean-install-check.js --app-zip "$DIST/$NAME.app.zip" --out "$DIST/$NAME-clean-install.json" | sed 's/^/   /'
+fi
+node --no-warnings scripts/release-evidence.js --dist "$DIST" --name "$NAME" --version "$VERSION" --commit "$SHA" --min-system "$(sw_vers -productVersion 2>/dev/null)" | sed 's/^/   /' \
+  || echo "   ! Could not record the release evidence; see above."
+echo "   The update-signing key is kept in ~/.maataa-release (back it up; do not share it)."
 
 echo; echo "== Done. Files in nova-console/packaging/dist:"; ls -lh "$DIST" | awk 'NR>1{print "   "$5"  "$9" "$10" "$11}'
 [ -n "$MAATAA_CHAIN" ] || open "$DIST"

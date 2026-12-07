@@ -55,6 +55,21 @@ operator's Apple credentials and explicit submission.
 Run `npm run release:check` from `nova-console` to inspect the current
 gate. It exits non-zero until all required evidence is current.
 
+Since 2026-12-07 the last step of **Build NOVA app.command** produces and records four of
+the six items itself (`scripts/release-evidence.js`):
+
+- `tests` — the build's own unit-test log (recorded only with zero failures);
+- `artifact-manifest` — `<name>-manifest.json`, every packed file with size and SHA-256;
+- `clean-install` — `<name>-clean-install.json` from `scripts/clean-install-check.js`: the app
+  is unpacked into an empty folder and started with its bundled Node, an empty HOME and data
+  folder and a PATH without Homebrew; health check and first page must answer. This is the same
+  Mac, not a separate clean machine;
+- `update-manifest` — `<name>-update.json`, signed with Ed25519. The private key is made once
+  in `~/.maataa-release/` (back it up, never commit it); the public key is
+  `packaging/update-public-key.pem`. `lib/release-evidence.js` `verifySignedManifest()` checks it.
+
+`codesign` and `notarization` still need an Apple Developer ID and stay missing until then.
+
 ## What was actually checked, and where
 
 | Check | Cloud build sandbox | User's linked device |
