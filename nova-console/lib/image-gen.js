@@ -31,7 +31,11 @@ function checkLocal(raw) {
   return url.origin;
 }
 
-function baseUrl() { return checkLocal(process.env.COMFYUI_URL || discovered || DEFAULT_URLS[0]); }
+const { AsyncLocalStorage } = require('node:async_hooks');
+const override = new AsyncLocalStorage();
+function baseUrl() { const forced = override.getStore(); return checkLocal(forced || process.env.COMFYUI_URL || discovered || DEFAULT_URLS[0]); }
+/** Runs fn with every ComfyUI call going to url (still loopback only), e.g. an SSH tunnel to a GPU machine. */
+function withBase(url, fn) { return override.run(checkLocal(url), fn); }
 
 /** Finds a running ComfyUI: the configured URL, else the known local ports. */
 async function discover() {
@@ -67,13 +71,14 @@ async function call(path, init = {}, timeoutMs = 10000) {
     return res;
   } catch (e) {
     if (e.statusCode) throw e;
+    if (override.getStore()) throw error(`The GPU machine's ComfyUI is not reachable at ${baseUrl()} (${e.name === 'AbortError' ? 'timed out' : e.message}). Start it on the GPU machine and double-click "Connect GPU machine.command" to open the tunnel, then try again.`, 503);
     throw error(`ComfyUI is not reachable${process.env.COMFYUI_URL ? ' at ' + baseUrl() : ' on port 8188 or 8000'} (${e.name === 'AbortError' ? 'timed out' : e.message}). Start ComfyUI (Settings > Image engine), then try again.`, 503);
   } finally { clearTimeout(timer); }
 }
 
-async function status() {
+async function status({ remote = false } = {}) {
   try {
-    await discover();
+    if (!remote) await discover();
     const stats = await (await call('/system_stats')).json();
     const info = await (await call('/object_info/CheckpointLoaderSimple')).json();
     const checkpoints = comboOptions(info?.CheckpointLoaderSimple?.input?.required?.ckpt_name).filter(c => !/stable[-_]audio|ace[-_]step/i.test(c));
@@ -202,9 +207,9 @@ async function runGeneration(store, dataDir, job, settings) {
 }
 
 /** Validates, records a job and generates in the background. */
-async function generate(store, dataDir, input) {
-  await ensureReady();
-  const info = await status();
+async function generate(store, dataDir, input, { ensureLocal = true } = {}) {
+  if (ensureLocal) await ensureReady();
+  const info = await status({ remote: !ensureLocal });
   if (!info.reachable) throw error(info.error, 503);
   const settings = normalise(input, info.checkpoints, info.loras);
   const job = { id: 'gen_' + crypto.randomBytes(8).toString('hex'), type: 'image-generation', status: 'running', settings, promptId: null, mediaIds: [], error: null, cancelRequested: false, createdAt: new Date().toISOString(), finishedAt: null };
@@ -291,9 +296,9 @@ function img2imgGraph(s, imageName) {
   }, s);
 }
 
-async function generateFromImage(store, dataDir, input) {
-  await ensureReady();
-  const info = await status();
+async function generateFromImage(store, dataDir, input, { ensureLocal = true } = {}) {
+  if (ensureLocal) await ensureReady();
+  const info = await status({ remote: !ensureLocal });
   if (!info.reachable) throw error(info.error, 503);
   const settings = normaliseImg2Img(store, input, info.checkpoints, info.loras, dataDir);
   const source = media.getMedia(store, settings.sourceMediaId);
@@ -317,4 +322,4 @@ function recoverInterrupted(store) {
   return count;
 }
 
-module.exports = { setEnsure, ensureReady, comboOptions, status, generate, generateFromImage, normaliseImg2Img, img2imgGraph, uploadImage, uploadBuffer, withLora, normaliseLora, optionList, runGraph, startJob, cancel, normalise, graph, recoverInterrupted, baseUrl, discover, call, waitForOutputs, queuePrompt, error, SAMPLERS };
+module.exports = { withBase, checkLocal, setEnsure, ensureReady, comboOptions, status, generate, generateFromImage, normaliseImg2Img, img2imgGraph, uploadImage, uploadBuffer, withLora, normaliseLora, optionList, runGraph, startJob, cancel, normalise, graph, recoverInterrupted, baseUrl, discover, call, waitForOutputs, queuePrompt, error, SAMPLERS };

@@ -91,6 +91,8 @@ const comfyLive = require('./lib/comfy-live');
 const liveAddon = { at: 0, installed: false, reachable: false };
 const videoGen = require('./lib/video-gen');
 const videoLtx = require('./lib/video-ltx');
+const videoEngines = require('./lib/video-engines');
+const imageEngines = require('./lib/image-engines');
 const heavyJobs = require('./lib/heavy-jobs');
 const library = require('./lib/library');
 const audioGen = require('./lib/audio-gen');
@@ -686,19 +688,35 @@ const routes = [
   { method: 'GET', pattern: /^\/api\/images\/status$/, handler: async (_req, res) => sendJson(res, 200, await imageGen.status()) },
   { method: 'GET', pattern: /^\/api\/images\/jobs$/, handler: async (_req, res) => sendJson(res, 200, store.all('generationJobs').reverse()) },
   { method: 'GET', pattern: /^\/api\/images\/jobs\/([^/]+)$/, handler: async (_req, res, [id]) => { const job = store.get('generationJobs', decodeURIComponent(id)); if (!job) { sendJson(res, 404, { error: 'Unknown generation job.' }); return; } sendJson(res, 200, job); } },
-  { method: 'POST', pattern: /^\/api\/images\/generate$/, handler: async (req, res) => {
-      heavyJobs.check(store, 'image');
-      await heavyJobs.freeMemory({ ollama });
-      const { job } = await imageGen.generate(store, DATA_DIR, await readJsonBody(req));
-      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.image.generation.started', jobId: job.id, checkpoint: job.settings.checkpoint });
+  // No engine (the chat's Media studio) = this machine's default from Settings > Picture engines.
+  { method: 'POST', pattern: /^\/api\/images\/(generate|img2img)$/, handler: async (req, res, [kind]) => {
+      const body = await readJsonBody(req);
+      const engine = imageEngines.resolveId(DATA_DIR, body.engine);
+      if (imageEngines.usesLocalMemory(engine)) { heavyJobs.check(store, 'image'); await heavyJobs.freeMemory({ ollama }); }
+      const { job } = await imageEngines.start(store, DATA_DIR, { ...body, engine }, kind === 'img2img' ? 'img2img' : 'text');
+      desktopSecurity.appendAudit(DATA_DIR, kind === 'img2img'
+        ? { action: 'media.image.img2img.started', engine, jobId: job.id, source: job.settings.sourceMediaId }
+        : { action: 'media.image.generation.started', engine, jobId: job.id, checkpoint: job.settings.checkpoint || null });
       sendJson(res, 202, job);
     } },
-  { method: 'POST', pattern: /^\/api\/images\/img2img$/, handler: async (req, res) => {
-      heavyJobs.check(store, 'image'); await heavyJobs.freeMemory({ ollama });
-      const { job } = await imageGen.generateFromImage(store, DATA_DIR, await readJsonBody(req));
-      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.image.img2img.started', jobId: job.id, source: job.settings.sourceMediaId });
-      sendJson(res, 202, job);
+  { method: 'GET', pattern: /^\/api\/images\/engines$/, handler: async (_req, res) => sendJson(res, 200, await imageEngines.status(store, DATA_DIR)) },
+  { method: 'PUT', pattern: /^\/api\/images\/engines$/, handler: async (req, res) => {
+      const body = await readJsonBody(req);
+      const cfg = imageEngines.setDefault(DATA_DIR, body.defaultEngine);
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.image.engines.changed', defaultEngine: cfg.defaultEngine });
+      sendJson(res, 200, cfg);
     } },
+  { method: 'PUT', pattern: /^\/api\/images\/engines\/([a-z-]+)\/key$/, handler: async (req, res, [id]) => {
+      const result = imageEngines.saveKey(store, DATA_DIR, id, (await readJsonBody(req)).value);
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.image.engines.key-saved', engine: result.engine });
+      sendJson(res, 200, result);
+    } },
+  { method: 'DELETE', pattern: /^\/api\/images\/engines\/([a-z-]+)\/key$/, handler: async (_req, res, [id]) => {
+      const result = imageEngines.removeKey(store, id);
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.image.engines.key-removed', engine: result.engine });
+      sendJson(res, 200, result);
+    } },
+  { method: 'POST', pattern: /^\/api\/images\/engines\/([a-z-]+)\/check$/, handler: async (_req, res, [id]) => sendJson(res, 200, await imageEngines.engineStatus(store, DATA_DIR, imageEngines.resolveId(DATA_DIR, id))) },
   { method: 'GET', pattern: /^\/api\/audio\/status$/, handler: async (_req, res) => sendJson(res, 200, await audioGen.status()) },
   { method: 'POST', pattern: /^\/api\/audio\/song-lyrics$/, handler: async (req, res) => sendJson(res, 200, await songWriter.writeLyrics(store, ollama, await readJsonBody(req))) },
   { method: 'POST', pattern: /^\/api\/audio\/voice$/, handler: async (req, res) => { const { job } = audioGen.speak(store, DATA_DIR, await readJsonBody(req)); sendJson(res, 202, job); } },
@@ -782,14 +800,37 @@ const routes = [
     } },
   { method: 'POST', pattern: /^\/api\/video\/animate$/, handler: async (req, res) => {
       const body = await readJsonBody(req);
-      heavyJobs.check(store, body.engine === 'wan' ? 'wan' : 'ltx');
-      const freed = await heavyJobs.freeMemory({ ollama, comfyUrl: body.engine === 'wan' ? null : (() => { try { return imageGen.baseUrl(); } catch (_) { return null; } })() });
-      if (freed.length) console.log('  freed memory before video: ' + freed.join(', '));
-      // LTX-2 (local MLX, with sound) is the default; engine: 'wan' uses ComfyUI + Wan 2.2.
-      const { job } = body.engine === 'wan' ? await videoGen.startAi(store, DATA_DIR, body) : videoLtx.start(store, DATA_DIR, body);
-      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.video.ai.started', engine: job.settings.engine, jobId: job.id, mediaId: job.settings.mediaId });
+      // No engine (the chat's Media studio) = this machine's default from Settings > Video engines.
+      // Old names still work: engine 'ltx' = LTX-2 on this Mac, 'wan' = Wan 2.2 in local ComfyUI.
+      const engine = videoEngines.resolveId(DATA_DIR, body.engine);
+      if (videoEngines.usesLocalMemory(engine)) {
+        heavyJobs.check(store, engine === 'wan-local' ? 'wan' : 'ltx');
+        const freed = await heavyJobs.freeMemory({ ollama, comfyUrl: engine === 'wan-local' ? null : (() => { try { return imageGen.baseUrl(); } catch (_) { return null; } })() });
+        if (freed.length) console.log('  freed memory before video: ' + freed.join(', '));
+      }
+      const { job } = await videoEngines.start(store, DATA_DIR, { ...body, engine });
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.video.ai.started', engine, generator: job.settings.engine, jobId: job.id, mediaId: job.settings.mediaId || null });
       sendJson(res, 202, job);
     } },
+  { method: 'GET', pattern: /^\/api\/video\/engines$/, handler: async (_req, res) => sendJson(res, 200, await videoEngines.status(store, DATA_DIR)) },
+  { method: 'PUT', pattern: /^\/api\/video\/engines$/, handler: async (req, res) => {
+      const body = await readJsonBody(req);
+      const cfg = videoEngines.writeConfig(DATA_DIR, { defaultEngine: body.defaultEngine, gpuPort: body.gpuPort });
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.video.engines.changed', defaultEngine: cfg.defaultEngine, gpuPort: cfg.gpuPort });
+      sendJson(res, 200, cfg);
+    } },
+  { method: 'PUT', pattern: /^\/api\/video\/engines\/([a-z-]+)\/key$/, handler: async (req, res, [id]) => {
+      const body = await readJsonBody(req);
+      const result = videoEngines.saveKey(store, DATA_DIR, id, body.value);
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.video.engines.key-saved', engine: result.engine });
+      sendJson(res, 200, result);
+    } },
+  { method: 'DELETE', pattern: /^\/api\/video\/engines\/([a-z-]+)\/key$/, handler: async (_req, res, [id]) => {
+      const result = videoEngines.removeKey(store, id);
+      desktopSecurity.appendAudit(DATA_DIR, { action: 'media.video.engines.key-removed', engine: result.engine });
+      sendJson(res, 200, result);
+    } },
+  { method: 'POST', pattern: /^\/api\/video\/engines\/([a-z-]+)\/check$/, handler: async (_req, res, [id]) => sendJson(res, 200, await videoEngines.engineStatus(store, DATA_DIR, videoEngines.resolveId(DATA_DIR, id))) },
   { method: 'POST', pattern: /^\/api\/images\/jobs\/([^/]+)\/cancel$/, handler: async (_req, res, [id]) => sendJson(res, 200, imageGen.cancel(store, decodeURIComponent(id))) },
   { method:'POST',pattern:/^\/browser\/open$/,handler:async(req,res)=>{const b=await readJsonBody(req);requireFields(b,['agentId','url']);requireUrl(b.url,'url');sendJson(res,201,await browser.open(b.url,b));} },
   { method:'POST',pattern:/^\/browser\/pages\/([^/]+)\/click$/,handler:async(req,res,[id])=>{const b=await readJsonBody(req);requireFields(b,['selector']);sendJson(res,200,await browser.click(decodeURIComponent(id),b.selector));} },

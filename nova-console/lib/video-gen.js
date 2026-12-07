@@ -234,9 +234,9 @@ async function nodeInfo(name) {
 const choices = (info, field) => require('./image-gen').comboOptions(info?.input?.required?.[field]);
 const pick = (list, re, avoid) => list.filter(f => re.test(f)).sort((a, b) => (avoid && avoid.test(a)) - (avoid && avoid.test(b)))[0] || null;
 
-async function aiStatus() {
+async function aiStatus({ remote = false } = {}) {
   try {
-    await comfy.discover();
+    if (!remote) await comfy.discover();
     const stats = await (await comfy.call('/system_stats')).json();
     const [latent, unetInfo, clipInfo, vaeInfo] = await Promise.all(['Wan22ImageToVideoLatent', 'UNETLoader', 'CLIPLoader', 'VAELoader'].map(nodeInfo));
     const device = stats?.devices?.[0]?.name || null;
@@ -249,7 +249,8 @@ async function aiStatus() {
     const missing = [];
     if (!latent) missing.push('a newer ComfyUI with the Wan 2.2 nodes (update ComfyUI)');
     for (const key of ['unet', 'clip', 'vae']) if (!models[key]) missing.push(MODEL_HINTS[key]);
-    if (heavy.totalGb() < 32 && process.env.NOVA_ALLOW_WAN_LOW_RAM !== '1') missing.push(`a Mac with 32 GB or more of memory (this one has ${heavy.totalGb()} GB; Wan 2.2 can freeze and restart it)`);
+    // The memory guard is about this computer; a GPU machine reached over the tunnel brings its own memory.
+    if (!remote && heavy.totalGb() < 32 && process.env.NOVA_ALLOW_WAN_LOW_RAM !== '1') missing.push(`a Mac with 32 GB or more of memory (this one has ${heavy.totalGb()} GB; Wan 2.2 can freeze and restart it)`);
     const notes = [];
     if (apple && models.clip && /fp8/i.test(models.clip)) notes.push('Only the fp8 text encoder is installed; it does not run on Apple Silicon. Add umt5_xxl_fp16.safetensors.');
     if (apple) notes.push('On a Mac, expect several minutes per second of video at 832×480. Start short.');
@@ -318,9 +319,9 @@ async function runAi(store, dataDir, job, settings) {
   return ids;
 }
 
-async function startAi(store, dataDir, input) {
-  await comfy.ensureReady();
-  const info = await aiStatus();
+async function startAi(store, dataDir, input, { ensureLocal = true } = {}) {
+  if (ensureLocal) await comfy.ensureReady();
+  const info = await aiStatus({ remote: !ensureLocal });
   if (!info.reachable) throw error(info.error, 503);
   if (!info.ready) throw error('AI video needs: ' + info.missing.join('; ') + '.', 412);
   const settings = normaliseAi(store, input, info.models);

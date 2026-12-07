@@ -3635,7 +3635,8 @@ function mediaRecipe(p){
 }
 let videoShots = [];
 let videoJoin = [];
-let aiEngine = 'ltx';
+let imgEngine = null; // null = this machine's default from Settings > Picture engines
+let aiEngine = null; // null = this machine's default from Settings > Video engines
 let audioMode = 'voice';
 let musicEngine = null; // 'ace-step-1.5' | 'ace-step-1'; null = best installed
 const ACE_LANG_NAMES = {en:'English',hi:'Hindi',pa:'Punjabi',ur:'Urdu',bn:'Bengali',ta:'Tamil',te:'Telugu',ne:'Nepali',sa:'Sanskrit',es:'Spanish',fr:'French',de:'German',it:'Italian',pt:'Portuguese',ja:'Japanese',ko:'Korean',zh:'Chinese',ar:'Arabic',ru:'Russian',tr:'Turkish',id:'Indonesian',th:'Thai',vi:'Vietnamese'};
@@ -3693,11 +3694,19 @@ async function renderMediaView(){
   const pad = $('mediaView').querySelector('.view-pad');
   // Keep what the user typed when the view refreshes during a running job.
   const kept = MEDIA_FORM_IDS.map(id=>[id, $(id)&&$(id).value]).filter(([,v])=>v!=null), focusedId = document.activeElement&&MEDIA_FORM_IDS.includes(document.activeElement.id) ? document.activeElement.id : null;
+  let vEng={defaultEngine:'ltx-mac',engines:[]}, iEng={defaultEngine:'comfy-here',engines:[]};
   let aud={voice:{ready:false,voices:[]},comfy:{reachable:false,sfx:{ready:false,missing:[]},music:{ready:false,missing:[]}}}, lib={dir:null,enabled:false}, items=[], jobs=[], img={reachable:false,checkpoints:[],samplers:[]}, stt={ready:false,missing:[]}, vid={cameraMoves:{ready:false,sizes:[]},ltx:{ready:false,missing:[],notes:[]},ai:{reachable:false,ready:false,missing:[],notes:[],sizes:[]}};
   try{
-    const rs = await Promise.all([fetch(apiUrl('/api/media')), fetch(apiUrl('/api/images/jobs')), fetch(apiUrl('/api/images/status')), fetch(apiUrl('/api/transcribe/status')), fetch(apiUrl('/api/video/status')), fetch(apiUrl('/api/library')), fetch(apiUrl('/api/audio/status'))]);
+    const rs = await Promise.all([fetch(apiUrl('/api/media')), fetch(apiUrl('/api/images/jobs')), fetch(apiUrl('/api/images/status')), fetch(apiUrl('/api/transcribe/status')), fetch(apiUrl('/api/video/status')), fetch(apiUrl('/api/library')), fetch(apiUrl('/api/audio/status')), fetch(apiUrl('/api/video/engines')), fetch(apiUrl('/api/images/engines'))]);
+    if (rs[7] && rs[7].ok) vEng = await rs[7].json();
+    if (rs[8] && rs[8].ok) iEng = await rs[8].json();
     if (rs[0].ok) items = await rs[0].json(); if (rs[1].ok) jobs = await rs[1].json(); if (rs[2].ok) img = await rs[2].json(); if (rs[3].ok) stt = await rs[3].json(); if (rs[4].ok) vid = await rs[4].json(); if (rs[5] && rs[5].ok) lib = await rs[5].json(); else if (rs[5] && rs[5].status===404) lib = {dir:null, enabled:false, needsRestart:true}; if (rs[6] && rs[6].ok) aud = await rs[6].json();
   }catch(_){}
+  if (!imgEngine || !(iEng.engines||[]).some(e=>e.id===imgEngine)) imgEngine = iEng.defaultEngine || 'comfy-here';
+  const imgEng = (iEng.engines||[]).find(e=>e.id===imgEngine) || {id:'comfy-here',controls:true,ready:img.reachable&&img.checkpoints.length,missing:[],notes:[]};
+  const imgComfy = imgEngine==='comfy-here'||imgEngine==='comfy-gpu', imgOnline = !imgComfy;
+  if (!aiEngine) aiEngine = ({'ltx-mac':'ltx','wan-local':'wan','camera':'ltx'})[vEng.defaultEngine] || vEng.defaultEngine || 'ltx';
+  const aiExt = !['ltx','wan'].includes(aiEngine), aiEng = (vEng.engines||[]).find(e=>e.id===aiEngine) || {ready:false,missing:['Unknown engine'],notes:[],inputs:['image']};
   videoShots = videoShots.filter(sh=>items.some(m=>m.id===sh.mediaId&&m.kind==='image'));
   videoJoin = videoJoin.filter(id=>items.some(m=>m.id===id&&m.kind==='video'));
   const images = items.filter(m=>m.kind==='image');
@@ -3731,24 +3740,27 @@ async function renderMediaView(){
     <div class="media-layout"><div class="media-main">
     <div class="card-grid cols-2">
       <div class="panel" id="imagePanel" data-tab="image" style="padding:16px">
-        <div style="display:flex;justify-content:space-between;gap:8px"><div><span class="eyebrow">Image generation · ComfyUI</span><h2 style="font-size:16px;margin:5px 0">Generate an image</h2></div><span class="badge ${img.reachable?'badge-green':'badge-red'}">${img.reachable?'ComfyUI connected':'ComfyUI offline'}</span></div>
-        ${img.reachable?`<p class="empty-hint">${escapeHtml(img.url)}${img.device?' · '+escapeHtml(img.device):''} · ${img.checkpoints.length} checkpoint(s)</p>`:`<p class="empty-hint">${escapeHtml(img.error||'Not reachable.')} Maataa looks for ComfyUI on this computer at port 8188 (manual install) or 8000 (ComfyUI Desktop); set COMFYUI_URL for another port.</p>`}
+        <div style="display:flex;justify-content:space-between;gap:8px"><div><span class="eyebrow">Image generation · ${imgEngine==='comfy-here'?'ComfyUI':escapeHtml(imgEng.where||'')}</span><h2 style="font-size:16px;margin:5px 0">Generate an image</h2></div><span class="badge ${imgEngine==='comfy-here'?(img.reachable?'badge-green':'badge-red'):(imgEng.ready?'badge-green':'badge-amber')}">${imgEngine==='comfy-here'?(img.reachable?'ComfyUI connected':'ComfyUI offline'):(imgEng.ready?'Ready':'Needs setup')}</span></div>
+        <select id="genEngine" aria-label="Picture engine" style="${field};margin:2px 0 4px;max-width:100%">${(iEng.engines||[{id:'comfy-here',label:'ComfyUI on this computer',ready:true}]).map(e=>`<option value="${e.id}" ${imgEngine===e.id?'selected':''}>${escapeHtml(e.label)}${e.ready||e.id==='comfy-here'?'':' (set up first)'}</option>`).join('')}</select>
+        <p class="empty-hint" style="padding:0 0 4px">${escapeHtml(imgEng.time||'')}${imgEng.cost?' · '+escapeHtml(imgEng.cost):''} · <a href="#settings" id="genEngineSettings">Picture engines</a></p>
+        ${imgEngine==='comfy-here' ? (img.reachable?`<p class="empty-hint">${escapeHtml(img.url)}${img.device?' · '+escapeHtml(img.device):''} · ${img.checkpoints.length} checkpoint(s)</p>`:`<p class="empty-hint">${escapeHtml(img.error||'Not reachable.')} Maataa looks for ComfyUI on this computer at port 8188 (manual install) or 8000 (ComfyUI Desktop); set COMFYUI_URL for another port.</p>`)
+          : `${(imgEng.missing||[]).length?`<p class="empty-hint">Needs: ${imgEng.missing.map(escapeHtml).join('; ')}.</p>`:''}${(imgEng.notes||[]).map(n=>`<p class="empty-hint">${escapeHtml(n)}</p>`).join('')}${imgEngine==='comfy-gpu'&&imgEng.device?`<p class="empty-hint">${escapeHtml(imgEng.device)} · ${(imgEng.checkpoints||[]).length} checkpoint(s) on the GPU machine</p>`:''}`}
         <textarea id="genPrompt" aria-label="Image prompt" placeholder="Rain-soaked Mumbai street at dusk, neon reflections, anamorphic, 35mm film still" style="width:100%;min-height:74px;${field}"></textarea>
         <input id="genNegative" aria-label="Negative prompt" placeholder="Negative prompt (optional): blurry, text, watermark" style="width:100%;margin-top:6px;${field}">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-          <select id="genCheckpoint" aria-label="Checkpoint" style="${field};max-width:220px">${img.checkpoints.map(c=>`<option>${escapeHtml(c)}</option>`).join('')||'<option value="">No checkpoints</option>'}</select>
+          ${imgOnline?'<input type="hidden" id="genCheckpoint" value="">':`<select id="genCheckpoint" aria-label="Checkpoint" style="${field};max-width:220px">${(imgEngine==='comfy-gpu'?(imgEng.checkpoints||[]):img.checkpoints).map(c=>`<option>${escapeHtml(c)}</option>`).join('')||'<option value="">No checkpoints</option>'}</select>`}
           <select id="genSize" aria-label="Size" style="${field}">${IMAGE_SIZES.map(([w,h,l])=>`<option value="${w}x${h}">${l} · ${w}×${h}</option>`).join('')}</select>
           <label class="empty-hint" style="padding:0">Steps <input id="genSteps" type="number" min="1" max="100" value="25" style="width:62px;${field}"></label>
           <label class="empty-hint" style="padding:0">CFG <input id="genCfg" type="number" min="1" max="20" step="0.5" value="7" style="width:62px;${field}"></label>
           <label class="empty-hint" style="padding:0">Seed <input id="genSeed" type="number" min="0" placeholder="random" style="width:110px;${field}"></label>
-          <select id="genSampler" aria-label="Sampler" style="${field}">${(img.samplers||[]).map(s=>`<option>${escapeHtml(s)}</option>`).join('')}</select>
+          ${imgOnline?`<input type="hidden" id="genSampler" value=""><label class="empty-hint" style="padding:0">Pictures <input id="genBatch" type="number" min="1" max="4" value="1" style="width:52px;${field}"></label>`:`<select id="genSampler" aria-label="Sampler" style="${field}">${(img.samplers||[]).map(s=>`<option>${escapeHtml(s)}</option>`).join('')}</select>`}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><label class="empty-hint" style="padding:0">Start from</label><select id="genSource" aria-label="Start from an image" style="${field};max-width:240px"><option value="">Text only</option>${images.map(m=>`<option value="${m.id}">${escapeHtml(m.originalName)}</option>`).join('')}</select>
           <label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload image<input id="genSourceUpload" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload an image to start from" hidden></label>
           <label class="empty-hint" style="padding:0" title="How much to change the image: low keeps it close, high reimagines it">Change <input id="genStrength" type="number" min="0.1" max="0.95" step="0.05" value="0.55" style="width:64px;${field}"></label></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><label class="empty-hint" style="padding:0">Style / character</label><select id="genLora" aria-label="Style or character LoRA" style="${field};max-width:240px"><option value="">No LoRA</option>${(img.loras||[]).map(l=>`<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('')}</select>
+        <div style="display:${imgOnline?'none':'flex'};gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><label class="empty-hint" style="padding:0">Style / character</label><select id="genLora" aria-label="Style or character LoRA" style="${field};max-width:240px"><option value="">No LoRA</option>${(img.loras||[]).map(l=>`<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('')}</select>
           <label class="empty-hint" style="padding:0">Strength <input id="genLoraStrength" type="number" min="-2" max="2" step="0.05" value="0.8" style="width:64px;${field}"></label>${(img.loras||[]).length?'':'<span class="empty-hint" style="padding:0">Put LoRA files in ComfyUI/models/loras.</span>'}</div>
-        <button class="btn btn-amber" id="genStart" style="margin-top:10px" ${img.reachable&&img.checkpoints.length?'':'disabled'}>Generate</button>
+        <button class="btn btn-amber" id="genStart" style="margin-top:10px" ${(imgEngine==='comfy-here'?img.reachable&&img.checkpoints.length:imgEng.ready)?'':'disabled'}>Generate</button>
       </div>
       <div class="panel" id="transcribePanel" data-tab="transcribe library" style="padding:16px">
         <div style="display:flex;justify-content:space-between;gap:8px"><div><span class="eyebrow">Speech to text · whisper.cpp</span><h2 style="font-size:16px;margin:5px 0">Upload and transcribe</h2></div><span class="badge ${stt.ready?'badge-green':'badge-amber'}">${stt.ready?'Ready · '+escapeHtml(stt.modelName||''):'Setup needed'}</span></div>
@@ -3773,16 +3785,18 @@ async function renderMediaView(){
         </div>
         <div>
           <div class="cap-section-label" style="margin-top:0">AI motion · rough preview</div>
-          <select id="aiVideoEngine" aria-label="AI motion engine" style="${field};margin-bottom:6px"><option value="ltx" ${aiEngine==='ltx'?'selected':''}>LTX-2 on this Mac · with sound</option><option value="wan" ${aiEngine==='wan'?'selected':''}>Wan 2.2 via ComfyUI · no sound</option></select>
-          ${aiEngine==='ltx' ? `${vid.ltx.missing&&vid.ltx.missing.length?`<p class="empty-hint">Needs: ${vid.ltx.missing.map(escapeHtml).join('; ')}.</p>`:''}${(vid.ltx.notes||[]).map(n=>`<p class="empty-hint">${escapeHtml(n)}</p>`).join('')}`
+          <select id="aiVideoEngine" aria-label="AI motion engine" style="${field};margin-bottom:6px"><option value="ltx" ${aiEngine==='ltx'?'selected':''}>LTX-2 on this Mac · with sound</option><option value="wan" ${aiEngine==='wan'?'selected':''}>Wan 2.2 via ComfyUI on this computer · no sound</option>${(vEng.engines||[]).filter(e=>['wan-gpu','fal-ltx','ltx-api','kling'].includes(e.id)).map(e=>`<option value="${e.id}" ${aiEngine===e.id?'selected':''}>${escapeHtml(e.label)}${e.sound?' · with sound':''}${e.ready?'':' (set up first)'}</option>`).join('')}</select>
+          <p class="empty-hint" style="padding:0 0 4px">${aiExt||(vEng.engines||[]).length?escapeHtml(((vEng.engines||[]).find(e=>e.id===({ltx:'ltx-mac',wan:'wan-local'}[aiEngine]||aiEngine))||{}).time||'')+' · '+escapeHtml(((vEng.engines||[]).find(e=>e.id===({ltx:'ltx-mac',wan:'wan-local'}[aiEngine]||aiEngine))||{}).cost||''):''} · <a href="#settings" id="aiVideoEngineSettings">Video engines</a></p>
+          ${aiExt ? `${aiEng.missing&&aiEng.missing.length?`<p class="empty-hint">Needs: ${aiEng.missing.map(escapeHtml).join('; ')}.</p>`:''}${(aiEng.notes||[]).map(n=>`<p class="empty-hint">${escapeHtml(n)}</p>`).join('')}`
+          : aiEngine==='ltx' ? `${vid.ltx.missing&&vid.ltx.missing.length?`<p class="empty-hint">Needs: ${vid.ltx.missing.map(escapeHtml).join('; ')}.</p>`:''}${(vid.ltx.notes||[]).map(n=>`<p class="empty-hint">${escapeHtml(n)}</p>`).join('')}`
             : `${vid.ai.reachable?'':`<p class="empty-hint">${escapeHtml(vid.ai.error||'ComfyUI is not running.')}</p>`}${vid.ai.missing&&vid.ai.missing.length?`<p class="empty-hint">Needs: ${vid.ai.missing.map(escapeHtml).join('; ')}.</p>`:''}${(vid.ai.notes||[]).map(n=>`<p class="empty-hint">${escapeHtml(n)}</p>`).join('')}`}
           <textarea id="aiVideoPrompt" aria-label="Motion prompt" placeholder="${aiEngine==='ltx'?'Slow push-in; waves crash on the rocks, gulls call, distant traffic hum':'Slow push-in; rain streaks down the window; she turns her head toward camera'}" style="width:100%;min-height:54px;${field}"></textarea>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><select id="aiVideoSize" aria-label="AI video size" style="${field}">${(aiEngine==='ltx'?[['704x480','3:2 · 480p (fastest)'],['480x704','2:3 · 480p'],['512x512','1:1 · 512'],['960x544','16:9 · 544p (slower)']].filter(([v])=>!(vid.ltx.limits&&vid.ltx.limits.sizes)||vid.ltx.limits.sizes.includes(v)):[['832x480','16:9 · 480p (faster)'],['480x832','9:16 · 480p'],['640x640','1:1 · 640'],['1280x704','16:9 · 720p (slow)'],['704x1280','9:16 · 720p (slow)']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
-          <label class="empty-hint" style="padding:0">Seconds <input id="aiVideoSeconds" type="number" min="1" max="${aiEngine==='ltx'?((vid.ltx.limits&&vid.ltx.limits.maxSeconds)||8):5}" step="1" value="${aiEngine==='ltx'?4:2}" style="width:52px;${field}"></label>
-          ${aiEngine==='ltx'?`<select id="aiVideoMode" aria-label="Quality" style="${field}"><option value="distilled">Fast</option>${(vid.ltx.modes||[]).includes('two-stage')?'<option value="two-stage">Better (slower)</option>':''}</select>`:`<label class="empty-hint" style="padding:0">Steps <input id="aiVideoSteps" type="number" min="4" max="50" value="20" style="width:56px;${field}"></label>`}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${aiExt&&aiEngine!=='wan-gpu'?`<input type="hidden" id="aiVideoSize" value="">${aiEngine==='kling'?`<select id="aiVideoAspect" aria-label="Shape" style="${field}"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select>`:''}`:`<select id="aiVideoSize" aria-label="AI video size" style="${field}">`}${aiExt&&aiEngine!=='wan-gpu'?'':(aiEngine==='ltx'?[['704x480','3:2 · 480p (fastest)'],['480x704','2:3 · 480p'],['512x512','1:1 · 512'],['960x544','16:9 · 544p (slower)']].filter(([v])=>!(vid.ltx.limits&&vid.ltx.limits.sizes)||vid.ltx.limits.sizes.includes(v)):[['832x480','16:9 · 480p (faster)'],['480x832','9:16 · 480p'],['640x640','1:1 · 640'],['1280x704','16:9 · 720p (slow)'],['704x1280','9:16 · 720p (slow)']]).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')+'</select>'}
+          <label class="empty-hint" style="padding:0">Seconds <input id="aiVideoSeconds" type="number" min="${aiEngine==='kling'?3:1}" max="${aiEngine==='ltx'?((vid.ltx.limits&&vid.ltx.limits.maxSeconds)||8):aiEngine==='kling'?15:['fal-ltx','ltx-api'].includes(aiEngine)?10:5}" step="${['fal-ltx','ltx-api'].includes(aiEngine)?2:1}" value="${aiEngine==='ltx'?4:aiEngine==='kling'?5:['fal-ltx','ltx-api'].includes(aiEngine)?6:2}" style="width:52px;${field}"></label>
+          ${aiEngine==='ltx'?`<select id="aiVideoMode" aria-label="Quality" style="${field}"><option value="distilled">Fast</option>${(vid.ltx.modes||[]).includes('two-stage')?'<option value="two-stage">Better (slower)</option>':''}</select>`:aiExt&&aiEngine!=='wan-gpu'?'':`<label class="empty-hint" style="padding:0">Steps <input id="aiVideoSteps" type="number" min="4" max="50" value="20" style="width:56px;${field}"></label>`}
           <label class="empty-hint" style="padding:0">Seed <input id="aiVideoSeed" type="number" min="0" placeholder="random" style="width:100px;${field}"></label>
-          <button class="btn btn-amber" id="aiVideoStart" ${(aiEngine==='ltx'?vid.ltx.ready:vid.ai.ready&&videoShots.length)?'':'disabled'}>${videoShots.length||aiEngine!=='ltx'?'Animate first shot':'Make video from prompt'}</button></div>
-          ${aiEngine==='ltx'&&!videoShots.length?'<p class="empty-hint" style="padding:4px 0 0">No shots: LTX-2 makes the whole clip from your prompt (text to video). Add a shot to animate a still instead.</p>':''}
+          <button class="btn btn-amber" id="aiVideoStart" ${(aiExt?aiEng.ready&&(videoShots.length||(aiEng.inputs||[]).includes('text')):aiEngine==='ltx'?vid.ltx.ready:vid.ai.ready&&videoShots.length)?'':'disabled'}>${videoShots.length||(aiEngine==='wan'||aiEngine==='wan-gpu')?'Animate first shot':'Make video from prompt'}</button></div>
+          ${(aiEngine==='ltx'||(aiExt&&(aiEng.inputs||[]).includes('text')))&&!videoShots.length?'<p class="empty-hint" style="padding:4px 0 0">No shots: the whole clip is made from your prompt (text to video). Add a shot to animate a still instead.</p>':''}
         </div>
       </div>
       <div class="cap-section-label">Continuity</div>
@@ -3844,7 +3858,7 @@ async function renderMediaView(){
   applyMediaTab(pad);
   $$('.media-tab').forEach(b=>b.onclick=()=>{ setMediaTab(b.dataset.tab); renderMediaView(); });
   $$('.helper-chip').forEach(c=>c.onclick=()=>{ const box = $(c.dataset.target); if (!box) return; const t = c.dataset.text, v = box.value.trim(); if (!v.toLowerCase().includes(t.toLowerCase())) box.value = v ? v.replace(/[,.\s]*$/, '') + ', ' + t : t; box.focus(); });
-  for (const [id,v] of kept) if ($(id)) $(id).value = v;
+  for (const [id,v] of kept) if ($(id)) { const el = $(id); el.value = v; if (el.tagName==='SELECT' && el.selectedIndex<0 && el.options.length) el.selectedIndex = 0; } // a kept value missing from a new list (e.g. another engine's checkpoints) falls back to the first
   if (pendingMediaFill) { for (const [id,v] of Object.entries(pendingMediaFill)) if ($(id)) $(id).value = v; pendingMediaFill = null; }
   if (focusedId && $(focusedId)) $(focusedId).focus();
   if (window.lucide) lucide.createIcons();
@@ -3853,8 +3867,11 @@ async function renderMediaView(){
     const prompt = $('genPrompt').value.trim(); if (!prompt) return toast('Describe the image first.');
     const [width,height] = $('genSize').value.split('x').map(Number);
     const lora = {lora:$('genLora')?$('genLora').value||undefined:undefined, loraStrength:$('genLoraStrength')?Number($('genLoraStrength').value):undefined};
-    if ($('genSource').value) { try { await post('/api/images/img2img', {...lora, mediaId:$('genSource').value, strength:Number($('genStrength').value), prompt, negative:$('genNegative').value.trim(), checkpoint:$('genCheckpoint').value, steps:Number($('genSteps').value), cfg:Number($('genCfg').value), seed:$('genSeed').value===''?undefined:Number($('genSeed').value), sampler:$('genSampler').value}); toast('Reworking the image on ComfyUI…'); renderMediaView(); } catch(e){ toast(e.message); } return; }
-    try { await post('/api/images/generate', {...lora, prompt, negative:$('genNegative').value.trim(), checkpoint:$('genCheckpoint').value, width, height, steps:Number($('genSteps').value), cfg:Number($('genCfg').value), seed:$('genSeed').value===''?undefined:Number($('genSeed').value), sampler:$('genSampler').value}); toast('Generating on ComfyUI…'); renderMediaView(); }
+    const eng = imgEngine || undefined, where = ({'comfy-here':'ComfyUI','comfy-gpu':'your GPU machine','fal-flux':'fal.ai','kling-image':'Kling'})[imgEngine] || 'ComfyUI';
+    if (['fal-flux','kling-image'].includes(imgEngine) && !confirm('This sends your prompt'+($('genSource').value?' and the starting picture':'')+' to '+where+' and is charged to your account there. Go ahead?')) return;
+    const batch = $('genBatch') ? Number($('genBatch').value) : undefined;
+    if ($('genSource').value) { try { await post('/api/images/img2img', {...lora, engine:eng, batch, mediaId:$('genSource').value, strength:Number($('genStrength').value), prompt, negative:$('genNegative').value.trim(), checkpoint:$('genCheckpoint').value||undefined, steps:Number($('genSteps').value), cfg:Number($('genCfg').value), seed:$('genSeed').value===''?undefined:Number($('genSeed').value), sampler:$('genSampler').value||undefined, width, height}); toast('Reworking the image on '+where+'…'); renderMediaView(); } catch(e){ toast(e.message); } return; }
+    try { await post('/api/images/generate', {...lora, engine:eng, batch, prompt, negative:$('genNegative').value.trim(), checkpoint:$('genCheckpoint').value||undefined, width, height, steps:Number($('genSteps').value), cfg:Number($('genCfg').value), seed:$('genSeed').value===''?undefined:Number($('genSeed').value), sampler:$('genSampler').value||undefined}); toast('Generating on '+where+'…'); renderMediaView(); }
     catch(e){ toast(e.message); }
   };
   $$('.gen-cancel').forEach(b=>b.onclick=async()=>{ try{ await post('/api/images/jobs/'+encodeURIComponent(b.dataset.id)+'/cancel'); renderMediaView(); }catch(e){ toast(e.message); } });
@@ -3877,7 +3894,10 @@ async function renderMediaView(){
   if ($('joinStart')) $('joinStart').onclick = async () => { try { await post('/api/video/join', {mediaIds:videoJoin, size:$('motionSize').value, fps:Number($('motionFps').value)}); videoJoin=[]; toast('Joining clips…'); renderMediaView(); } catch(e){ toast(e.message); } };
   if ($('motionStart')) $('motionStart').onclick = async () => { try { await post('/api/video/camera-moves', {shots:videoShots, size:$('motionSize').value, fps:Number($('motionFps').value)}); toast('Rendering video on this computer…'); renderMediaView(); } catch(e){ toast(e.message); } };
   if ($('aiVideoEngine')) $('aiVideoEngine').onchange = () => { aiEngine = $('aiVideoEngine').value; renderMediaView(); };
-  if ($('aiVideoStart')) $('aiVideoStart').onclick = async () => { const prompt=$('aiVideoPrompt').value.trim(); if (!prompt) return toast('Describe the motion first.'); const body = {engine:aiEngine, mediaId:videoShots[0]?videoShots[0].mediaId:undefined, prompt, size:$('aiVideoSize').value, seconds:Number($('aiVideoSeconds').value), seed:$('aiVideoSeed').value===''?undefined:Number($('aiVideoSeed').value)}; if (aiEngine==='ltx') body.mode=$('aiVideoMode').value; else body.steps=Number($('aiVideoSteps').value); try { await post('/api/video/animate', body); toast(aiEngine==='ltx'?'Animating with LTX-2 on this Mac — a few minutes per clip.':'Animating on ComfyUI — this can take a while on a Mac.'); renderMediaView(); } catch(e){ toast(e.message); } };
+  if ($('aiVideoStart')) $('aiVideoStart').onclick = async () => { const prompt=$('aiVideoPrompt').value.trim(); if (!prompt) return toast('Describe the motion first.'); const body = {engine:aiEngine, mediaId:videoShots[0]?videoShots[0].mediaId:undefined, prompt, size:$('aiVideoSize').value||undefined, seconds:Number($('aiVideoSeconds').value), seed:$('aiVideoSeed').value===''?undefined:Number($('aiVideoSeed').value)}; if (aiEngine==='ltx') body.mode=$('aiVideoMode').value; else if ($('aiVideoSteps')) body.steps=Number($('aiVideoSteps').value); if ($('aiVideoAspect')) body.aspect=$('aiVideoAspect').value; if (['fal-ltx','ltx-api','kling'].includes(aiEngine) && !confirm('This sends your prompt'+(body.mediaId?' and picture':'')+' to '+({'fal-ltx':'fal.ai','ltx-api':'the LTX API','kling':'Kling'})[aiEngine]+' and is charged to your account there. Go ahead?')) return; try { await post('/api/video/animate', body); toast(({ltx:'Animating with LTX-2 on this Mac — a few minutes per clip.', wan:'Animating on ComfyUI — this can take a while on a Mac.', 'wan-gpu':'Animating on your GPU machine — about 9 minutes per 5 s clip on an RTX 4090.'})[aiEngine] || 'Sent — the clip usually comes back in a minute or two.'); renderMediaView(); } catch(e){ toast(e.message); } };
+  if ($('genEngine')) $('genEngine').onchange = () => { imgEngine = $('genEngine').value; renderMediaView(); };
+  if ($('genEngineSettings')) $('genEngineSettings').onclick = e => { e.preventDefault(); showView('settings'); setTimeout(()=>{ const b=$('settingsImage'); if (b) b.scrollIntoView({behavior:'smooth'}); }, 300); };
+  if ($('aiVideoEngineSettings')) $('aiVideoEngineSettings').onclick = e => { e.preventDefault(); showView('settings'); setTimeout(()=>{ const b=$('settingsVideo'); if (b) b.scrollIntoView({behavior:'smooth'}); }, 300); };
   if ($('genSourceUpload')) $('genSourceUpload').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const m = await uploadMediaFile(f); await renderMediaView(); if ($('genSource')) $('genSource').value = m.id; toast('Image added. Describe the change, then Generate.'); } catch(err){ toast(err.message); } };
   if ($('animateUpload')) $('animateUpload').onchange = async e => { let added = 0; for (const f of e.target.files){ try { const m = await uploadMediaFile(f); if (m && m.kind==='image') { videoShots.push({mediaId:m.id, move:VIDEO_MOVES[videoShots.length%4][0], seconds:3}); added++; } } catch(err){ toast(f.name+': '+err.message); } } if (added) toast(`Added ${added} shot${added>1?'s':''}.`); await renderMediaView(); $('videoPanel')&&$('videoPanel').scrollIntoView({behavior:'smooth',block:'start'}); };
   if ($('audioMode')) $('audioMode').onchange = () => { audioMode = $('audioMode').value; renderMediaView(); };
@@ -7767,12 +7787,16 @@ function renderSettingsView(){
     </div>
     <div id="settingsConversation"></div>
     <div id="settingsComfy"></div>
+    <div id="settingsImage"></div>
+    <div id="settingsVideo"></div>
     <div class="panel" style="padding:16px;margin-top:16px" id="settingsHelper"><div class="eyebrow" style="margin-bottom:8px">Helper</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:12.5px">Show the helper</div><div style="font-size:11px;color:var(--muted-dim);margin-top:2px">The face in the corner: ask how to do anything, hold its mic to talk, or follow a walkthrough. It explains and shows the way; it never changes anything itself.</div></div><label class="switch"><input type="checkbox" id="setHelperOn" ${getPrefs().helperEnabled !== false ? 'checked' : ''}><span class="track"><span class="knob"></span></span></label></div>
     </div>`;
   bindSettingsViewEvents();
   fillConversationSettings();
   fillComfySettings();
+  fillVideoEngineSettings();
+  fillVideoEngineSettings('image');
   if ($('setHelperOn')) $('setHelperOn').onchange = e => { setPrefs({ helperEnabled: e.target.checked }); if (window.novaHelper) e.target.checked ? window.novaHelper.show() : window.novaHelper.hide(); };
 }
 function renderPrivacySummary(){
@@ -8487,6 +8511,39 @@ async function fillComfySettings(){
   });
   clearTimeout(comfyPoll);
   if (['starting','installing'].includes(st.state)) comfyPoll = setTimeout(() => { if (currentView==='settings') fillComfySettings(); }, 2500);
+}
+
+/* ---------- settings: video engines (chosen per computer) ---------- */
+async function fillVideoEngineSettings(kind = 'video'){
+  const pic = kind === 'image', P = pic ? 'i' : 'v', API = pic ? '/api/images/engines' : '/api/video/engines';
+  const box = $(pic ? 'settingsImage' : 'settingsVideo'); if (!box) return;
+  let st = null; try { const r = await fetch(apiUrl(API)); if (r.ok) st = await r.json(); } catch(_) {}
+  if (!st) { box.innerHTML = ''; return; }
+  const badge = e => `<span class="mono" style="font-size:10.5px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:${e.ready?'var(--green)':'var(--muted)'}">${e.ready?'Ready':'Needs setup'}</span>`;
+  const card = e => `<div style="padding:10px 0;border-bottom:1px solid var(--line-soft)" data-engine-card="${e.id}">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div style="font-size:12.5px"><strong>${escapeHtml(e.label)}</strong> <span style="color:var(--muted-dim)">· ${escapeHtml(e.where)}${e.sound?' · with sound':''}${pic?' · text or picture to picture':(e.inputs||[]).includes('text')?' · text or picture':' · animates a picture'}</span></div>${badge(e)}</div>
+      <div style="font-size:11px;color:var(--muted-dim);margin-top:3px">Time: ${escapeHtml(e.time)} · Cost: ${escapeHtml(e.cost)}${e.device?' · GPU: '+escapeHtml(e.device):''}</div>
+      ${(e.missing||[]).length?`<div style="font-size:11px;color:var(--amber);margin-top:3px">Needs: ${e.missing.map(escapeHtml).join('; ')}</div>`:''}
+      ${(e.notes||[]).map(n=>`<div style="font-size:11px;color:var(--muted-dim);margin-top:2px">${escapeHtml(n)}</div>`).join('')}
+      ${e.secret?`<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><input type="password" autocomplete="off" spellcheck="false" id="${P}key-${e.id}" aria-label="${escapeHtml(e.label)} API key" placeholder="${e.keyStored?'Key saved on this computer (shared with this company\'s other engines) · paste to replace':'Paste the API key ('+escapeHtml(e.keyHelp||'')+')'}" style="flex:1;min-width:220px"><button class="btn btn-line btn-sm" data-${P}key-save="${e.id}">Save key</button>${e.keyStored?`<button class="btn btn-ghost btn-sm" data-${P}key-remove="${e.id}">Remove key</button>`:''}</div>`:''}
+      ${!pic&&e.id==='wan-gpu'?`<div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><span style="font-size:11.5px">Tunnel on this computer: 127.0.0.1:</span><input id="vgpuPort" type="number" min="1024" max="65535" value="${st.gpuPort}" aria-label="GPU tunnel port" style="width:80px"><button class="btn btn-line btn-sm" id="vgpuPortSave">Save port</button></div>`:''}
+      <div style="margin-top:6px"><button class="btn btn-ghost btn-sm" data-${P}check="${e.id}">Check now</button></div>
+    </div>`;
+  box.innerHTML = `<div class="panel" style="padding:16px;margin-top:16px" id="${pic?'imageEnginePanel':'videoEnginePanel'}">
+    <div class="eyebrow">${pic?'Picture engines':'Video engines'} · this computer</div>
+    <p style="font-size:11.5px;color:var(--muted-dim);margin:8px 0">${pic?'Choose where pictures are made on this computer, from text or from a picture. The chat and Media studio use the default; Media > Image lets you pick per picture.':'Choose where AI video is made on this computer. The chat\'s Media studio and Make video use the default; the Media view lets you pick per clip.'} Each computer keeps its own choice. One key per company (fal.ai, Kling) serves both pictures and video.</p>
+    ${st.network?'':'<p style="font-size:11.5px;color:var(--amber);margin:4px 0 8px">Online engines need Settings &gt; Privacy &gt; "Allow network access".</p>'}
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0 10px;border-bottom:1px solid var(--line-soft)"><label for="${P}default" style="font-size:12.5px">Default engine</label>
+      <select id="${P}default" style="flex:1;min-width:240px">${st.engines.map(e=>`<option value="${e.id}" ${st.defaultEngine===e.id?'selected':''}>${escapeHtml(e.label)}${e.ready?'':' (needs setup)'}</option>`).join('')}</select></div>
+    ${st.engines.map(card).join('')}
+    <p style="font-size:11px;color:var(--muted-dim);margin:8px 0 0">Keys are kept encrypted in this computer's Maataa data folder and are never shown again. Online engines send only the prompt and the picture.</p>
+  </div>`;
+  const send = async (method, path, body) => { const r = await fetch(apiUrl(path), {method, headers:{'Content-Type':'application/json'}, body: body?JSON.stringify(body):undefined}); const d = await r.json().catch(()=>({})); if (!r.ok) throw new Error(d.error||r.status); return d; };
+  $(P+'default').onchange = async e => { try { await send('PUT',API,{defaultEngine:e.target.value}); if (pic) imgEngine = null; else aiEngine = null; toast((pic?'Default picture engine':'Default video engine')+' saved for this computer.'); fillVideoEngineSettings(kind); } catch(err){ toast(err.message); } };
+  if ($('vgpuPortSave')) $('vgpuPortSave').onclick = async () => { try { await send('PUT','/api/video/engines',{gpuPort:Number($('vgpuPort').value)}); toast('Tunnel port saved.'); fillVideoEngineSettings(kind); } catch(err){ toast(err.message); } };
+  box.querySelectorAll('[data-'+P+'key-save]').forEach(b => b.onclick = async () => { const id = b.dataset[P+'keySave'], input = $(P+'key-'+id), value = input.value.trim(); if (!value) return toast('Paste the key first.'); try { await send('PUT',API+'/'+id+'/key',{value}); input.value=''; toast('Key saved on this computer.'); fillVideoEngineSettings('video'); fillVideoEngineSettings('image'); } catch(err){ toast(err.message); } });
+  box.querySelectorAll('[data-'+P+'key-remove]').forEach(b => b.onclick = async () => { if (!confirm('Remove the saved key for this company from this computer? Its picture and video engines both stop working until you add it again.')) return; try { await send('DELETE',API+'/'+b.dataset[P+'keyRemove']+'/key'); toast('Key removed.'); fillVideoEngineSettings('video'); fillVideoEngineSettings('image'); } catch(err){ toast(err.message); } });
+  box.querySelectorAll('[data-'+P+'check]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = 'Checking…'; try { const e = await send('POST',API+'/'+b.dataset[P+'check']+'/check'); toast(e.ready ? e.label+': ready.' : e.label+' needs: '+(e.missing||[]).join('; ')); } catch(err){ toast(err.message); } fillVideoEngineSettings(kind); });
 }
 
 /* ---------- settings: computer, memory, voice ---------- */
