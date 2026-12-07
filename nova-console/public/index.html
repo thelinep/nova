@@ -8987,6 +8987,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   const store = { get(k,d){ try{ const v = localStorage.getItem('nova.tv.'+k); return v==null?d:JSON.parse(v); }catch(_){ return d; } }, set(k,v){ try{ localStorage.setItem('nova.tv.'+k, JSON.stringify(v)); }catch(_){} } };
   let snap = null, pinned = null, shownSeq = -1, shownPid = null, timer = null, failures = 0;
   let minimized = store.get('min', false), big = false, closedPid = store.get('closed', null);
+  // A finished job must not cover the page: one already finished when first seen shows only as the
+  // pill; one that finishes while watched stays open for 10 s, then folds into the pill.
+  // (Not saved as the person's choice; a new job opens the panel again.)
+  const FOLD_AFTER_MS = 10000, seenRunning = new Set(); let finishedAt = null, foldTimer = null, unfoldedPid = null;
 
   const dock = document.createElement('div');
   dock.className = 'tv-dock'; dock.id = 'tensorDock'; dock.hidden = true;
@@ -8994,7 +8998,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   const pill = document.createElement('button');
   pill.className = 'tv-pill'; pill.id = 'tensorPill'; pill.hidden = true; pill.type = 'button';
   document.body.append(dock, pill);
-  pill.onclick = () => { minimized = false; store.set('min', false); render(); };
+  pill.onclick = () => { minimized = false; store.set('min', false); unfoldedPid = snap && snap.run ? snap.run.promptId : null; render(); };
 
   const gb = b => b==null ? null : Math.round(b / 1073741824 * 10) / 10;
   const shape = a => a ? '[' + a.join(', ') + ']' : '—';
@@ -9015,7 +9019,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     if (!show) { dock.hidden = true; pill.hidden = true; return; }
     const running = !['done','failed','cancelled'].includes(r.status);
     const stepTxt = r.max ? `step ${r.step}/${r.max}` : '';
-    if (minimized) {
+    if (running) { seenRunning.add(r.promptId); finishedAt = null; clearTimeout(foldTimer); }
+    else if (finishedAt == null || finishedAt.pid !== r.promptId) {
+      finishedAt = { pid: r.promptId, at: seenRunning.has(r.promptId) ? Date.now() : 0 };
+      if (finishedAt.at) { clearTimeout(foldTimer); foldTimer = setTimeout(render, FOLD_AFTER_MS + 50); }
+    }
+    const folded = !running && !big && r.promptId !== unfoldedPid && Date.now() - finishedAt.at >= FOLD_AFTER_MS;
+    if (minimized || folded) {
       dock.hidden = true; pill.hidden = false;
       pill.innerHTML = `<span class="tv-dot ${running?'on':r.status==='done'?'ok':'bad'}"></span>Tensor view${running&&stepTxt?' · '+esc(stepTxt):running?' · '+esc(r.stage||'starting'):' · '+esc(r.status)}`;
       return;

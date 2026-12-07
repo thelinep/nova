@@ -1,5 +1,6 @@
 'use strict';
 const mainModel = require('./main-model');
+const { modelThinks } = require('./skill-host');
 /* ===========================================================================
  * Character Studio: scan an image into a 3D character
  *
@@ -115,7 +116,9 @@ async function analyse({ store, dataDir, ollama }, input = {}) {
   if (model && input.useVision !== false && ollama) {
     try {
       const img = fs.readFileSync(media.filePath(dataDir, record)).toString('base64');
-      const res = await ollama.chatFull(model, [{ role: 'user', content: PROMPT, images: [img] }], { options: { temperature: 0.1, num_predict: 400 }, format: 'json' });
+      // Thinking models (qwen3.5 …) would spend the whole reply budget thinking; ask for the answer straight away.
+      const thinks = await modelThinks(ollama, model).catch(() => false);
+      const res = await ollama.chatFull(model, [{ role: 'user', content: PROMPT, images: [img] }], { options: { temperature: 0.1, num_predict: 400 }, format: 'json', ...(thinks ? { think: false } : {}) });
       vision = parseVision(res && res.message && res.message.content);
       if (!vision) visionNote = model + ' did not return a usable answer; colours and proportions were used alone.';
     } catch (e) { visionNote = 'The vision model could not run (' + String(e.message || e).slice(0, 120) + '); colours and proportions were used alone.'; }
