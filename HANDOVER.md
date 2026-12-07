@@ -26,9 +26,9 @@ Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018R
 - Roadmap doc (Claude Docs): https://claude.ai/artifact/GmMLLgradavjyngPpVS3Cx — tabs: Roadmap, License list, Phase 1 kit, Investor readiness.
 
 ## 4. Test status (2026-12-07)
-- nova-console: `node --test tests/*.test.js` → 928 tests, 918 pass, 0 fail, 10 skipped.
-- `scripts/release-check.js`: all 6 evidence items missing (tests, artifact-manifest, codesign, notarization, clean-install, update-manifest). The .dmg in `packaging/dist` is unsigned.
-- Not run in the VM: 19 Playwright e2e specs (no Chromium), Rust tests, real-model checks — run on the Mac (`npm run test:all`).
+- nova-console: `node --test tests/*.test.js` → 943 tests, 933 pass, 0 fail, 10 skipped.
+- Release evidence: `Build NOVA app.command` now records tests, artifact-manifest, clean-install and a signed update-manifest (`scripts/release-evidence.js`, `scripts/clean-install-check.js`; signing key in `~/.maataa-release`, public key `packaging/update-public-key.pem`). Still missing: codesign, notarization (need Apple Developer ID). Check with `npm run release:check`.
+- Not run in the VM: 19 Playwright e2e specs, Rust tests, real-model checks — Hemant runs `launchers/Maataa - Run all checks.command` on the Mac; summary in `nova-console/data/checks/all-checks-latest.md`.
 - guru (2026-12-07, without torch): 395 run, 394 pass; 7 torch files not run. Earlier on the Mac: 494 pass, 5 skipped, **1 VM-only flaky**: `tests/test_model_artifact_inspector.py::test_same_size_rewrite_with_mtime_restore_is_rejected` (Linux VM has coarse ctime; passes on the Mac). The earlier "7 failing" guru tests all pass now — no code change was needed.
 - Real-model checks: `launchers/Maataa - Test with real models.command` (runs `nova-console/scripts/validate-real-models.js`: loop, summarize, translate, translate-glossary, slides, shotlist, shotlist-hindi, vision, 11 Indian languages). `launchers/Maataa - Try a new model.command` pulls + checks + keep/remove.
 
@@ -36,13 +36,14 @@ Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018R
 | Model | Status |
 |---|---|
 | `maataa` (Llama 3.2 + system prompt) | fast English work; Llama 3.2 Community License. Model list last checked on the Mac 2026-11-12. |
-| `qwen3.5:9b-q4_K_M` | **recommended main model** (pending Hemant's OK). 11/11 Indic, vision, Apache 2.0. Needs the glossary for name spelling. Skills send `think:false`. |
+| `qwen3.5:9b-q4_K_M` | **main model** (decided 2026-12-07; `lib/main-model.js`, override `MAATAA_MAIN_MODEL`). 11/11 Indic, vision, Apache 2.0. Needs the glossary for name spelling. Skills send `think:false`. |
 | `gemma4:12b-it-q4_K_M` | good but slow, ~8 GB; removal pending Hemant's OK |
 | removed | llama3.2-vision (broken on Ollama ≥0.30), qwen2.5-coder:7b, gpt-oss:20b (flaky under memory pressure) |
 - Ollama 0.40.x. Prefer `-q4_K_M` tags: plain tags may pull MLX builds (slower; no `format:'json'` → we fall back to plain text in `lib/ollama.js`).
 - Embeddings: default `nomic-embed-text` (`lib/knowledge.js`, env `EMBED_MODEL`).
 
 ## 6. What was done recently (newest first)
+- 2026-12-07 `e116830`…`20a2b93`: release evidence (above); encryption keys for provider API keys and the vault moved into the Mac Keychain (`lib/key-store.js`, migrates file keys after a read-back check; files remain the fallback off-Mac / under node --test / `NOVA_KEYCHAIN=0`); main model `qwen3.5:9b-q4_K_M` as default where nobody picked one; `Maataa - Run all checks` launcher; GPU machine hardening (ComfyUI from tagged releases only, refuses a ComfyUI port open to the internet, private temp file, host-identity advice, privacy note). License list in the roadmap doc now covers Wan 2.2, LTX-2.3, LTX API, FLUX (fal.ai yes; self-hosted [dev] non-commercial), Kling API, SDXL.
 - 2026-12-07 `b8c6001`: Picture engines and Video engines in Settings — this Mac (ComfyUI, LTX `lib/video-ltx.js`), a GPU machine through an SSH tunnel (`launchers/Connect GPU machine.command`, `scripts/gpu-machine-setup.sh`; ComfyUI on the GPU listens on its 127.0.0.1 only), or online (FLUX on fal.ai, LTX, Kling; keys encrypted in `secretRecords`). Code: `lib/image-engines.js`, `lib/video-engines.js`, `image-gen.withBase`.
 - 2026-11-28 `8d10e67`: frozen blank console fixed (markdown renderer loop), lucide icons bundled offline, start-up error notice.
 - 2026-11-28 `6e5c34b`: MAATAA chat served at `/chat/` as the main page (old console at `/console`, `NOVA_HOME=console` keeps it at `/`); agents plan first, repair tool calls, partial answer at the round limit, default to a local tool-capable model (newer Qwen first); `scripts/agent-eval.js` scores models on read-only file tasks; chat `body.instructions`; `GET /api/system/disk`; desktop app waits 90 s and ignores a stale lock.
@@ -55,12 +56,12 @@ Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018R
 - Launchers: push as thelinep, real-model tests, try-a-new-model (auto-updates Ollama, MLX warning).
 
 ## 7. Open decisions (ask Hemant)
-1. Make `qwen3.5:9b-q4_K_M` the main model? If yes → update roadmap doc tabs "License list" and "Phase 1 kit".
+1. ~~Main model~~ — done 2026-12-07 (License list updated; Phase 1 kit tab may still name the old model).
 2. Remove `gemma4` (~8 GB)?
 3. Build a **Settings name-glossary** (saved once, applied to every translation)?
 4. (Latest ask) Coding / folder-understanding models: proposed adding two checks to `validate-real-models.js` — (a) answer a question from a file, (b) edit a file via a tool call — then compare `qwen3.5:9b` vs `ministral-3:8b` (~6 GB, reliable tool calls), and `nomic-embed-text` vs `qwen3-embedding:0.6b` (multilingual, code). Raise `num_ctx` to ~32k for coding (not more on 18 GB). Big coders (qwen3-coder:30b, devstral) do not fit this Mac.
 
-5. Before customers: Apple Developer account for codesign + notarization; add LTX, FLUX (its licence limits commercial use) and Kling to the roadmap doc's License list; move the secret key into the Mac Keychain; decide the 18 unmerged branches (mostly `codex/guru-*`).
+5. Before customers: Apple Developer account for codesign + notarization; SDXL licence terms check; decide the 18 unmerged branches (mostly `codex/guru-*`); review the results of `Maataa - Run all checks` from the Mac.
 
 ## 8. Next phases
 See the roadmap doc. Phase 1 (services + film-toolkit pilot) is done in code; business items (3 service clients, pilot project choice) are Hemant's.
