@@ -1,9 +1,9 @@
 # Handover — brahmini / Maataa Workstation
 
-Last updated: 2026-11-12 (by Claude, session https://claude.ai/code/session_018RmhsDQ34Afq56shZmemVL)
+Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018RmhsDQ34Afq56shZmemVL)
 
-**हिंदी सार (Hemant के लिए):** चरण 1 का काम पूरा है और GitHub पर push हो चुका है (`a59c09c`)।
-अगले agent को यह फ़ाइल पढ़कर काम शुरू करना है। तीन फ़ैसले आपसे बाक़ी हैं (नीचे "Open decisions")।
+**हिंदी सार (Hemant के लिए):** चरण 1 पूरा है। 28 नवंबर को चैट मुख्य पेज बना और local agents स्थिर हुए; 7 दिसंबर को picture/video engines और GPU मशीन जोड़ने का काम commit हुआ और `master` को काम वाली branch के बराबर लाया गया।
+प्रोडक्शन-तैयारी रिपोर्ट: https://claude.ai/artifact/2okJevx3RySdxbdc7sLLgy । आपके फ़ैसले बाक़ी हैं (नीचे "Open decisions")।
 
 ---
 
@@ -13,10 +13,10 @@ Last updated: 2026-11-12 (by Claude, session https://claude.ai/code/session_018R
 
 ## 2. Repo, branch, pushing
 - Mac path: `/Users/vesahe/Documents/Repos/brahmini`. GitHub: `thelinep/nova`.
-- Working branch: **`codex/absorb-tlps-locations`** (pushed, in sync at `a59c09c`). `master` also pushed by the launcher.
+- Working branch: **`codex/absorb-tlps-locations`**. On 2026-12-07 `master` was fast-forwarded to it (it had been 256 commits behind); keep them equal. The push launcher pushes both.
 - **Push only via `launchers/Push to GitHub as thelinep.command`** (switches `gh` to the `thelinep` account; the default account `wortforfilms` gets 403).
 - Do **not** commit `nova-console/e2e/settings-privacy-state.spec.js` (untracked, not ours).
-- If you work from a sandbox/VM on the connected folder: deletes are blocked, so git leaves `.git/HEAD.lock` / `index.lock` behind. Move them aside (`mv .git/HEAD.lock .git/stale-HEAD-lock-$(date +%s)`) or ask for delete permission. Use `TMPDIR=$HOME/t` for tests if `/tmp` is full.
+- If you work from a sandbox/VM on the connected folder: deletes are blocked until Hemant allows them, so git leaves `.git/*.lock` and `tmp_obj_*` files behind. Ask for delete permission first (cleared on 2026-12-07). The VM's git (2.34) may call the Mac's index corrupt (`feature.manyfiles`); `git reset -q` rebuilds it without touching files. Use `TMPDIR=$HOME/t` for tests if `/tmp` is full; Guru's torch tests need ~1 GB free.
 - Commit style: conventional (`feat(x): …`, `fix(x): …`), plain-language body.
 
 ## 3. What the projects are
@@ -25,15 +25,17 @@ Last updated: 2026-11-12 (by Claude, session https://claude.ai/code/session_018R
 - `launchers/` + `Maataa.command` — double-click menus for Hemant.
 - Roadmap doc (Claude Docs): https://claude.ai/artifact/GmMLLgradavjyngPpVS3Cx — tabs: Roadmap, License list, Phase 1 kit, Investor readiness.
 
-## 4. Test status (2026-11-12)
-- nova-console: `node --test tests/*.test.js` → 890 tests, 880 pass, 9 skipped, **1 known fail**: agent-browser test #33 needs Chromium (fails only in VMs without it).
-- guru: 494 pass, 5 skipped, **1 VM-only flaky**: `tests/test_model_artifact_inspector.py::test_same_size_rewrite_with_mtime_restore_is_rejected` (Linux VM has coarse ctime; passes on the Mac). The earlier "7 failing" guru tests all pass now — no code change was needed.
+## 4. Test status (2026-12-07)
+- nova-console: `node --test tests/*.test.js` → 928 tests, 918 pass, 0 fail, 10 skipped.
+- `scripts/release-check.js`: all 6 evidence items missing (tests, artifact-manifest, codesign, notarization, clean-install, update-manifest). The .dmg in `packaging/dist` is unsigned.
+- Not run in the VM: 19 Playwright e2e specs (no Chromium), Rust tests, real-model checks — run on the Mac (`npm run test:all`).
+- guru (2026-12-07, without torch): 395 run, 394 pass; 7 torch files not run. Earlier on the Mac: 494 pass, 5 skipped, **1 VM-only flaky**: `tests/test_model_artifact_inspector.py::test_same_size_rewrite_with_mtime_restore_is_rejected` (Linux VM has coarse ctime; passes on the Mac). The earlier "7 failing" guru tests all pass now — no code change was needed.
 - Real-model checks: `launchers/Maataa - Test with real models.command` (runs `nova-console/scripts/validate-real-models.js`: loop, summarize, translate, translate-glossary, slides, shotlist, shotlist-hindi, vision, 11 Indian languages). `launchers/Maataa - Try a new model.command` pulls + checks + keep/remove.
 
-## 5. Local models (Mac: 18 GB RAM, ~11 GB disk free)
+## 5. Local models (Mac: 18 GB RAM, ~12 GB disk free on 2026-12-07)
 | Model | Status |
 |---|---|
-| `maataa` (Llama 3.2 + system prompt) | fast English work; Llama 3.2 Community License |
+| `maataa` (Llama 3.2 + system prompt) | fast English work; Llama 3.2 Community License. Model list last checked on the Mac 2026-11-12. |
 | `qwen3.5:9b-q4_K_M` | **recommended main model** (pending Hemant's OK). 11/11 Indic, vision, Apache 2.0. Needs the glossary for name spelling. Skills send `think:false`. |
 | `gemma4:12b-it-q4_K_M` | good but slow, ~8 GB; removal pending Hemant's OK |
 | removed | llama3.2-vision (broken on Ollama ≥0.30), qwen2.5-coder:7b, gpt-oss:20b (flaky under memory pressure) |
@@ -41,6 +43,9 @@ Last updated: 2026-11-12 (by Claude, session https://claude.ai/code/session_018R
 - Embeddings: default `nomic-embed-text` (`lib/knowledge.js`, env `EMBED_MODEL`).
 
 ## 6. What was done recently (newest first)
+- 2026-12-07 `b8c6001`: Picture engines and Video engines in Settings — this Mac (ComfyUI, LTX `lib/video-ltx.js`), a GPU machine through an SSH tunnel (`launchers/Connect GPU machine.command`, `scripts/gpu-machine-setup.sh`; ComfyUI on the GPU listens on its 127.0.0.1 only), or online (FLUX on fal.ai, LTX, Kling; keys encrypted in `secretRecords`). Code: `lib/image-engines.js`, `lib/video-engines.js`, `image-gen.withBase`.
+- 2026-11-28 `8d10e67`: frozen blank console fixed (markdown renderer loop), lucide icons bundled offline, start-up error notice.
+- 2026-11-28 `6e5c34b`: MAATAA chat served at `/chat/` as the main page (old console at `/console`, `NOVA_HOME=console` keeps it at `/`); agents plan first, repair tool calls, partial answer at the round limit, default to a local tool-capable model (newer Qwen first); `scripts/agent-eval.js` scores models on read-only file tasks; chat `body.instructions`; `GET /api/system/disk`; desktop app waits 90 s and ignores a stale lock.
 - Workspace panel keeps typed text/focus/caret across the 2 s dev-loop refresh (`keepTypedInput` in `public/index.html`).
 - Chat **Think** button (`thinkToggleBtn`); thinking models answer without thinking by default (`lib/chat-turn.js`, `lib/skill-host.js` `modelThinks`).
 - Translate: phonetic name rules + **glossary** input + one correction round (`skills/translate.js`).
@@ -54,6 +59,8 @@ Last updated: 2026-11-12 (by Claude, session https://claude.ai/code/session_018R
 2. Remove `gemma4` (~8 GB)?
 3. Build a **Settings name-glossary** (saved once, applied to every translation)?
 4. (Latest ask) Coding / folder-understanding models: proposed adding two checks to `validate-real-models.js` — (a) answer a question from a file, (b) edit a file via a tool call — then compare `qwen3.5:9b` vs `ministral-3:8b` (~6 GB, reliable tool calls), and `nomic-embed-text` vs `qwen3-embedding:0.6b` (multilingual, code). Raise `num_ctx` to ~32k for coding (not more on 18 GB). Big coders (qwen3-coder:30b, devstral) do not fit this Mac.
+
+5. Before customers: Apple Developer account for codesign + notarization; add LTX, FLUX (its licence limits commercial use) and Kling to the roadmap doc's License list; move the secret key into the Mac Keychain; decide the 18 unmerged branches (mostly `codex/guru-*`).
 
 ## 8. Next phases
 See the roadmap doc. Phase 1 (services + film-toolkit pilot) is done in code; business items (3 service clients, pilot project choice) are Hemant's.
