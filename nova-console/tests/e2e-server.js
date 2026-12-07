@@ -18,6 +18,7 @@ execFileSync('git', ['config', 'user.email', 'nova-e2e@example.invalid'], { cwd:
 execFileSync('git', ['add', 'draft.json', 'feature.js', 'batch-config.json', 'batch-main.js'], { cwd: workspaceDir });
 execFileSync('git', ['commit', '-qm', 'Initial fixture'], { cwd: workspaceDir });
 process.env.DATA_DIR = dataDir;
+process.env.NOVA_KEYCHAIN = '0'; // throwaway data folder: never write its keys into the real Keychain
 process.env.NOVA_LIBRARY_DIR = path.join(dataDir, 'library'); // never write test output into the real ~/Documents/NOVA Library
 process.env.NOVA_PROJECTS_DIR = path.join(dataDir, 'Maataa Projects'); // App Builder never creates ~/Maataa Projects during tests
 // Character Studio "Make 3D mesh": a stand-in for TripoSR that copies a small fixture mesh (tests/fixtures/fake-triposr.js).

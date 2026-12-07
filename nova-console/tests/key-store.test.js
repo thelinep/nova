@@ -84,3 +84,17 @@ test('provider keys saved through desktop security still decrypt after the move'
   assert.equal(sec.getSecret(store, d, 'provider-fal'), 'fal-key-123');
   assert.equal(fs.existsSync(path.join(d, 'security', 'secrets.key')), false);
 });
+
+test('data folders in a temporary directory count as throwaway; real ones do not', () => {
+  assert.equal(ks.isThrowaway(fs.mkdtempSync(path.join(os.tmpdir(), 'ks-'))), true);
+  assert.equal(ks.isThrowaway(path.join(os.homedir(), 'Library', 'Application Support', 'com.brahmini.nova-runtime')), false);
+});
+
+test('the Keychain is named explicitly on every call, so macOS never looks for a default one', () => {
+  const kc = fakeKeychain(); ks.setRunner(kc.fn);
+  const d = tmp(); ks.getKey(d, 'vault', path.join(d, 'v.key'));
+  for (const c of kc.calls) {
+    if (c.args[0] === '-i') assert.match(c.input, / "login\.keychain-db"\n$/);
+    else assert.equal(c.args[c.args.length - 1], 'login.keychain-db');
+  }
+});

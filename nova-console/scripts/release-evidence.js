@@ -18,7 +18,7 @@ const name = arg('name');
 if (!name) { console.error('--name is required'); process.exit(2); }
 const meta = { version: arg('version'), commit: arg('commit'), platform: name.replace(/^.*-mac-/, 'darwin-'), minimumSystem: arg('min-system') || null, notes: arg('notes') || '' };
 const keyDir = process.env.MAATAA_RELEASE_KEY_DIR || path.join(os.homedir(), '.maataa-release');
-const publicKeyFile = path.join(__dirname, '..', 'packaging', 'update-public-key.pem');
+const publicKeyFile = process.env.MAATAA_UPDATE_PUBLIC_KEY || path.join(__dirname, '..', 'packaging', 'update-public-key.pem');
 const dataDir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 
 const results = [];

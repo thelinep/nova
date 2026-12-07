@@ -58,7 +58,7 @@ async function main() {
     const node = arg('node') || bundledNode;
     const home = path.join(work, 'home'), data = path.join(work, 'data');
     fs.mkdirSync(home); fs.mkdirSync(data);
-    const env = { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', HOME: home, DATA_DIR: data, PORT: '0', NOVA_LIBRARY_DIR: path.join(data, 'library'), LANG: 'en_US.UTF-8', TMPDIR: path.join(work, 'tmp') };
+    const env = { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', HOME: home, DATA_DIR: data, PORT: '0', NOVA_LIBRARY_DIR: path.join(data, 'library'), LANG: 'en_US.UTF-8', TMPDIR: path.join(work, 'tmp'), NOVA_KEYCHAIN: '0' };
     fs.mkdirSync(env.TMPDIR);
     child = spawn(node, ['--no-warnings', 'server.js'], { cwd: res, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let log = '';

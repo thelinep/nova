@@ -51,17 +51,14 @@ test('release-evidence script records tests, manifest, clean install and update 
   fs.writeFileSync(path.join(dist, name + '.app.zip'), 'zip');
   fs.writeFileSync(path.join(dist, name + '-tests.log'), '# tests 5\n# pass 5\n# fail 0\n');
   fs.writeFileSync(path.join(dist, name + '-clean-install.json'), JSON.stringify({ ok: true, appSha256: ev.sha256File(path.join(dist, name + '.app.zip')), method: 'test' }));
-  const pub = path.join(__dirname, '..', 'packaging', 'update-public-key.pem');
-  const before = fs.existsSync(pub) ? fs.readFileSync(pub) : null;
-  try {
-    const r = spawnSync(process.execPath, ['scripts/release-evidence.js', '--dist', dist, '--name', name, '--version', '0.1.0', '--commit', 'abc'],
-      { cwd: path.join(__dirname, '..'), env: { ...process.env, DATA_DIR: path.join(d, 'data'), MAATAA_RELEASE_KEY_DIR: path.join(d, 'keys') }, encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /✓ tests/); assert.match(r.stdout, /✓ artifact-manifest/); assert.match(r.stdout, /✓ clean-install/); assert.match(r.stdout, /✓ update-manifest/);
-    assert.match(r.stdout, /Still needed for a public release: codesign, notarization\./);
-    const signed = JSON.parse(fs.readFileSync(path.join(dist, name + '-update.json'), 'utf8'));
-    assert.equal(ev.verifySignedManifest(signed, fs.readFileSync(pub, 'utf8')), true);
-  } finally { if (before) fs.writeFileSync(pub, before); else fs.rmSync(pub, { force: true }); }
+  const pub = path.join(d, 'update-public-key.pem');
+  const r = spawnSync(process.execPath, ['scripts/release-evidence.js', '--dist', dist, '--name', name, '--version', '0.1.0', '--commit', 'abc'],
+    { cwd: path.join(__dirname, '..'), env: { ...process.env, DATA_DIR: path.join(d, 'data'), MAATAA_RELEASE_KEY_DIR: path.join(d, 'keys'), MAATAA_UPDATE_PUBLIC_KEY: pub }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /✓ tests/); assert.match(r.stdout, /✓ artifact-manifest/); assert.match(r.stdout, /✓ clean-install/); assert.match(r.stdout, /✓ update-manifest/);
+  assert.match(r.stdout, /Still needed for a public release: codesign, notarization\./);
+  const signed = JSON.parse(fs.readFileSync(path.join(dist, name + '-update.json'), 'utf8'));
+  assert.equal(ev.verifySignedManifest(signed, fs.readFileSync(pub, 'utf8')), true);
 });
 
 test('clean-install check starts an unpacked app with an empty home and data folder', { timeout: 90000 }, () => {
