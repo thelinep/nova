@@ -1785,7 +1785,9 @@ function sessionById(id){ return DB.sessions.find(s => s.id === id); }
 function activeSession(){ return sessionById(activeSessionId); }
 // Prefer a model Ollama reports as loaded, then any real Ollama model, and
 // only then the first registry row (which may be a demo record).
-function loadedModel(){ return DB.models.find(m => m.loaded && m.runtime === 'ollama') || DB.models.find(m => m.runtime === 'ollama') || DB.models.find(m => m.loaded) || DB.models[0]; }
+// Maataa's main model (lib/main-model.js) comes next when nothing is loaded.
+const MAIN_MODEL_RE = /^qwen3\.5:9b(-|$)/i;
+function loadedModel(){ return DB.models.find(m => m.loaded && m.runtime === 'ollama') || DB.models.find(m => m.runtime === 'ollama' && MAIN_MODEL_RE.test(m.id)) || DB.models.find(m => m.runtime === 'ollama') || DB.models.find(m => m.loaded) || DB.models[0]; }
 // The model the user is actually talking to: the open session's, else the default.
 function displayModel(){ const s = activeSession(); return (s && modelById(s.modelId)) || loadedModel(); }
 // Context window in tokens. Registry rows store K (32 = 32K); older synced

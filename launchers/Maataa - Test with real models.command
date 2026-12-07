@@ -15,7 +15,8 @@ fi
 MODELS=$(curl -s http://127.0.0.1:11434/api/tags | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const m of JSON.parse(s).models||[])console.log(m.name)})' | grep -viE 'embed|whisper')
 [ -n "$MODELS" ] || { echo "No models are installed in Ollama. Install one first, e.g.:  ollama pull llama3"; exit 1; }
 LIST=$(printf '%s\n' "$MODELS" | sed 's/.*/"&"/' | paste -sd, -)
-FIRST=$(printf '%s\n' "$MODELS" | grep -E '^maataa' | head -1); FIRST=${FIRST:-$(printf '%s\n' "$MODELS" | head -1)}
+MAIN=$(node -p "require('./lib/main-model').MAIN_MODEL" 2>/dev/null)
+FIRST=$(printf '%s\n' "$MODELS" | grep -Fx "$MAIN" | head -1); FIRST=${FIRST:-$(printf '%s\n' "$MODELS" | grep -E '^maataa' | head -1)}; FIRST=${FIRST:-$(printf '%s\n' "$MODELS" | head -1)}
 PICK=$(osascript -e "set c to choose from list {$LIST} with title \"Maataa\" with prompt \"Which models should be tested? (Cmd-click for several)\" default items {\"$FIRST\"} with multiple selections allowed" -e 'if c is false then return ""' -e 'set AppleScript'"'"'s text item delimiters to linefeed' -e 'return c as text' 2>/dev/null)
 [ -n "$PICK" ] || { echo "Nothing chosen."; exit 0; }
 mkdir -p data/checks; : > "$HOME/Maataa-real-models.log"; SUMMARY=""

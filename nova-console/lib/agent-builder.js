@@ -1,4 +1,6 @@
 'use strict';
+
+const mainModel = require('./main-model');
 /* ===========================================================================
  * NOVA Runtime — agent and workflow builder
  *
@@ -64,7 +66,7 @@ function preferredAgentModel(models) {
   const local = models.filter(m => !/(:|-)cloud$/i.test(m.id));
   const pool = local.length ? local : models;
   const rank = m => (caps(m).length && !caps(m).includes('tools') ? 100 : 0) +
-    (/qwen3\.5/i.test(m.id) ? 0 : /qwen3/i.test(m.id) ? 1 : /qwen2\.5/i.test(m.id) ? 2 : 5);
+    (mainModel.isMain(m.id) ? mainModel.rank(m.id) - 2 : /qwen3\.5/i.test(m.id) ? 0 : /qwen3/i.test(m.id) ? 1 : /qwen2\.5/i.test(m.id) ? 2 : 5);
   return pool.map((m, i) => ({ m, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i)[0].m;
 }
 

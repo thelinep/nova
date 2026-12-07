@@ -1,4 +1,6 @@
 'use strict';
+
+const mainModel = require('./main-model');
 /* ===========================================================================
  * NOVA's helper: a companion that answers "how do I…" where you are
  *
@@ -53,7 +55,7 @@ function search(question, view, limit = 3) {
 
 function pickModel(store, wanted) {
   const models = store.all('models').filter(m => m.runtime === 'ollama' && !/embed/i.test(m.id + ' ' + (m.name || '')));
-  const m = (wanted && models.find(x => x.id === wanted)) || models.find(x => x.loaded) || models[0];
+  const m = (wanted && models.find(x => x.id === wanted)) || models.find(x => x.loaded) || mainModel.pick(models) || models[0];
   if (!m) throw error('The helper needs a chat model. Open Models and press Sync from Ollama.', 412);
   return m.id;
 }

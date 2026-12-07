@@ -57,6 +57,7 @@ const backgroundJobs = require('./lib/background-jobs');
 const artifactGovernance = require('./lib/artifact-governance');
 const prConnectors = require('./lib/pr-connectors');
 const releaseGates = require('./lib/release-gates');
+const mainModel = require('./lib/main-model');
 const githubPr = require('./lib/github-pr');
 const workspaceScanner = require('./lib/workspace-scanner');
 const browserService = require('./lib/browser-service');
@@ -500,7 +501,7 @@ async function syncModelsFromOllama() {
   // Repoint anything still aimed at a non-Ollama model at the first real
   // synced one, once, here — where the swap actually happens.
   if (mapped.length) {
-    const fallbackModelId = mapped[0].id;
+    const fallbackModelId = (mainModel.pick(mapped) || mapped[0]).id;
     for (const a of store.all('agents')) {
       const am = store.get('models', a.modelId);
       if (!am || am.runtime !== 'ollama') { a.modelId = fallbackModelId; store.put('agents', a); }
