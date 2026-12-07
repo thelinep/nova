@@ -40,9 +40,20 @@ SCP=(scp -P "$SSH_PORT" -o StrictHostKeyChecking=accept-new)
 [ -n "$KEYFILE" ] && SCP+=(-i "$KEYFILE")
 
 echo "GPU machine: $TARGET (SSH port $SSH_PORT). To use another machine: run this file with --change."
+echo "Privacy: your prompts and any pictures you send to this machine are processed there (at your provider)."
+echo "Use only a machine you rented or own, and stop it at the provider when you are done."
 echo "Checking the connection..."
-if ! "${SSH[@]}" -o BatchMode=yes -o ConnectTimeout=20 "$TARGET" true 2>/tmp/maataa-gpu-ssh.err; then
-  cat /tmp/maataa-gpu-ssh.err
+ERR=$(mktemp -t maataa-gpu-ssh); trap 'rm -f "$ERR"' EXIT
+if ! "${SSH[@]}" -o BatchMode=yes -o ConnectTimeout=20 "$TARGET" true 2>"$ERR"; then
+  cat "$ERR"
+  if grep -q "REMOTE HOST IDENTIFICATION HAS CHANGED" "$ERR"; then
+    echo
+    echo "This address now answers with a different machine identity than last time."
+    echo "That is normal if your provider gave the address to a NEW machine (rented machines are recycled)."
+    echo "If you did not start a new machine, stop here: something may be in between."
+    echo "If you did, forget the old identity with:  ssh-keygen -R \"[${TARGET#*@}]:$SSH_PORT\"   and run this again."
+    exit 1
+  fi
   echo
   echo "Could not log in. Usual fixes:"
   echo " - Is the machine running? (Start it in the provider's website.)"
@@ -52,6 +63,9 @@ if ! "${SSH[@]}" -o BatchMode=yes -o ConnectTimeout=20 "$TARGET" true 2>/tmp/maa
   exit 1
 fi
 echo "✓ Logged in."
+FP=$(ssh-keygen -F "[${TARGET#*@}]:$SSH_PORT" -l 2>/dev/null | awk '/SHA256/{print $3; exit}')
+[ -n "$FP" ] || FP=$(ssh-keygen -F "${TARGET#*@}" -l 2>/dev/null | awk '/SHA256/{print $3; exit}')
+[ -n "$FP" ] && echo "  Machine identity (remembered from the first login): $FP"
 
 "${SCP[@]}" -q "$SETUP" "$TARGET:gpu-machine-setup.sh" || { echo "Could not copy the setup script."; exit 1; }
 STATE=$("${SSH[@]}" "$TARGET" 'bash ~/gpu-machine-setup.sh status' 2>/dev/null | head -1)
@@ -76,6 +90,11 @@ if ! echo "$STATE" | grep -q "running on"; then
   fi
 fi
 
+if "${SSH[@]}" "$TARGET" 'bash ~/gpu-machine-setup.sh status' 2>/dev/null | grep -q "exposure: exposed"; then
+  echo "✗ ComfyUI on the GPU machine is reachable from the internet (port 8188 on a public address)."
+  echo "  Stop it there (bash ~/gpu-machine-setup.sh stop) and start it with this launcher, which keeps it local."
+  exit 1
+fi
 if lsof -nP -iTCP:"$LOCAL_PORT" -sTCP:LISTEN >/dev/null 2>&1; then echo "Port $LOCAL_PORT on this Mac is already in use (an old tunnel?). Close that window first, or change the port in Settings > Video engines."; exit 1; fi
 echo
 echo "Opening the tunnel: this Mac's 127.0.0.1:$LOCAL_PORT -> the GPU machine's ComfyUI."

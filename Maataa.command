@@ -34,6 +34,7 @@ while true; do
     "Open Maataa" \
     "Start coding (model and coding checks)" \
     "Test with real models" \
+    "Run all checks (tests, browser, app, main model)" \
     "Install components (opens the Install page)" \
     "Build and install the Maataa app" \
     "Build the Maataa app only" \
@@ -51,6 +52,7 @@ while true; do
     "Open Maataa") start_maataa && open "http://127.0.0.1:8787/" ;;
     "Start coding (model and coding checks)") run "Maataa - Start coding" ;;
     "Test with real models") run "Maataa - Test with real models" ;;
+    "Run all checks (tests, browser, app, main model)") run "Maataa - Run all checks" ;;
     "Install components (opens the Install page)") start_maataa && open "http://127.0.0.1:8787/#install" ;;
     "Build and install the Maataa app") MAATAA_CHAIN=1 run "Build NOVA app" && run "Install Maataa app" ;;
     "Build the Maataa app only") run "Build NOVA app" ;;

@@ -5,6 +5,8 @@ Double-click **Maataa.command** in the brahmini folder for a menu of everything 
 | Script | What it does |
 | --- | --- |
 | Maataa - Start coding | Starts Ollama and Maataa, makes sure a coding model is installed, approves ~/Maataa Projects, offers the coding checks |
+| Maataa - Run all checks | Runs the unit tests, the 19 browser checks (Playwright; downloads Chromium once), the desktop-app Rust checks and the real-model checks with the main model, and writes one summary to nova-console/data/checks/all-checks-latest.md |
+| Connect GPU machine | Links Workstation to a rented GPU machine (RunPod, Vast.ai, E2E) or your own PC through an SSH tunnel; ComfyUI there stays local and is installed from a tagged release |
 | Maataa - Test with real models | Runs the coding loop and text skills against the local Ollama models you pick, and saves a pass/fail report per model in nova-console/data/checks |
 | Maataa - Try a new model | Downloads one Ollama model you name, runs the same checks on it, shows the memory it uses, then asks whether to keep or remove it |
 | Build NOVA app | Runs the tests and packs Maataa Workstation.app, the .dmg and the portable folder into nova-console/packaging/dist |

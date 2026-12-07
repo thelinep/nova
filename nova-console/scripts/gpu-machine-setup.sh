@@ -25,6 +25,7 @@ CMD="${1:-install}"; [ $# -gt 0 ] && shift
 IMAGES=0; VIDEO=1
 for arg in "$@"; do case "$arg" in --images) IMAGES=1;; --no-video) VIDEO=0;; *) echo "Unknown option: $arg"; exit 2;; esac; done
 HF=https://huggingface.co
+COMFY_REPO=https://github.com/comfyanonymous/ComfyUI.git
 LOG="$COMFY_DIR/comfyui.log"
 PIDFILE="$COMFY_DIR/comfyui.pid"
 
@@ -42,6 +43,13 @@ fetch() { # url subfolder name min_bytes
 
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
 
+# Prints "exposed" if anything listens on the ComfyUI port on an address other than loopback.
+exposure() {
+  local lines
+  lines=$( (ss -ltnH 2>/dev/null || netstat -ltn 2>/dev/null) | awk -v p=":$PORT" '$0 ~ p"( |$)" {print $4}')
+  if printf '%s\n' "$lines" | grep -E ":$PORT\$" | grep -vqE '^(127\.0\.0\.1|\[::1\]|::1):'; then echo exposed; else echo local; fi
+}
+
 start() {
   [ -f "$COMFY_DIR/main.py" ] || die "ComfyUI is not installed in $COMFY_DIR. Run: bash gpu-machine-setup.sh install"
   if running; then echo "ComfyUI is already running (pid $(cat "$PIDFILE"))."; return; fi
@@ -50,7 +58,9 @@ start() {
   nohup .venv/bin/python main.py --listen 127.0.0.1 --port "$PORT" >"$LOG" 2>&1 &
   echo $! >"$PIDFILE"
   for _ in $(seq 1 90); do
-    if curl -fsS "http://127.0.0.1:$PORT/system_stats" >/dev/null 2>&1; then echo "ComfyUI is ready."; return; fi
+    if curl -fsS "http://127.0.0.1:$PORT/system_stats" >/dev/null 2>&1; then
+      [ "$(exposure)" = local ] || { stop; die "Something listens on port $PORT on a public address. Stopped ComfyUI so it is not open to the internet."; }
+      echo "ComfyUI is ready (listening on this machine only)."; return; fi
     running || { tail -20 "$LOG"; die "ComfyUI stopped while starting (see the lines above)."; }
     sleep 2
   done
@@ -60,7 +70,7 @@ start() {
 stop() { if running; then kill "$(cat "$PIDFILE")" && rm -f "$PIDFILE" && echo "Stopped."; else echo "ComfyUI is not running."; fi; }
 
 status() {
-  if running && curl -fsS "http://127.0.0.1:$PORT/system_stats" >/dev/null 2>&1; then echo "ComfyUI running on 127.0.0.1:$PORT (pid $(cat "$PIDFILE"))"; ls "$COMFY_DIR/models/checkpoints" 2>/dev/null | grep -q safetensors && echo "pictures: yes" || echo "pictures: no"; else echo "ComfyUI is not running."; fi
+  if running && curl -fsS "http://127.0.0.1:$PORT/system_stats" >/dev/null 2>&1; then echo "ComfyUI running on 127.0.0.1:$PORT (pid $(cat "$PIDFILE"))"; ls "$COMFY_DIR/models/checkpoints" 2>/dev/null | grep -q safetensors && echo "pictures: yes" || echo "pictures: no"; echo "exposure: $(exposure)"; else echo "ComfyUI is not running."; fi
   command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,memory.total,memory.used --format=csv,noheader || true
 }
 
@@ -79,10 +89,15 @@ install() {
   say "Installing into $COMFY_DIR (about ${need} GB needed, ${free_gb} GB free)"
   [ "${free_gb:-0}" -ge "$need" ] || die "Not enough disk space here. Use a bigger volume (COMFY_DIR=/path/with/space)."
 
-  if [ -d "$COMFY_DIR/.git" ]; then say "Updating ComfyUI"; git -C "$COMFY_DIR" pull --ff-only || echo "(could not update; keeping the current version)"
+  # Only tagged ComfyUI releases, never the untested tip of the main branch. No custom nodes are installed.
+  TAG=$(git ls-remote --tags --refs "$COMFY_REPO" 'v*' | sed 's#.*/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+  [ -n "$TAG" ] || die "Could not read the ComfyUI release list from GitHub."
+  if [ -d "$COMFY_DIR/.git" ]; then
+    say "Updating ComfyUI to release $TAG"
+    { git -C "$COMFY_DIR" fetch -q --depth 1 origin tag "$TAG" && git -C "$COMFY_DIR" checkout -q "$TAG"; } || echo "(could not update; keeping the current version)"
   elif [ ! -f "$COMFY_DIR/main.py" ]; then
-    say "Downloading ComfyUI"
-    tmp="$COMFY_DIR.clone-$$"; git clone --depth 1 https://github.com/comfyanonymous/ComfyUI.git "$tmp"
+    say "Downloading ComfyUI release $TAG"
+    tmp="$COMFY_DIR.clone-$$"; git clone -q --depth 1 --branch "$TAG" "$COMFY_REPO" "$tmp"
     shopt -s dotglob; mv "$tmp"/* "$COMFY_DIR"/; rmdir "$tmp"; shopt -u dotglob
   fi
   cd "$COMFY_DIR"
