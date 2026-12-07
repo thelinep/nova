@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const keyStore = require('./key-store');
 
 const ALGO = 'aes-256-gcm';
 const IV_LEN = 12;
@@ -34,19 +35,10 @@ function loadMasterKey(dataDir) {
   if (!dataDir || typeof dataDir !== 'string') {
     throw new SecretError('dataDir required', 'bad_data_dir');
   }
-  const p = path.join(dataDir, KEY_FILE);
-  if (fs.existsSync(p)) {
-    const key = fs.readFileSync(p);
-    if (key.length !== KEY_LEN) {
-      throw new SecretError('master key has wrong length', 'bad_key');
-    }
-    return key;
-  }
-  const key = crypto.randomBytes(KEY_LEN);
+  // In the Mac Keychain when it can be used (lib/key-store.js), else in this 0600 file.
   fs.mkdirSync(dataDir, { recursive: true });
-  fs.writeFileSync(p, key, { mode: 0o600 });
-  try { fs.chmodSync(p, 0o600); } catch { /* best-effort */ }
-  return key;
+  try { return keyStore.getKey(dataDir, 'vault', path.join(dataDir, KEY_FILE)); }
+  catch (e) { throw new SecretError('master key has wrong length', 'bad_key'); }
 }
 
 function encrypt(key, plaintext) {

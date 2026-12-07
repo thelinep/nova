@@ -4,12 +4,14 @@ const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {STORE_NAMES}=require('./db');
+const keyStore=require('./key-store');
 
 function error(message,statusCode=400){return Object.assign(new Error(message),{statusCode});}
 function safeId(value){const id=String(value||'');if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id))throw error('Invalid local security record identifier.');return id;}
 function ensurePrivateDir(dir){fs.mkdirSync(dir,{recursive:true,mode:0o700});try{fs.chmodSync(dir,0o700);}catch(_){}return dir;}
 function keyFor(dataDir){const dir=ensurePrivateDir(path.join(dataDir,'security')),file=path.join(dir,'audit.key');if(!fs.existsSync(file))fs.writeFileSync(file,crypto.randomBytes(32),{mode:0o600,flag:'wx'});try{fs.chmodSync(file,0o600);}catch(_){}const key=fs.readFileSync(file);if(key.length!==32)throw error('Local audit key is invalid.',500);return key;}
-function secretKeyFor(dataDir){const dir=ensurePrivateDir(path.join(dataDir,'security')),file=path.join(dir,'secrets.key');if(!fs.existsSync(file))fs.writeFileSync(file,crypto.randomBytes(32),{mode:0o600,flag:'wx'});try{fs.chmodSync(file,0o600);}catch(_){}const key=fs.readFileSync(file);if(key.length!==32)throw error('Local secrets key is invalid.',500);return key;}
+// The secrets key lives in the Mac Keychain when it can (lib/key-store.js), else in security/secrets.key.
+function secretKeyFor(dataDir){const dir=ensurePrivateDir(path.join(dataDir,'security'));return keyStore.getKey(dataDir,'secrets',path.join(dir,'secrets.key'));}
 function encrypt(key,value,aad){const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv);cipher.setAAD(Buffer.from(aad));const ciphertext=Buffer.concat([cipher.update(Buffer.from(value)),cipher.final()]);return{v:1,iv:iv.toString('base64'),tag:cipher.getAuthTag().toString('base64'),data:ciphertext.toString('base64')};}
 function decrypt(key,envelope,aad){const decipher=crypto.createDecipheriv('aes-256-gcm',key,Buffer.from(envelope.iv,'base64'));decipher.setAAD(Buffer.from(aad));decipher.setAuthTag(Buffer.from(envelope.tag,'base64'));return Buffer.concat([decipher.update(Buffer.from(envelope.data,'base64')),decipher.final()]).toString();}
 function auditPath(dataDir){return path.join(ensurePrivateDir(path.join(dataDir,'security')),'audit.ndjson.enc');}
