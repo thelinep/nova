@@ -54,6 +54,7 @@ const lipiIndus = require('./lib/lipi-indus');
 const lipiExport = require('./lib/lipi-export');
 const lipiShare = require('./lib/lipi-share');
 const lipiKosh = require('./lib/lipi-kosh');
+const lipiNameBook = require('./lib/lipi-namebook');
 const brahmiNotes = require('./lib/brahmi-notes');
 const BRAHMI_PAD_JS = path.join(__dirname, 'lib', 'brahmi-pad.js');
 const backgroundJobs = require('./lib/background-jobs');
@@ -1150,6 +1151,11 @@ const routes = [
   { method: 'POST', pattern: /^\/api\/lipi\/export$/, handler: async (req,res)=>{
       const f = lipiExport.exportFile(await readJsonBody(req));
       res.writeHead(200, { 'Content-Type': f.type, 'Content-Length': f.body.length, 'Content-Disposition': `attachment; filename="${f.filename}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Lipi-Outlines': f.outlines ? '1' : '0', 'X-Lipi-Missing': encodeURIComponent((f.missing || []).join(' ')) });
+      res.end(f.body);
+    } },
+  { method: 'POST', pattern: /^\/api\/lipi\/namebook$/, handler: async (req,res)=>{
+      const f = lipiNameBook.nameBook(await readJsonBody(req));
+      res.writeHead(200, { 'Content-Type': f.type, 'Content-Length': f.body.length, 'Content-Disposition': `attachment; filename="${f.filename}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Lipi-Pages': String(f.pages) });
       res.end(f.body);
     } },
   { method: 'GET', pattern: /^\/api\/lipi\/indus$/, handler: async (req,res)=>{const q=new URL(req.url,'http://x').searchParams;sendJson(res,200,lipiIndus.board({group:q.get('group')||''}));} },

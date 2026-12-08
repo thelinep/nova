@@ -29,7 +29,7 @@ test('the share server hands out only a visitor\'s own files, by token, read-onl
   try {
     assert.equal(st.running, true); assert.match(st.base, /^http:\/\/\d+\.\d+\.\d+\.\d+:\d+$/);
     const local = `http://127.0.0.1:${st.port}`;
-    const made = share.create({ text: 'Asha', codes: ['Brah+', 'Brah-Taml'], title: 'Lipi OS', png: PNG });
+    const made = share.create({ text: 'Asha', codes: ['Brah+', 'Brah-Taml'], title: 'Lipi OS', png: PNG, book: lipiExport.status().outlines });
     const token = made.url.split('/s/')[1];
     assert.match(token, /^[A-Za-z0-9_-]{22}$/); assert.match(made.qr, /^<svg/);
     const page = await get(`${local}/s/${token}`);
@@ -37,7 +37,12 @@ test('the share server hands out only a visitor\'s own files, by token, read-onl
     assert.match(page.body.toString(), new RegExp(`/s/${token}\\.svg`));
     assert.equal((await get(`${local}/s/${token}.svg`)).headers['content-type'], 'image/svg+xml');
     assert.equal((await get(`${local}/s/${token}.png`)).headers['content-type'], 'image/png');
-    if (lipiExport.status().outlines) assert.equal((await get(`${local}/s/${token}.pdf`)).body.subarray(0, 5).toString(), '%PDF-');
+    if (lipiExport.status().outlines) {
+      assert.equal((await get(`${local}/s/${token}.pdf`)).body.subarray(0, 5).toString(), '%PDF-');
+      const book = await get(`${local}/s/${token}-book.pdf`);
+      assert.equal(book.headers['content-type'], 'application/pdf'); assert.match(book.body.toString('latin1'), /\/Count 8/);
+      assert.match(page.body.toString(), /name book/i, 'the phone page offers the book');
+    }
     for (const p of ['/', '/api/health', '/api/lipi/scripts', '/s/../server.js', '/fonts/lipi/maataa-lipi-brahmi.woff2', `/s/${'x'.repeat(22)}`]) assert.equal((await get(local + p)).status, 404, p);
     assert.equal((await get(`${local}/s/${token}`, 'POST')).status, 405);
     share._items.get(token).expires = Date.now() - 1;

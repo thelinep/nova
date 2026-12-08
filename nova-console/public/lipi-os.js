@@ -778,7 +778,8 @@ function exportPanel(o, deps) {
     <input id="loExpTitle" aria-label="Title (optional)" placeholder="Title (optional)" value="${h(e.title)}" style="${deps.FIELD};width:160px">
     <label class="lo-note"><input type="checkbox" id="loExpLabels" ${e.labels ? 'checked' : ''}> Script names</label>
     <label class="lo-note">Colour <input type="color" id="loExpColor" value="${h(e.color)}"></label>
-    <button class="btn btn-amber" id="loExpGo">Download</button></div>
+    <button class="btn btn-amber" id="loExpGo">Download</button>
+    <button class="btn btn-line" id="loExpBook" title="An eight-page A5 booklet: the name in Brahmi, letter by letter, through the ages, across India, a tracing page">Name book (PDF)</button></div>
     <p class="lo-note" id="loExpNote" style="margin:4px 0 0">Letters are saved as outlines, so the file prints the same anywhere without the fonts. PNG is made at ${e.dpi} dpi.</p></div>`;
 }
 async function download(body, deps) {
@@ -812,6 +813,16 @@ function wireExport(el, deps, readText) {
   const go = async (codes, btn) => { readText(); read(); btn.disabled = true; try { await download(body(codes), deps); } catch (e) { deps.toast(e.message); } finally { btn.disabled = false; } };
   if (q('loExpGo')) q('loExpGo').onclick = () => go(S.conv.out.results.map(r => r.code).filter(c => EXPORTABLE.has(c)).slice(0, 12), q('loExpGo'));
   el.querySelectorAll('.lo-exp1').forEach(b => b.onclick = () => { read(); go([b.dataset.code], b); });
+  if (q('loExpBook')) q('loExpBook').onclick = async () => {
+    readText(); read(); const btn = q('loExpBook'); btn.disabled = true;
+    try {
+      const res = await fetch('/api/lipi/namebook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: S.conv.text, title: S.exp.title || 'Lipi OS' }) });
+      if (!res.ok) { let m = 'The name book could not be made.'; try { m = (await res.json()).error || m; } catch (_) {} throw new Error(m); }
+      const name = (/filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '') || [])[1] || 'lipi-name-book.pdf';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000); deps.toast('Saved ' + name + '.');
+    } catch (e) { deps.toast(e.message); } finally { btn.disabled = false; }
+  };
 }
 
 // --- scripts registry --------------------------------------------------------------------------------

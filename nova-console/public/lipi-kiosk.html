@@ -12,6 +12,7 @@
     &title=…&subtitle=…                     headings     &idle=45   seconds before it starts over
     &print=1                                show a Print button   &theme=light|dark
     &qr=1                                   "Take it home": a QR code for the visitor's phone (same Wi-Fi)
+    &book=0                                 leave the 8-page name book off the phone page (on by default)
 -->
 <style>
 @font-face{font-family:'Work Sans';src:url('/fonts/ui/work-sans-latin-400-normal.woff2') format('woff2');font-weight:400}
@@ -96,6 +97,7 @@ const cfg = {
   idle: Math.max(15, Number(q.get('idle') || saved.idle || 45)),
   print: (q.get('print') || String(saved.print ?? '')) === '1',
   qr: (q.get('qr') || String(saved.qr ?? '')) === '1',
+  book: (q.get('book') || String(saved.book ?? '1')) === '1',   // the 8-page name book on the phone page
   theme: q.get('theme') || saved.theme || 'dark',
 };
 const SAMPLES = ['Ashoka', 'Asha', 'Bharat', 'Meera', 'Vikram', 'Priya', 'Arjun', 'Lakshmi', 'Kabir', 'Gautam'];
@@ -241,7 +243,7 @@ $('take').onclick = async () => {
   $('take').disabled = true;
   try {
     const svg = await (await post('/api/lipi/export', { text, codes: cfg.scripts, format: 'svg', page: 'A4', orientation: 'portrait', title: cfg.title, labels: true, roman: true, phonetic: true })).text();
-    const share = await (await post('/api/lipi/share', { text, codes: cfg.scripts, title: cfg.title, png: await svgToPngData(svg) })).json();
+    const share = await (await post('/api/lipi/share', { text, codes: cfg.scripts, title: cfg.title, png: await svgToPngData(svg), book: cfg.book })).json();
     $('qrImg').innerHTML = share.qr; $('qrBox').classList.add('show');
     clearTimeout(qrTimer); qrTimer = setTimeout(() => $('qrBox').classList.remove('show'), 60000);
   } catch (e) { $('reading').textContent = 'Could not make the QR code: ' + e.message; }
@@ -261,6 +263,7 @@ function openAdmin() {
     <p><label>Subtitle <input type="text" id="aSub" size="70" value="${esc(cfg.subtitle)}"></label></p>
     <p><label>Start over after <input type="number" id="aIdle" min="15" max="600" value="${cfg.idle}"> seconds</label>
        <label><input type="checkbox" id="aPrint" ${cfg.print ? 'checked' : ''}> Print button</label>
+       <label title="Adds an eight-page A5 booklet of the visitor's name to the phone page (a second or two to make)"><input type="checkbox" id="aBook" ${cfg.book ? 'checked' : ''}> Name book on the phone page</label>
        <label title="Starts a small read-only server on this network that hands out only the visitors' own files, for 15 minutes each"><input type="checkbox" id="aQr" ${cfg.qr ? 'checked' : ''}> QR for visitors (phones on the same Wi-Fi)</label>
        <label><input type="checkbox" id="aLight" ${cfg.theme === 'light' ? 'checked' : ''}> Light colours</label></p>
     <p><button class="btn primary" id="aSave">Save</button> <button class="btn" id="aCancel">Close</button></p>
@@ -269,7 +272,7 @@ function openAdmin() {
   $('aCancel').onclick = () => $('admin').classList.remove('show');
   $('aSave').onclick = () => {
     const pick = [...$('admin').querySelectorAll('input[type=checkbox][value]:checked')].map(i => i.value).slice(0, 9);
-    const next = { scripts: pick.join(','), title: $('aTitle').value, subtitle: $('aSub').value, idle: Number($('aIdle').value) || 45, print: $('aPrint').checked ? 1 : 0, qr: $('aQr').checked ? 1 : 0, theme: $('aLight').checked ? 'light' : 'dark' };
+    const next = { scripts: pick.join(','), title: $('aTitle').value, subtitle: $('aSub').value, idle: Number($('aIdle').value) || 45, print: $('aPrint').checked ? 1 : 0, qr: $('aQr').checked ? 1 : 0, book: $('aBook').checked ? 1 : 0, theme: $('aLight').checked ? 'light' : 'dark' };
     try { localStorage.setItem('lipi.kiosk', JSON.stringify(next)); } catch (_) {}
     location.href = location.pathname;   // reload with the saved settings
   };

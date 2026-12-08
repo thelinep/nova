@@ -8,11 +8,11 @@ const outlines = x.status().outlines;
 const why = 'needs Python with fontTools, brotli and uharfbuzz (Lipi font tools)';
 
 test('only scripts with a font shipped by Maataa can be exported; inputs are bounded', () => {
-  assert.throws(() => x.exportFile({ text: 'आशा', codes: ['Beng'] }), /no font shipped/);
+  assert.throws(() => x.exportFile({ text: 'आशा', codes: ['Tutg'] }), /no font shipped/);
   assert.throws(() => x.exportFile({ text: '' }), /Type some text/);
   assert.throws(() => x.exportFile({ text: 'क'.repeat(201) }), /at most 200/);
   assert.throws(() => x.exportFile({ text: 'आशा', format: 'docx' }), /SVG or PDF/);
-  for (const c of ['Brah+', 'Brah+Gupt', 'Brah-Taml', 'Khar', 'Gran']) assert.ok(x.FONT_FILES[c], c);
+  for (const c of ['Brah+', 'Brah+Gupt', 'Brah-Taml', 'Khar', 'Gran', 'Beng', 'Guru', 'Gujr', 'Orya', 'Telu', 'Knda', 'Mlym']) assert.ok(x.FONT_FILES[c], c);
 });
 
 test('SVG paths become PDF path operators; quadratic curves become cubic', () => {
@@ -70,4 +70,17 @@ test('letters kept in Devanagari are drawn by the Devanagari fallback in outline
   assert.ok(without.missing > 0, 'without the fallback the Takri font has no ष');
   const takri = x.exportFile({ text: 'राष्ट्र', codes: ['Takr'], format: 'svg', page: 'A4' });
   assert.deepEqual(takri.missing, ['ष']);
+});
+
+test('the name book: eight A5 pages of outlines, every letter drawn', { skip: !outlines && why }, () => {
+  const nb = require('../lib/lipi-namebook');
+  assert.deepEqual(nb.aksharas('कृष्ण').map(a => a.deva), ['कृ', 'ष्ण']);
+  const r = nb.nameBook({ text: 'Krishna', title: 'Test Fair', date: '2026-12-08' });
+  const s = r.body.toString('latin1');
+  assert.equal(r.devanagari, 'कृष्ण', 'the name kosh spells it'); assert.equal(r.pages, 8); assert.equal(r.missing, 0, 'no empty glyph boxes');
+  assert.equal(s.slice(0, 8), '%PDF-1.4'); assert.match(s, /\/Count 8/); assert.equal((s.match(/\/MediaBox \[0 0 419\.528 595\.276\]/g) || []).length, 8, 'A5 pages');
+  const start = Number(/startxref\n(\d+)/.exec(s)[1]); assert.equal(s.slice(start, start + 4), 'xref');
+  assert.throws(() => nb.nameBook({ text: '' }), /Type a name/);
+  assert.throws(() => nb.nameBook({ text: 'x'.repeat(41) }), /at most 40/);
+  assert.equal(require('../lib/lipi-scripts').convert('फ़ातिमा', { scripts: ['Brah'] }).iast, 'fātimā', 'nukta letters romanise as ISO 15919');
 });

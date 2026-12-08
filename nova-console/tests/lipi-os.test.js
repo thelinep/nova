@@ -214,7 +214,7 @@ test('HTTP routes on a temporary data folder', { timeout: 30000 }, async () => {
     const ex = await req('/api/lipi/export'); assert.equal(ex.status, 200); assert.ok(Array.isArray(ex.json.formats));
     const svg = await req('/api/lipi/export', 'POST', { text: 'आशा', codes: ['Brah+'], format: 'svg' });
     assert.equal(svg.status, 200); assert.equal(svg.type, 'image/svg+xml');
-    assert.equal((await req('/api/lipi/export', 'POST', { text: 'आशा', codes: ['Beng'], format: 'svg' })).status, 400, 'a script without a shipped font is refused');
+    assert.equal((await req('/api/lipi/export', 'POST', { text: 'आशा', codes: ['Tutg'], format: 'svg' })).status, 400, 'a script without a shipped font is refused');
   } finally { child.kill('SIGTERM'); }
 });
 

@@ -33,6 +33,8 @@ const FONT_FILES = {
   Bhks: noto('bhaiksuki'), Shrd: 'maataa-lipi-sharada', Sidd: noto('siddham'), Gran: noto('grantha'), Nand: noto('nandinagari'),
   Newa: noto('newa'), Tirh: noto('tirhuta'), Takr: noto('takri'), Modi: noto('modi'), Kthi: noto('kaithi'),
   Dogr: 'noto-serif-dogra-dogra-400-normal', Sind: noto('khudawadi'), Diak: 'maataa-lipi-dives-akuru', Kawi: noto('kawi'),
+  // today's scripts (Noto, fontsource 5.3.1, OFL)
+  Beng: noto('bengali'), Guru: noto('gurmukhi'), Gujr: noto('gujarati'), Orya: noto('oriya'), Telu: noto('telugu'), Knda: noto('kannada'), Mlym: noto('malayalam'),
 };
 const PAGES = { A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841] };
 const MM = 72 / 25.4;   // PDF points per millimetre
@@ -241,4 +243,4 @@ function exportFile(input = {}) {
   return { body: pdf(lay, input), type: 'application/pdf', filename: base + '.pdf', outlines: true, missing, page: { width: lay.width, height: lay.height } };
 }
 
-module.exports = { exportFile, status, layout, pathToPdf, FONT_FILES, PAGES, _reset: () => { toolCache = null; } };
+module.exports = { exportFile, status, layout, pathToPdf, shape, fontPath, FONT_FILES, PAGES, DEVA_FONT, TEXT_FONT, LABEL_FONT, MM, _reset: () => { toolCache = null; } };

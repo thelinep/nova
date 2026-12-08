@@ -287,6 +287,18 @@ function hindiSpelling(text) {
 }
 
 /** Convert text into many scripts at once. opts: { scripts: [codes], hindi: bool, halant: 'joined' | 'visible' } */
+// IAST has no nukta letters; ISO 15919 writes them as below. SLP1 cannot hold them either, so a nukta letter
+// (with the signs that follow it) is romanised by itself from its base letter, then given its own consonant.
+const NUKTA_ROMAN = { 'क': ['k', 'q'], 'ख': ['kh', 'ḵh'], 'ग': ['g', 'ġ'], 'ज': ['j', 'z'], 'ड': ['ḍ', 'ṛ'], 'ढ': ['ḍh', 'ṛh'], 'फ': ['ph', 'f'], 'य': ['y', 'ẏ'] };
+function toIast(deva) {
+  const one = t => { try { return slp1.toIast(slp1.fromDevanagari(t)); } catch (_) { return ''; } };
+  return String(deva).normalize('NFD').split(/([कखगजडढफय]\u093C[\u093E-\u094D\u0900-\u0903]*)/u).map((part, i) => {
+    if (i % 2 === 0) return part ? one(part) : '';
+    const [plain, nuk] = NUKTA_ROMAN[part[0]], base = one(part.replace('\u093C', ''));
+    return base.startsWith(plain) ? nuk + base.slice(plain.length) : base;
+  }).join('');
+}
+
 function convert(text, opts = {}) {
   const raw = String(text || '');
   if (!raw.trim()) throw error('Type some text.');
@@ -297,8 +309,7 @@ function convert(text, opts = {}) {
   const devanagari = toDeva(raw, { phonetic: !!opts.phonetic });
   const spelled = opts.hindi ? hindiSpelling(devanagari) : devanagari;
   const meta = Object.fromEntries(list().map(s => [s.code, s]));
-  let iast = '';
-  try { iast = slp1.toIast(slp1.fromDevanagari(spelled)); } catch (_) { iast = ''; }
+  const iast = toIast(spelled);
   return {
     input: raw, devanagari, spelling: opts.hindi ? 'hindi-pronunciation' : 'as-written', spelled, iast, halant: opts.halant === 'visible' ? 'visible' : 'joined',
     results: codes.map(code => ({ code, label: meta[code].label, hi: meta[code].hi, direction: meta[code].direction, halantStyle: meta[code].halant || 'stacked', ...fromDeva(spelled, code, { halant: opts.halant }) })),
