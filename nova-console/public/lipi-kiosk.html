@@ -29,11 +29,12 @@ header p{margin:.4vh 0 0;color:var(--muted);font-size:clamp(15px,2.1vh,26px)}
 .btn.on,.btn.primary{border-color:var(--amber);color:var(--amber)}
 #reading{color:var(--muted);font-size:clamp(15px,2.2vh,26px);min-height:1.4em}
 #reading b{color:var(--ink);font-weight:600}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30vw),1fr));gap:1.4vh 1.4vw;align-content:start;overflow:hidden}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.4vh 1.4vw;display:flex;flex-direction:column;justify-content:center;min-height:15vh;transition:opacity .5s}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30vw),1fr));grid-auto-rows:minmax(0,1fr);gap:1.4vh 1.4vw;align-content:stretch;overflow:hidden;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.2vh 1.4vw;display:flex;flex-direction:column;min-height:0;overflow:hidden;transition:opacity .5s}
 .card .l{font-size:clamp(14px,1.9vh,22px);color:var(--muted)}
 .card .l b{color:var(--ink);font-weight:600}
-.card .t{font-size:clamp(40px,8vh,110px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.card .t{flex:1;min-height:0;display:flex;align-items:center;font-size:clamp(28px,8vh,110px);line-height:1.5;white-space:nowrap;overflow:hidden;margin-top:.6vh}
+.card .t[dir=rtl]{justify-content:flex-end}
 .fade .card .t{opacity:.35}
 #kb{display:none;gap:.8vh;flex-direction:column}
 #kb.show{display:flex}
@@ -118,8 +119,16 @@ async function show(text, { demo = false } = {}) {
     $('reading').innerHTML = demo ? '' : `Read as <b lang="hi">${esc(out.devanagari)}</b>${out.iast ? ' · ' + esc(out.iast) : ''} — not right? Use the <b>अ</b> keyboard to spell it in Hindi.`;
   } catch (e) { $('reading').textContent = e.message; }
 }
-/** Shrinks a long name so it fits its card. */
-function fit(el) { el.style.fontSize = ''; let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && s > 18) { s -= 4; el.style.fontSize = s + 'px'; } }
+/** Shrinks the name until it fits its card both across and down (stacked letters reach below the line). */
+function fit(el) {
+  el.style.fontSize = '';
+  let s = parseFloat(getComputedStyle(el).fontSize);
+  const tall = () => el.clientHeight && el.firstChild ? el.scrollHeight > el.clientHeight + 1 : false;
+  s = Math.max(18, Math.min(200, el.clientHeight / 1.7)); el.style.fontSize = s + 'px';   // as large as the card allows
+  while ((el.scrollWidth > el.clientWidth || tall()) && s > 14) { s -= 3; el.style.fontSize = s + 'px'; }
+}
+const refit = () => document.querySelectorAll('.card .t').forEach(fit);
+addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(refit, 120); });
 
 function startAttract() {
   stopAttract(); $('cards').classList.add('fade');
@@ -159,6 +168,7 @@ function keyboard(mode) {
   });
   // the cards make room for the keyboard
   $('cards').style.gridTemplateColumns = kbMode ? 'repeat(auto-fit,minmax(min(100%,22vw),1fr))' : '';
+  requestAnimationFrame(refit);
 }
 $('kbAbc').onclick = () => keyboard('abc');
 $('kbDeva').onclick = () => keyboard('deva');

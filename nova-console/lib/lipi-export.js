@@ -47,7 +47,8 @@ function fontPath(code) {
 let toolCache = null;
 /** Is outline export possible here? Needs a Python with fontTools, brotli and uharfbuzz. */
 function status() {
-  if (toolCache) return toolCache;
+  // A yes is kept; a no is asked again after 30 s, so installing the font tools works without a restart.
+  if (toolCache && (toolCache.outlines || Date.now() - toolCache.checkedAt < 30000)) return toolCache;
   const py = lipiConjuncts.findPython();
   let shaping = false;
   if (py.found) {
@@ -57,6 +58,7 @@ function status() {
   toolCache = { python: py.python, outlines: shaping, formats: shaping ? ['svg', 'pdf'] : ['svg'],
     scripts: Object.keys(FONT_FILES), page: Object.keys(PAGES).concat('fit'),
     fonts: Object.fromEntries(Object.entries(FONT_FILES).map(([c, f]) => [c, `/fonts/lipi/${f}.woff2`])),
+    checkedAt: Date.now(),
     note: shaping ? 'Letters are exported as outlines.' : 'Font tools with HarfBuzz are not installed: SVG embeds the fonts and PDF is not available. Double-click "Lipi - Install font tools" in brahmini/launchers.' };
   return toolCache;
 }
