@@ -1,8 +1,9 @@
 # Handover — brahmini / Maataa Workstation
 
-Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018RmhsDQ34Afq56shZmemVL)
+Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018RmhsDQ34Afq56shZmemVL)
 
 **हिंदी सार (Hemant के लिए):** चरण 1 पूरा है। 28 नवंबर को चैट मुख्य पेज बना और local agents स्थिर हुए; 7 दिसंबर को picture/video engines और GPU मशीन जोड़ने का काम commit हुआ और `master` को काम वाली branch के बराबर लाया गया।
+8 दिसंबर: Lipi OS में era styles, Tamil-Brahmi, print-ready export, kiosk, visitors के लिए QR और OCR नापने का launcher जुड़ा। Product brief / price sheet: https://claude.ai/artifact/Q335RmmgxChefDcQWdvyvv (kiosk/film के दाम आपको भरने हैं)।
 प्रोडक्शन-तैयारी रिपोर्ट: https://claude.ai/artifact/2okJevx3RySdxbdc7sLLgy । आपके फ़ैसले बाक़ी हैं (नीचे "Open decisions")।
 
 ---
@@ -25,8 +26,9 @@ Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018R
 - `launchers/` + `Maataa.command` — double-click menus for Hemant.
 - Roadmap doc (Claude Docs): https://claude.ai/artifact/GmMLLgradavjyngPpVS3Cx — tabs: Roadmap, License list, Phase 1 kit, Investor readiness.
 
-## 4. Test status (2026-12-07)
-- nova-console: `node --test tests/*.test.js` → 943 tests, 933 pass, 0 fail, 10 skipped.
+## 4. Test status (2026-12-08)
+- nova-console: `node --test tests/*.test.js` → 963 tests, 953 pass, 9 skipped; 1 fails only in the VM (`agent-browser.test.js`: no Playwright Chromium in the VM; passes on the Mac).
+- Mac, `Maataa - Run all checks` 2026-12-08: 97/97 browser checks, Rust 21/21, real models 9/10 (translate names without glossary).
 - Release evidence: `Build NOVA app.command` now records tests, artifact-manifest, clean-install and a signed update-manifest (`scripts/release-evidence.js`, `scripts/clean-install-check.js`; signing key in `~/.maataa-release`, public key `packaging/update-public-key.pem`). Still missing: codesign, notarization (need Apple Developer ID). Check with `npm run release:check`.
 - Not run in the VM: 19 Playwright e2e specs, Rust tests, real-model checks — Hemant runs `launchers/Maataa - Run all checks.command` on the Mac; summary in `nova-console/data/checks/all-checks-latest.md`.
 - guru (2026-12-07, without torch): 395 run, 394 pass; 7 torch files not run. Earlier on the Mac: 494 pass, 5 skipped, **1 VM-only flaky**: `tests/test_model_artifact_inspector.py::test_same_size_rewrite_with_mtime_restore_is_rejected` (Linux VM has coarse ctime; passes on the Mac). The earlier "7 failing" guru tests all pass now — no code change was needed.
@@ -43,6 +45,13 @@ Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018R
 - Embeddings: default `nomic-embed-text` (`lib/knowledge.js`, env `EMBED_MODEL`).
 
 ## 6. What was done recently (newest first)
+- 2026-12-08 `2135c6a`, `a9f088f`, `bff8528` — **Lipi OS**:
+  - Era styles `Brah+Kush`/`Brah+Gupt`/`Brah+Turk` and Tamil-Brahmi `Brah-Taml` (30 scripts). Fonts are built by `tools/build-lipi-era-fonts.py` (fontTools + skia-pathops); the puḷḷi is a mark-to-base above.
+  - Export: PDF/SVG with outlined letters, PNG made in the browser (`lib/lipi-export.js`, `tools/lipi-shape.py` with uharfbuzz; font tools are in `~/.maataa/fonttools`, installed by `scripts/install-font-tools-mac.sh`).
+  - Kiosk `public/lipi-kiosk.html` + `launchers/Lipi - Kiosk.command`; phonetic Roman→Devanagari names (`lib/lipi-phonetic.js`).
+  - **QR for visitors** (`lib/lipi-share.js`): an opt-in, separate, read-only server on 0.0.0.0:8790 (`NOVA_LIPI_SHARE_PORT`). It serves only tokenised visitor files for 15 min, GET/HEAD only, with a strict CSP, and every start is audited. Maataa itself stays 127.0.0.1-only. QR library: vendored qrcode-generator 2.0.4 (MIT).
+  - OCR measurement: `scripts/lipi-ocr-eval.js` + `launchers/Lipi - Measure OCR.command` (readings.csv → ocr-report.md, CER + akshara F1). Known: 6.8% CER on generated lines, 9.4% on Lumbini.
+  - Not yet tried: QR with real phones on a venue Wi-Fi (macOS asks to allow incoming connections for node the first time).
 - 2026-12-07 `e116830`…`20a2b93`: release evidence (above); encryption keys for provider API keys and the vault moved into the Mac Keychain (`lib/key-store.js`, migrates file keys after a read-back check; files remain the fallback off-Mac / under node --test / `NOVA_KEYCHAIN=0`); main model `qwen3.5:9b-q4_K_M` as default where nobody picked one; `Maataa - Run all checks` launcher; GPU machine hardening (ComfyUI from tagged releases only, refuses a ComfyUI port open to the internet, private temp file, host-identity advice, privacy note). License list in the roadmap doc now covers Wan 2.2, LTX-2.3, LTX API, FLUX (fal.ai yes; self-hosted [dev] non-commercial), Kling API, SDXL.
 - 2026-12-07 `b8c6001`: Picture engines and Video engines in Settings — this Mac (ComfyUI, LTX `lib/video-ltx.js`), a GPU machine through an SSH tunnel (`launchers/Connect GPU machine.command`, `scripts/gpu-machine-setup.sh`; ComfyUI on the GPU listens on its 127.0.0.1 only), or online (FLUX on fal.ai, LTX, Kling; keys encrypted in `secretRecords`). Code: `lib/image-engines.js`, `lib/video-engines.js`, `image-gen.withBase`.
 - 2026-11-28 `8d10e67`: frozen blank console fixed (markdown renderer loop), lucide icons bundled offline, start-up error notice.
@@ -62,6 +71,8 @@ Last updated: 2026-12-07 (by Claude, session https://claude.ai/code/session_018R
 4. (Latest ask) Coding / folder-understanding models: proposed adding two checks to `validate-real-models.js` — (a) answer a question from a file, (b) edit a file via a tool call — then compare `qwen3.5:9b` vs `ministral-3:8b` (~6 GB, reliable tool calls), and `nomic-embed-text` vs `qwen3-embedding:0.6b` (multilingual, code). Raise `num_ctx` to ~32k for coding (not more on 18 GB). Big coders (qwen3-coder:30b, devstral) do not fit this Mac.
 
 5. Before customers: Apple Developer account for codesign + notarization; SDXL licence terms check; decide the 18 unmerged branches (mostly `codex/guru-*`); review the results of `Maataa - Run all checks` from the Mac.
+
+6. Lipi OS: fill in the kiosk/film prices in the product brief (link at the top); run Lipi - Measure OCR on 30–50 photos before selling OCR.
 
 ## 8. Next phases
 See the roadmap doc. Phase 1 (services + film-toolkit pilot) is done in code; business items (3 service clients, pilot project choice) are Hemant's.
