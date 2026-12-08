@@ -20,7 +20,7 @@ function load() {
 /** The whole board, each letter with its sample written in every script that can write it. */
 function board() {
   const d = load();
-  const scripts = lipiScripts.list().filter(s => s.code !== 'Deva' && s.code !== 'Khar' && !s.era); // era styles: Convert only
+  const scripts = lipiScripts.list().filter(s => s.code !== 'Deva' && s.code !== 'Khar' && !s.era); // era styles and Tamil-Brahmi: Convert only
   const letters = d.letters.map(l => {
     const renders = { Deva: l.sample };
     const writes = l.scripts.writes.includes('Brah') ? [...l.scripts.writes, 'Brah+'] : l.scripts.writes;

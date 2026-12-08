@@ -11,7 +11,7 @@
 
 export const FONTS = {
   Brah: ['brahmi', 'Noto Sans Brahmi'], 'Brah+': ['brahmi', 'Maataa Lipi Brahmi'],
-  'Brah+Kush': ['brahmi', 'Maataa Lipi Brahmi Kushan'], 'Brah+Gupt': ['brahmi', 'Maataa Lipi Brahmi Gupta'], 'Brah+Turk': ['brahmi', 'Maataa Lipi Brahmi Turkestani'], Khar: ['kharoshthi', 'Noto Sans Kharoshthi'], Bhks: ['bhaiksuki', 'Noto Sans Bhaiksuki'],
+  'Brah-Taml': ['brahmi', 'Maataa Lipi Tamil Brahmi'], 'Brah+Kush': ['brahmi', 'Maataa Lipi Brahmi Kushan'], 'Brah+Gupt': ['brahmi', 'Maataa Lipi Brahmi Gupta'], 'Brah+Turk': ['brahmi', 'Maataa Lipi Brahmi Turkestani'], Khar: ['kharoshthi', 'Noto Sans Kharoshthi'], Bhks: ['bhaiksuki', 'Noto Sans Bhaiksuki'],
   Shrd: ['sharada', 'Noto Sans Sharada'], Sidd: ['siddham', 'Noto Sans Siddham'], Gran: ['grantha', 'Noto Sans Grantha'],
   Nand: ['nandinagari', 'Noto Sans Nandinagari'], Newa: ['newa', 'Noto Sans Newa'], Tirh: ['tirhuta', 'Noto Sans Tirhuta'],
   Takr: ['takri', 'Noto Sans Takri'], Modi: ['modi', 'Noto Sans Modi'], Kthi: ['kaithi', 'Noto Sans Kaithi'],
@@ -19,7 +19,7 @@ export const FONTS = {
 };
 const FONT_FILE = { Dogr: 'noto-serif-dogra-dogra', Diak: 'noto-serif-dives-akuru-dives-akuru' };
 // Maataa's own builds (tools/build-lipi-conjunct-fonts.py): Noto plus the stacked conjuncts its fonts lack.
-const MAATAA_FONT = { 'Brah+': 'maataa-lipi-brahmi', 'Brah+Kush': 'maataa-lipi-brahmi-kushan', 'Brah+Gupt': 'maataa-lipi-brahmi-gupta', 'Brah+Turk': 'maataa-lipi-brahmi-turkestani', Shrd: 'maataa-lipi-sharada', Diak: 'maataa-lipi-dives-akuru', Khar: 'maataa-lipi-kharoshthi' };
+const MAATAA_FONT = { 'Brah+': 'maataa-lipi-brahmi', 'Brah-Taml': 'maataa-lipi-brahmi-tamil', 'Brah+Kush': 'maataa-lipi-brahmi-kushan', 'Brah+Gupt': 'maataa-lipi-brahmi-gupta', 'Brah+Turk': 'maataa-lipi-brahmi-turkestani', Shrd: 'maataa-lipi-sharada', Diak: 'maataa-lipi-dives-akuru', Khar: 'maataa-lipi-kharoshthi' };
 let FONT_V = 0; // bumped after the conjunct editor rebuilds the fonts, so the browser loads the new files
 const fontUrl = (c, slug) => MAATAA_FONT[c] ? `/fonts/lipi/${MAATAA_FONT[c]}.woff2${FONT_V ? '?v=' + FONT_V : ''}` : `/fonts/lipi/${FONT_FILE[c] || 'noto-sans-' + slug + '-' + slug}-400-normal.woff2`;
 const fontFaces = () => Object.entries(FONTS).map(([c, [slug]]) => `@font-face{font-family:'Lipi ${c}';src:url('${fontUrl(c, slug)}') format('woff2');font-display:swap}`).join('\n');

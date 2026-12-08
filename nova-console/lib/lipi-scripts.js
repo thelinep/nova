@@ -48,12 +48,42 @@ const BRAHMI_ERAS = [
   { code: 'Brah+Gupt', label: 'Brahmi+ · Gupta', hi: 'ब्राह्मी+ · गुप्त', era: '4th–6th century CE', font: 'Maataa Lipi Brahmi Gupta', file: 'maataa-lipi-brahmi-gupta', note: 'Brahmi+ with the flat head bar (box-head) of Gupta inscriptions.' },
   { code: 'Brah+Turk', label: 'Brahmi+ · Turkestani', hi: 'ब्राह्मी+ · तुर्किस्तानी', era: '5th–9th century CE', font: 'Maataa Lipi Brahmi Turkestani', file: 'maataa-lipi-brahmi-turkestani', note: 'Brahmi+ slanted forward with head marks, as in the Central Asian (Kizil, Tumshuq) manuscripts.' },
 ];
+/**
+ * Tamil-Brahmi (Old Tamil Brahmi, about 3rd century BCE to 4th century CE): Brahmi with the letters
+ * Tamil needs and none it does not stack. Unicode 14 encodes it in the Brahmi block:
+ *   ழ 𑀵 (LLLA)  ற 𑀶 (RRA)  ன 𑀷 (NNNA)  ள 𑀴 (LLA)
+ *   short e / o: letters 𑁱 𑁲, signs 𑁳 𑁴 (Tamil எ ஒ ெ ொ; Devanagari ऎ ऒ ॆ ॊ)
+ *   puḷḷi 𑁰 (OLD TAMIL VIRAMA): the dot that marks a consonant without its vowel.
+ * Clusters are written in a row with the puḷḷi, never stacked: தம்ம -> 𑀢𑀫𑁰𑀫. This follows the
+ * later inscriptions that mark the puḷḷi (the "TB-III" convention); the earlier ones leave it out
+ * and give the bare letter different readings, which a converter cannot know.
+ */
+const TAMIL_BRAHMI = {
+  code: 'Brah-Taml', label: 'Tamil-Brahmi', hi: 'तमिऴ्-ब्राह्मी', era: 'about 3rd century BCE – 4th century CE', font: 'Maataa Lipi Tamil Brahmi', file: 'maataa-lipi-brahmi-tamil',
+  note: 'Old Tamil Brahmi: ழ ற ன ள and short e/o have their own letters; a consonant without its vowel takes the puḷḷi dot, and clusters are written in a row, not stacked. Type Tamil or Devanagari (ऴ ऱ ऩ ॆ ॊ for ழ ற ன ெ ொ).',
+};
+const TB_SPECIAL = {
+  'ऴ': '\u{11035}', 'ऱ': '\u{11036}', 'ऩ': '\u{11037}',
+  'ऎ': '\u{11071}', 'ऒ': '\u{11072}', 'ॆ': '\u{11073}', 'ॊ': '\u{11074}', '्': '\u{11070}',
+};
+/** Tamil script -> Devanagari, keeping what Tamil distinguishes (ழ ற ன, short e/o). */
+const TAMIL_TO_DEVA = {
+  'அ': 'अ', 'ஆ': 'आ', 'இ': 'इ', 'ஈ': 'ई', 'உ': 'उ', 'ஊ': 'ऊ', 'எ': 'ऎ', 'ஏ': 'ए', 'ஐ': 'ऐ', 'ஒ': 'ऒ', 'ஓ': 'ओ', 'ஔ': 'औ',
+  'க': 'क', 'ங': 'ङ', 'ச': 'च', 'ஞ': 'ञ', 'ட': 'ट', 'ண': 'ण', 'த': 'त', 'ந': 'न', 'ப': 'प', 'ம': 'म', 'ய': 'य', 'ர': 'र', 'ல': 'ल', 'வ': 'व',
+  'ழ': 'ऴ', 'ள': 'ळ', 'ற': 'ऱ', 'ன': 'ऩ', 'ஜ': 'ज', 'ஶ': 'श', 'ஷ': 'ष', 'ஸ': 'स', 'ஹ': 'ह',
+  'ா': 'ा', 'ி': 'ि', 'ீ': 'ी', 'ு': 'ु', 'ூ': 'ू', 'ெ': 'ॆ', 'ே': 'े', 'ை': 'ै', 'ொ': 'ॊ', 'ோ': 'ो', 'ௌ': 'ौ', '்': '्', 'ஂ': 'ं', 'ஃ': 'ः',
+  '௦': '०', '௧': '१', '௨': '२', '௩': '३', '௪': '४', '௫': '५', '௬': '६', '௭': '७', '௮': '८', '௯': '९',
+};
+/** Reading Tamil-Brahmi's own characters back into Devanagari. */
+const TB_TO_DEVA = Object.fromEntries(Object.entries(TB_SPECIAL).map(([d, b]) => [b, d]));
+
 /** Brahmi+ and its era styles write the same characters as Brahmi; only the font differs. */
 const isBrahmiView = code => typeof code === 'string' && code.startsWith('Brah+');
 
 const HALANT = {
   Brah: ['visible', 'Noto Sans Brahmi draws every virama as a bar. Brahmi+ shows the same text with stacked conjuncts.'],
   'Brah+': ['stacked', 'Maataa Lipi Brahmi: the same Brahmi text, with the stacked conjuncts Noto Sans Brahmi lacks.'],
+  'Brah-Taml': ['visible', 'Tamil-Brahmi marks a consonant without its vowel with the puḷḷi dot and writes clusters in a row, as the inscriptions do.'],
   ...Object.fromEntries(BRAHMI_ERAS.map(e => [e.code, ['stacked', e.font + ': Brahmi+ conjuncts in the ' + e.label.split(' · ')[1] + ' style.']])),
   Shrd: ['stacked', 'Maataa Lipi Sharada stacks the conjuncts Noto Sans Sharada leaves open.'],
   Diak: ['stacked', 'Maataa Lipi Dives Akuru stacks the conjuncts Noto Serif Dives Akuru leaves open.'],
@@ -64,7 +94,7 @@ const HALANT = {
 };
 const halantOf = code => (HALANT[code] || ['stacked', ''])[0];
 /** The virama a script writes, from its table. */
-const viramaOf = code => isBrahmiView(code) ? viramaOf('Brah') : code === 'Khar' ? '\u{10A3F}' : code === 'Deva' ? VIRAMA : (load().scripts[code] || { map: {} }).map[VIRAMA];
+const viramaOf = code => code === 'Brah-Taml' ? '\u{11070}' : isBrahmiView(code) ? viramaOf('Brah') : code === 'Khar' ? '\u{10A3F}' : code === 'Deva' ? VIRAMA : (load().scripts[code] || { map: {} }).map[VIRAMA];
 
 /** Kharoshthi has no generated table: measure it against the same core letters as the other scripts. */
 let kharCov = null;
@@ -85,11 +115,12 @@ function list() {
     // Brahmi+ is a second view of the same Brahmi text: identical characters, drawn with stacked conjuncts.
     if (s.code === 'Brah') out.push({ code: 'Brah+', label: 'Brahmi+', hi: 'ब्राह्मी+', direction: s.direction, coverage: s.coverage, missing: s.missing, note: 'Same Brahmi text as Brahmi, drawn with stacked conjuncts (Maataa Lipi Brahmi).', halant: halantOf('Brah+'), halantNote: HALANT['Brah+'][1], sameAs: 'Brah' });
     if (s.code === 'Brah') for (const e of BRAHMI_ERAS) out.push({ code: e.code, label: e.label, hi: e.hi, direction: s.direction, coverage: s.coverage, missing: s.missing, note: e.note + ' ' + e.era + '. A style made by rules, not redrawn from inscriptions.', halant: 'stacked', halantNote: HALANT[e.code][1], sameAs: 'Brah', era: e.era, font: e.font });
+    if (s.code === 'Brah') out.push({ ...TAMIL_BRAHMI, direction: s.direction, coverage: 1, missing: [], halant: 'visible', halantNote: HALANT['Brah-Taml'][1], sameAs: null });
   }
   return out;
 }
 
-const known = code => code === 'Deva' || code === 'Khar' || code === 'Brah+' || BRAHMI_ERAS.some(e => e.code === code) || !!load().scripts[code];
+const known = code => code === 'Deva' || code === 'Khar' || code === 'Brah+' || code === 'Brah-Taml' || BRAHMI_ERAS.some(e => e.code === code) || !!load().scripts[code];
 
 /**
  * Shows the halant instead of a conjunct: a zero-width non-joiner after every virama that is
@@ -118,6 +149,7 @@ function fromDeva(text, code, opts = {}) {
 }
 
 function fromDevaJoined(text, code) {
+  if (code === 'Brah-Taml') return tamilBrahmi(text);
   if (isBrahmiView(code)) code = 'Brah'; // same characters; only the font differs
   const src = String(text).normalize('NFD');
   if (code === 'Deva') return { text: src.normalize('NFC'), missing: [] };
@@ -143,6 +175,18 @@ function fromDevaJoined(text, code) {
   return { text: out.join('').normalize('NFC'), missing: [...missing] };
 }
 
+/** Devanagari (or Tamil, via toDeva) -> Tamil-Brahmi. */
+function tamilBrahmi(text) {
+  const map = load().scripts.Brah.map, chars = [...String(text).normalize('NFC')], out = [], missing = new Set();
+  for (const ch of chars) {
+    if (!DEVA.test(ch)) { out.push(ch); continue; }
+    const m = TB_SPECIAL[ch] !== undefined ? TB_SPECIAL[ch] : map[ch];
+    if (m === undefined) { if (ch !== NUKTA) missing.add(ch); out.push(ch); continue; }
+    out.push(m);
+  }
+  return { text: out.join(''), missing: [...missing] };
+}
+
 function reverseTable() {
   if (reverse) return reverse;
   reverse = new Map(); // target sequence -> Devanagari; the lowest Devanagari letter wins a shared form
@@ -163,6 +207,8 @@ function toDeva(text) {
   if (/[\u{10A00}-\u{10A5F}]/u.test(t)) throw error('Kharoshthi can be written here but not read back yet. Type Devanagari or another Brahmic script.');
   const rev = reverseTable(), chars = [...t.normalize('NFC')], out = [];
   for (let i = 0; i < chars.length; i++) {
+    const tb = TAMIL_TO_DEVA[chars[i]] || TB_TO_DEVA[chars[i]];   // Tamil script, and Tamil-Brahmi's own letters
+    if (tb) { out.push(tb); continue; }
     const two = chars[i] + (chars[i + 1] || '');
     if (chars[i + 1] && rev.has(two)) { out.push(rev.get(two)); i++; continue; }
     out.push(rev.has(chars[i]) ? rev.get(chars[i]) : chars[i]);
@@ -241,4 +287,4 @@ function welcome(scripts = WELCOME_SCRIPTS) {
   return { ...WELCOME, spelled: r.spelled, note: 'Heritage rendering draft: the modern Hindi phrase written in each script as it is pronounced. It is not an ancient inscription or a translation, and script-specific spelling still needs scholarly review.', results: r.results };
 }
 
-module.exports = { BRAHMI_ERAS, isBrahmiView, HALANT, viramaOf, visibleHalant, list, known, fromDeva, toDeva, hindiSpelling, convert, welcome, WELCOME, WELCOME_SCRIPTS, _reset: () => { data = null; reverse = null; } };
+module.exports = { BRAHMI_ERAS, TAMIL_BRAHMI, isBrahmiView, tamilBrahmi, HALANT, viramaOf, visibleHalant, list, known, fromDeva, toDeva, hindiSpelling, convert, welcome, WELCOME, WELCOME_SCRIPTS, _reset: () => { data = null; reverse = null; } };

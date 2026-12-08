@@ -9,6 +9,8 @@ not letter-by-letter redrawings of real inscriptions:
   Kushan   (1st-3rd c. CE)            a small wedge (head mark) on each top stroke end
   Gupta    (4th-6th c. CE)            a flat bar (box-head) on each top stroke end
   Turkestani (Central Asian, 5th-9th) forward slant with head marks, as on Kizil and Tumshuq texts
+  Tamil      (Tamil-Brahmi)           Brahmi+ shapes; the puḷḷi (U+11070) made a mark that sits above
+                                       the consonant (Noto draws it as a dot beside the letter)
 
 A top stroke end is found on the outline: on-curve points within TOP_BAND of the letter's top,
 grouped when closer than GROUP units. Vowel signs and other marks get no head marks; the slant is
@@ -35,7 +37,11 @@ ERAS = {
     'kushan':     dict(family='Maataa Lipi Brahmi Kushan',     file='maataa-lipi-brahmi-kushan',     head='wedge', slant=0.0),
     'gupta':      dict(family='Maataa Lipi Brahmi Gupta',      file='maataa-lipi-brahmi-gupta',      head='bar',   slant=0.0),
     'turkestani': dict(family='Maataa Lipi Brahmi Turkestani', file='maataa-lipi-brahmi-turkestani', head='wedge', slant=0.25),
+    # Tamil-Brahmi: Brahmi+ shapes; the puḷḷi (U+11070 OLD TAMIL VIRAMA) becomes a mark above the letter.
+    'tamil':      dict(family='Maataa Lipi Tamil Brahmi',      file='maataa-lipi-brahmi-tamil',      head=None,    slant=0.0, pulli=True),
 }
+PULLI = 0x11070
+PULLI_GAP = 70       # font units between the top of a letter and the puḷḷi
 
 
 def tops(glyph, glyf):
@@ -98,6 +104,41 @@ def union(glyph, glyf):
     return out.glyph()
 
 
+def pulli_above(f, letters):
+    """Noto Sans Brahmi draws U+11070 as a spacing dot after the letter. Unicode makes it a
+    combining mark, and the inscriptions put it above the consonant: make it a zero-width mark
+    and hang it over the middle of each letter with a mark-to-base lookup."""
+    from fontTools.otlLib import builder as otl
+    from fontTools.ttLib.tables import otTables as ot
+    cmap, glyf, gs = f.getBestCmap(), f['glyf'], f.getGlyphSet()
+    g = cmap.get(PULLI)
+    if not g:
+        return
+    bp = BoundsPen(gs); gs[g].draw(bp); x0, y0, x1, y1 = bp.bounds
+    pen = TTGlyphPen(gs)
+    gs[g].draw(TransformPen(pen, (1, 0, 0, 1, -(x0 + x1) / 2, -y0)))   # centred on x = 0, resting on y = 0
+    new = pen.glyph(); new.recalcBounds(glyf); glyf[g] = new
+    f['hmtx'][g] = (0, new.xMin)
+    gdef = f['GDEF'].table
+    gdef.GlyphClassDef.classDefs[g] = 3
+    if gdef.MarkAttachClassDef is not None:
+        gdef.MarkAttachClassDef.classDefs.setdefault(g, 0)
+    bases = {}
+    for name in sorted(letters):
+        b = BoundsPen(gs); gs[name].draw(b)
+        if b.bounds:
+            bx0, _, bx1, by1 = b.bounds
+            bases[name] = {0: otl.buildAnchor(int((bx0 + bx1) / 2), int(by1 + PULLI_GAP))}
+    sub = otl.buildMarkBasePosSubtable({g: (0, otl.buildAnchor(0, 0))}, bases, f.getReverseGlyphMap())
+    gpos = f['GPOS'].table
+    lk = ot.Lookup(); lk.LookupType = 4; lk.LookupFlag = 0; lk.SubTable = [sub]; lk.SubTableCount = 1
+    gpos.LookupList.Lookup.append(lk); gpos.LookupList.LookupCount = len(gpos.LookupList.Lookup)
+    idx = len(gpos.LookupList.Lookup) - 1
+    for fr in gpos.FeatureList.FeatureRecord:
+        if fr.FeatureTag == 'mark':
+            fr.Feature.LookupListIndex.append(idx); fr.Feature.LookupCount = len(fr.Feature.LookupListIndex)
+
+
 def build(src, out_dir, era):
     spec = ERAS[era]
     f = TTFont(src)
@@ -142,6 +183,8 @@ def build(src, out_dir, era):
         glyf[name] = new
         adv, _ = f['hmtx'][name]
         f['hmtx'][name] = (adv, getattr(new, 'xMin', 0))   # keep lsb = xMin, or renderers shift the glyph
+    if spec.get('pulli'):
+        pulli_above(f, letters)
     if sh and 'GPOS' in f:                       # move every anchor with the slant
         def walk(o, seen):
             if id(o) in seen: return

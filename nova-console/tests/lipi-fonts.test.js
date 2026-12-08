@@ -75,3 +75,19 @@ test('the shipped page knows a font for every Brahmi+ era', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'lipi-os.js'), 'utf8');
   for (const e of lipi.BRAHMI_ERAS) { assert.ok(page.includes(`'${e.code}': '${e.file}'`), e.code + ' font file'); assert.ok(page.includes(e.font), e.code + ' family'); }
 });
+
+test('Tamil-Brahmi: own letters for ழ ற ன ள and short e/o, the puḷḷi instead of stacking, Tamil or Devanagari input', () => {
+  const tb = (t) => lipi.convert(t, { scripts: ['Brah-Taml'] }).results[0];
+  assert.equal(tb('தமிழ்').text, '\u{11022}\u{1102B}\u{1103A}\u{11035}\u{11070}');
+  assert.equal(tb('தம்ம').text, '\u{11022}\u{1102B}\u{11070}\u{1102B}', 'clusters in a row with the puḷḷi, not stacked');
+  assert.equal(tb('கொற்றன்').text, '\u{11013}\u{11074}\u{11036}\u{11070}\u{11036}\u{11037}\u{11070}');
+  assert.equal(tb('எழுத்து').text, '\u{11071}\u{11035}\u{1103C}\u{11022}\u{11070}\u{11022}\u{1103C}');
+  assert.equal(tb('तमिऴ्').text, tb('தமிழ்').text, 'Devanagari with ऴ gives the same as Tamil');
+  assert.deepEqual(tb('தமிழ்').missing, []);
+  assert.equal(lipi.convert('𑀢𑀫𑀺𑀵𑁰', { scripts: ['Deva'] }).devanagari, 'तमिऴ्', 'Tamil-Brahmi reads back');
+  const row = lipi.list().find(s => s.code === 'Brah-Taml');
+  assert.equal(row.halant, 'visible'); assert.match(row.note, /puḷḷi/);
+  const font = path.join(__dirname, '..', 'public', 'fonts', 'lipi', 'maataa-lipi-brahmi-tamil.woff2');
+  assert.equal(fs.readFileSync(font).subarray(0, 4).toString('latin1'), 'wOF2');
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'public', 'lipi-os.js'), 'utf8').includes("'Brah-Taml': 'maataa-lipi-brahmi-tamil'"));
+});

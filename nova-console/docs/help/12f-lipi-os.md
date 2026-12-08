@@ -53,6 +53,14 @@ The Noto fonts do not draw conjuncts for every script, so Maataa ships its own b
 
 Plain Brahmi+ stands for the Ashokan (Maurya) shapes, which Noto Sans Brahmi follows. The era styles are made by rules applied to every letter, not redrawn letter by letter from inscriptions, so letters whose shape changed between periods (for example ma, ya and sa in Gupta writing) keep their Ashokan shape. Stacked lower letters carry no head mark. When you rebuild fonts in the conjunct editor, the era styles are rebuilt from your edited Brahmi+ (this needs the font tools, including skia-pathops).
 
+**Tamil-Brahmi.** Convert also writes Old Tamil Brahmi (about the 3rd century BCE to the 4th century CE), the script of the cave inscriptions of Tamil Nadu such as Mangulam and Arittapatti. Type Tamil (தமிழ்) or Devanagari, using ऴ ऱ ऩ ॆ ॊ for ழ ற ன ெ ொ. Tamil-Brahmi differs from Brahmi in three ways:
+
+- ழ, ற, ன and ள have their own letters (𑀵 𑀶 𑀷 𑀴), and short e and o have their own letters and signs.
+- A consonant without its vowel takes the puḷḷi, a dot above the letter, and consonant clusters are written in a row: தம்ம is 𑀢𑀫𑁰𑀫, not stacked.
+- Ordinary Brahmi has no short e or o, so Convert reports them as missing in the Brahmi rows.
+
+The font is Maataa Lipi Tamil Brahmi: Brahmi+ shapes, with the puḷḷi placed above the letter (Noto Sans Brahmi draws it beside the letter). Converted text follows the later inscriptions that mark the puḷḷi; the earliest ones leave it out and readers decide from context, which a converter cannot do.
+
 ### Conjunct editor
 
 Open **Conjunct editor** to change how a pair is drawn in Brahmi+, Sharada or Dives Akuru.

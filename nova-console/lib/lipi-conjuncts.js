@@ -18,7 +18,7 @@ const CODES = { Brah: 'brahmi', Shrd: 'sharada', Diak: 'dives-akuru' };
 const ROOT = path.join(__dirname, '..');
 const TOOL = path.join(ROOT, 'tools', 'build-lipi-conjunct-fonts.py');
 const ERA_TOOL = path.join(ROOT, 'tools', 'build-lipi-era-fonts.py');
-const ERA_SLUGS = ['brahmi-kushan', 'brahmi-gupta', 'brahmi-turkestani'];
+const ERA_SLUGS = ['brahmi-kushan', 'brahmi-gupta', 'brahmi-turkestani', 'brahmi-tamil'];
 const SRC = path.join(ROOT, 'tools', 'fonts-src');
 const LIMIT = 600;
 
