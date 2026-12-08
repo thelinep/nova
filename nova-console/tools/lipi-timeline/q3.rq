@@ -1,0 +1,10 @@
+SELECT ?item ?itemLabel ?ws ?coord ?cvia ?inception ?type ?typeLabel ?place ?placeLabel ?country ?countryLabel WHERE {
+  ?item wdt:P282 ?ws .
+  { ?item wdt:P625 ?coord . BIND("self" AS ?cvia) }
+  UNION { ?item wdt:P189 ?place . ?place wdt:P625 ?coord . BIND("found" AS ?cvia) }
+  UNION { ?item wdt:P276 ?place . ?place wdt:P625 ?coord . BIND("location" AS ?cvia) }
+  OPTIONAL { ?item wdt:P571 ?inception }
+  OPTIONAL { ?item wdt:P31 ?type }
+  OPTIONAL { ?item wdt:P17 ?country }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,hi". }
+}

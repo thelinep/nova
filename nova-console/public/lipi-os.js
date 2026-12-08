@@ -199,7 +199,7 @@ const S = {
 try { const p = JSON.parse(localStorage.getItem('maataa.lipi') || '{}'); if (p.focus) S.focus = p.focus; if (p.study) S.study = p.study; } catch (_) { /* per-browser convenience only */ }
 const remember = () => { try { localStorage.setItem('maataa.lipi', JSON.stringify({ focus: S.focus, study: S.study })); } catch (_) { /* ignore */ } };
 
-const TABS = [['welcome', 'Welcome'], ['letters', 'Letters'], ['kosh', 'Kosh · कोश'], ['convert', 'Convert'], ['conjuncts', 'Conjunct editor'], ['gallery', 'Brahmi gallery'], ['indus', 'Indus signs'], ['scripts', 'Scripts'], ['learn', 'Learn'], ['workshops', 'Workshops'], ['newsroom', 'Newsroom'], ['atlas', 'Text atlas'], ['chronology', 'Chronology']];
+const TABS = [['welcome', 'Welcome'], ['letters', 'Letters'], ['kosh', 'Kosh · कोश'], ['convert', 'Convert'], ['conjuncts', 'Conjunct editor'], ['gallery', 'Brahmi gallery'], ['indus', 'Indus signs'], ['scripts', 'Scripts'], ['learn', 'Learn'], ['workshops', 'Workshops'], ['newsroom', 'Newsroom'], ['atlas', 'Text atlas'], ['timeline', 'Script timeline · लिपि-काल'], ['chronology', 'Chronology']];
 const ALPHABET = 'अ आ इ ई उ ऊ ऋ ए ऐ ओ औ · क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह · ० १ २ ३ ४ ५ ६ ७ ८ ९';
 
 /** Renders Lipi OS into root. deps: { apiGet, apiPost, toast, escapeHtml, FIELD, web } */
@@ -214,7 +214,7 @@ export async function renderLipiOS(root, deps, tab) {
     <div id="loBody" data-no-list-tools></div>`;
   root.querySelectorAll('[data-lo-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.loTab; renderLipiOS(root, deps); });
   const body = root.querySelector('#loBody');
-  const fn = { welcome, letters, kosh, conjuncts, gallery, indus, convert, scripts, learn, workshops, newsroom, atlas, chronology }[S.tab] || welcome;
+  const fn = { welcome, letters, kosh, conjuncts, gallery, indus, convert, scripts, learn, workshops, newsroom, atlas, timeline, chronology }[S.tab] || welcome;
   try { await fn(body, deps, () => renderLipiOS(root, deps)); } catch (e) { body.innerHTML = `<p class="empty-hint" style="color:var(--red)">${h(e.message)}</p>`; }
 }
 
@@ -1029,6 +1029,68 @@ async function newsroom(el, deps, rerender) {
       <div class="cols">${ed.lanes.map(l => `<div class="col"><div class="tag">${h(l.language.toUpperCase())} · ${h((N.scripts.find(s => s.code === l.script) || { label: 'Roman' }).label.toUpperCase())}</div><h3 dir="${dirOf(l.script)}" style="${fontStyle(l.script)}">${h(l.headline || '—')}</h3><p dir="${dirOf(l.script)}" style="${fontStyle(l.script)}">${h(l.body)}</p></div>`).join('')}</div>
       <p class="tag" style="margin-top:14px">Manually authored draft · review text and font coverage before use</p></div>`;
   }
+}
+
+// --- script timeline · लिपि-काल: every script, its parent, dates and where it is attested ----------------
+const TL = { family: '', status: '', q: '', year: '', objects: false, focus: 'Brah', place: '', world: null };
+const FAM_LABEL = { proto: 'Proto-writing', cuneiform: 'Cuneiform', egyptian: 'Egyptian', aegean: 'Aegean', anatolian: 'Anatolian', semitic: 'Semitic & Aramaic', europe: 'European alphabets', caucasus: 'Caucasus', africa: 'Africa', 'central-asia': 'Iran & Central Asia', 'south-asia': 'South Asia', himalaya: 'Himalaya', 'se-asia': 'Southeast Asia', 'east-asia': 'East Asia', americas: 'Americas', pacific: 'Pacific', notation: 'Notations (Braille, shorthand…)', constructed: 'Constructed / fiction', other: 'Other' };
+export function famColor(f, fams) { const i = Math.max(0, fams.indexOf(f)); return `hsl(${Math.round((i * 360) / fams.length + 20) % 360} 62% 58%)`; }
+export function yearLabel(y) { return y == null ? 'today' : y < 0 ? `${-y} BCE` : y === 0 ? '1 CE' : `${y} CE`; }
+async function timeline(el, deps, rerender) {
+  const h = deps.escapeHtml;
+  if (!TL.world) TL.world = await deps.apiGet('/api/lipi/world');
+  const d = await deps.apiGet(`/api/lipi/timeline?family=${encodeURIComponent(TL.family)}&status=${encodeURIComponent(TL.status)}&q=${encodeURIComponent(TL.q)}&year=${encodeURIComponent(TL.year)}&objects=${TL.objects ? 1 : 0}&focus=${encodeURIComponent(TL.focus)}`);
+  const fams = d.families, col = f => famColor(f, fams), byCode = Object.fromEntries(d.scripts.map(s => [s.code, s]));
+  const P = (lat, lon) => [(lon + 180) * 2, (90 - lat) * 2];
+  const W = 820, O = 200, lane = 13;
+  const rows = [...d.scripts].sort((a, b) => fams.indexOf(a.family) - fams.indexOf(b.family) || a.from - b.from);
+  const H = rows.length * lane + 30;
+  const yr = TL.year === '' ? null : +TL.year;
+  const famOf = p => byCode[p.scripts.find(c => byCode[c])]?.family || 'other';
+  const f = d.focus, pl = TL.place && d.places.find(p => p.id === TL.place);
+  const focusCodes = new Set(f ? [f.code] : []);
+  el.innerHTML = `<div class="lo-row" style="margin-bottom:8px;flex-wrap:wrap;gap:8px">
+      <input id="tlQ" placeholder="Search: Brahmi, Kerala, Xsux…" value="${h(TL.q)}" style="${deps.FIELD};min-width:220px">
+      <select id="tlFam" style="${deps.FIELD}" aria-label="Family"><option value="">All families</option>${fams.map(x => `<option value="${x}" ${TL.family === x ? 'selected' : ''}>${h(FAM_LABEL[x] || x)}</option>`).join('')}</select>
+      <select id="tlSt" style="${deps.FIELD}" aria-label="Status"><option value="">Any status</option>${d.counts.statuses.map(x => `<option value="${x}" ${TL.status === x ? 'selected' : ''}>${h(x)}</option>`).join('')}</select>
+      <label class="lo-note">The world in <input id="tlYear" type="number" min="-6600" max="2026" step="50" value="${h(TL.year)}" placeholder="any year" style="${deps.FIELD};width:110px"></label>
+      ${[-2500, -250, 500, 1000, 1500, 1900].map(y => `<button class="lo-chip" data-year="${y}" aria-pressed="${yr === y}">${yearLabel(y)}</button>`).join('')}
+      <button class="lo-chip" data-year="" aria-pressed="${yr == null}">All time</button>
+      <label class="lo-note"><input id="tlObj" type="checkbox" ${TL.objects ? 'checked' : ''}> + ${d.counts.objects} Wikidata objects</label></div>
+    <p class="lo-note">${d.scripts.length} of ${d.counts.scripts} scripts${yr != null ? ` in use in ${yearLabel(yr)}` : ''} · ${d.places.length} places${TL.objects ? ` · ${d.objects.length} objects` : ''}. ${d.counts.unicode} are in Unicode, ${d.counts.lipiOS} can be written in Lipi OS. ${d.counts.editorialCoords} place coordinates were set by hand and are marked “to check”. Years are approximate; negative = BCE.</p>
+    <div class="lo-grid2" style="margin-top:8px"><div>
+      <svg class="lo-map" viewBox="0 0 720 360" width="100%" role="img" aria-label="World map of inscriptions, manuscripts and places">
+        <path d="${TL.world.path}" fill="var(--panel)" stroke="var(--line)" stroke-width=".4"/>
+        ${TL.objects ? d.objects.map(o => { const [x, y] = P(o.lat, o.lon); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="${col(byCode[o.scripts[0]]?.family)}" opacity=".55"><title>${h(o.label)} · ${o.year != null ? yearLabel(o.year) : 'undated'} · Wikidata ${o.wikidata}</title></circle>`; }).join('') : ''}
+        ${d.places.map(p => { const [x, y] = P(p.lat, p.lon), on = p.id === TL.place || p.scripts.some(c => focusCodes.has(c)); return `<g class="lo-pin" data-place="${p.id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 4.2 : 2.6}" fill="${col(famOf(p))}" stroke="${on ? 'var(--ink)' : 'var(--panel)'}" stroke-width="${on ? 1.2 : .6}"><title>${h(p.name)} · ${p.year != null ? yearLabel(p.year) : p.kind} · ${p.scripts.map(c => byCode[c]?.name || c).join(', ')}</title></circle></g>`; }).join('')}
+      </svg>
+      <p class="lo-note">Points are findspots, sites and centres of use, not borders. Drawn offline from Natural Earth (public domain); no map tiles load.</p>
+      ${pl ? `<div class="panel" style="padding:12px 14px;margin-top:8px"><div class="eyebrow">${h(pl.kind)} · ${pl.year != null ? yearLabel(pl.year) : 'undated'}</div><h3 style="margin:4px 0">${h(pl.name)}</h3>
+        <div class="lo-note">${pl.scripts.map(c => `<a href="#" data-focus="${c}">${h(byCode[c]?.name || c)}</a>`).join(' · ')}</div>
+        <table class="lo-table" style="margin-top:6px"><tr><td>Coordinates</td><td class="mono">${pl.lat}, ${pl.lon}</td></tr><tr><td>Source</td><td>${pl.coordSrc === 'wikidata' ? `Wikidata <a href="https://www.wikidata.org/wiki/${h(pl.wikidata)}" target="_blank" rel="noopener">${h(pl.wikidata)} ↗</a>` : '<span style="color:var(--amber)">Set by hand, to check</span>'}${pl.coordNote ? ' · ' + h(pl.coordNote) : ''}</td></tr>${pl.year != null ? `<tr><td>Date</td><td>${yearLabel(pl.year)} (approx., set by hand)</td></tr>` : ''}</table></div>` : ''}
+    </div>
+    <div>${f ? `<div class="panel" style="padding:14px"><div class="eyebrow">${h(f.code)} · ${h(FAM_LABEL[f.family] || f.family)} · ${h(f.status)}</div><h3 style="margin:4px 0">${h(f.name)}</h3>
+        <div class="lo-note">${h(f.region)} · ${yearLabel(f.from)} – ${f.to == null ? 'today' : yearLabel(f.to)}${f.wikidataYears.length ? ` · Wikidata gives ${f.wikidataYears.map(yearLabel).join(', ')}` : ''}</div>
+        <div class="lo-row" style="margin-top:6px">${f.unicode ? '<span class="lo-tier">UNICODE</span>' : '<span class="lo-tier">NOT IN UNICODE</span>'}${f.lipiOS ? '<span class="lo-ok">writes in Lipi OS</span>' : ''}${f.wikidata.map(q => `<a class="lo-note" href="https://www.wikidata.org/wiki/${h(q)}" target="_blank" rel="noopener">${h(q)} ↗</a>`).join(' ')}</div>
+        <p style="font-size:13px;margin:10px 0 4px">Line of descent</p><div class="lo-row" style="flex-wrap:wrap">${f.lineage.map(x => `<button class="lo-chip" data-focus="${x.code}" aria-pressed="${x.code === f.code}">${h(x.name)}</button>`).join('<span class="lo-note">→</span>')}</div>
+        ${f.children.length ? `<p style="font-size:13px;margin:10px 0 4px">Gave rise to</p><div class="lo-row" style="flex-wrap:wrap">${f.children.map(x => `<button class="lo-chip" data-focus="${x.code}">${h(x.name)}</button>`).join('')}</div>` : ''}
+        <p style="font-size:13px;margin:10px 0 4px">Attested at (${f.attestations.length})${f.objectCount ? ` · ${f.objectCount} more objects in Wikidata` : ''}</p>
+        <div class="lo-list">${f.attestations.map(p => `<button class="lo-item" data-place="${p.id}" style="text-align:left;cursor:pointer"><div class="k">${p.year != null ? yearLabel(p.year) : h(p.kind)}</div><h4>${h(p.name)}</h4><div class="lo-note">${p.lat}, ${p.lon} · ${p.coordSrc === 'wikidata' ? 'Wikidata ' + h(p.wikidata) : 'set by hand, to check'}</div></button>`).join('') || '<p class="lo-note">No place yet.</p>'}</div></div>`
+      : '<div class="panel" style="padding:14px"><p class="lo-note">Choose a script on the timeline.</p></div>'}</div></div>
+    <div class="panel" style="padding:8px;margin-top:10px;overflow:auto;max-height:620px"><svg class="lo-tl" viewBox="0 0 ${W + O + 20} ${H}" width="100%" style="min-width:820px" role="img" aria-label="Timeline of scripts">
+      ${TICKS.filter(t => t >= -7000).map(t => `<line x1="${O + timeX(t, W)}" y1="0" x2="${O + timeX(t, W)}" y2="${H - 16}" stroke="var(--line-soft)"/><text x="${O + timeX(t, W)}" y="${H - 4}" text-anchor="middle">${yearLabel(t)}</text>`).join('')}
+      ${yr != null ? `<line x1="${O + timeX(yr, W)}" y1="0" x2="${O + timeX(yr, W)}" y2="${H - 16}" stroke="var(--amber)" stroke-width="2"/>` : ''}
+      ${rows.map((s, i) => { const y = i * lane + 8, x0 = O + timeX(s.from, W), x1 = O + timeX(s.to == null ? 2026 : s.to, W); return `<g class="lo-pin" data-focus="${s.code}"><text x="${O - 6}" y="${y + 4}" text-anchor="end" style="fill:${s.code === TL.focus ? 'var(--amber)' : 'var(--ink)'}">${h(s.name.length > 34 ? s.name.slice(0, 33) + '…' : s.name)}</text><rect x="${x0}" y="${y - 3}" width="${Math.max(2, x1 - x0)}" height="8" rx="3" fill="${col(s.family)}" opacity="${s.code === TL.focus ? 1 : .8}"><title>${h(s.name)} · ${yearLabel(s.from)} – ${s.to == null ? 'today' : yearLabel(s.to)}</title></rect></g>`; }).join('')}
+    </svg><p class="lo-note">Bars run from first to last known use on a stretched scale (older millennia are squeezed). Grouped by family, oldest first. ${h(d.note)}</p>
+    <p class="lo-note">Sources: ${d.sources.map(x => `<a href="${h(x.url)}" target="_blank" rel="noopener">${h(x.label)} ↗</a>`).join(' · ')}</p></div>`;
+  let t; el.querySelector('#tlQ').oninput = e => { clearTimeout(t); t = setTimeout(() => { TL.q = e.target.value; rerender(); }, 300); };
+  el.querySelector('#tlFam').onchange = e => { TL.family = e.target.value; rerender(); };
+  el.querySelector('#tlSt').onchange = e => { TL.status = e.target.value; rerender(); };
+  el.querySelector('#tlYear').onchange = e => { TL.year = e.target.value; rerender(); };
+  el.querySelector('#tlObj').onchange = e => { TL.objects = e.target.checked; rerender(); };
+  el.querySelectorAll('[data-year]').forEach(b => b.onclick = () => { TL.year = b.dataset.year; rerender(); });
+  el.querySelectorAll('[data-focus]').forEach(b => b.onclick = e => { e.preventDefault(); TL.focus = b.dataset.focus; TL.place = ''; rerender(); });
+  el.querySelectorAll('[data-place]').forEach(b => b.onclick = () => { TL.place = b.dataset.place; rerender(); });
 }
 
 // --- atlas --------------------------------------------------------------------------------------------

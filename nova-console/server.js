@@ -54,6 +54,7 @@ const lipiIndus = require('./lib/lipi-indus');
 const lipiExport = require('./lib/lipi-export');
 const lipiShare = require('./lib/lipi-share');
 const lipiKosh = require('./lib/lipi-kosh');
+const lipiTimeline = require('./lib/lipi-timeline');
 const lipiNameBook = require('./lib/lipi-namebook');
 const brahmiNotes = require('./lib/brahmi-notes');
 const BRAHMI_PAD_JS = path.join(__dirname, 'lib', 'brahmi-pad.js');
@@ -1142,6 +1143,8 @@ const routes = [
   { method: 'GET', pattern: /^\/api\/lipi\/letters\/([^/]+)$/, handler: async (_req,res,[k])=>sendJson(res,200,lipiLetters.letter(decodeURIComponent(k))) },
   { method: 'POST', pattern: /^\/api\/lipi\/convert$/, handler: async (req,res)=>{const b=await readJsonBody(req);sendJson(res,200,lipiScripts.convert(b.text,{scripts:b.scripts,hindi:!!b.hindi,halant:b.halant,phonetic:!!b.phonetic}));} },
   // Kiosk "QR for visitors": a separate read-only server on the local network (lib/lipi-share.js), off until started here.
+  { method: 'GET', pattern: /^\/api\/lipi\/timeline$/, handler: async (req,res)=>{const q=new URL(req.url,'http://x').searchParams;sendJson(res,200,lipiTimeline.query({family:q.get('family')||'',status:q.get('status')||'',q:q.get('q')||'',year:q.get('year'),objects:q.get('objects')==='1',focus:q.get('focus')||''}));} },
+  { method: 'GET', pattern: /^\/api\/lipi\/world$/, handler: async (req,res)=>{sendJson(res,200,lipiTimeline.world());} },
   { method: 'GET', pattern: /^\/api\/lipi\/kosh$/, handler: async (req,res)=>{const q=new URL(req.url,'http://x').searchParams;sendJson(res,200,lipiKosh.search({q:q.get('q')||'',kind:q.get('kind')||'',cat:q.get('cat')||''}));} },
   { method: 'GET', pattern: /^\/api\/lipi\/share$/, handler: async (_req,res)=>sendJson(res,200,lipiShare.status()) },
   { method: 'POST', pattern: /^\/api\/lipi\/share\/start$/, handler: async (_req,res)=>sendJson(res,200,await lipiShare.start({ audit: e => desktopSecurity.appendAudit(DATA_DIR, e) })) },

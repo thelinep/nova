@@ -1,0 +1,8 @@
+SELECT ?s ?sLabel ?code ?inception ?start ?end ?parent ?parentLabel WHERE {
+  ?s wdt:P506 ?code .
+  OPTIONAL { ?s wdt:P571 ?inception }
+  OPTIONAL { ?s wdt:P580 ?start }
+  OPTIONAL { ?s wdt:P582 ?end }
+  OPTIONAL { ?s wdt:P144 ?parent }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}

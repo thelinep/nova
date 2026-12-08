@@ -1,0 +1,241 @@
+#code	name	family	parent	from	to	status	region	key attestations (English Wikipedia titles, ; separated)
+x-vinc	Vinča symbols (proto-writing, disputed)	proto	-	-5300	-4500	proto	Balkans	Tărtăria tablets
+x-jiah	Jiahu symbols (proto-writing, disputed)	proto	-	-6600	-6200	proto	China	Jiahu
+Pcun	Proto-cuneiform	cuneiform	-	-3400	-3000	historical	Mesopotamia	Kish tablet; Uruk
+Xsux	Cuneiform (Sumero-Akkadian)	cuneiform	Pcun	-3100	75	historical	Mesopotamia	Code of Hammurabi; Amarna letters; Library of Ashurbanipal
+Pelm	Proto-Elamite	cuneiform	Pcun	-3100	-2900	undeciphered	Iran	Susa
+x-lnel	Linear Elamite	other	Pelm	-2300	-1850	historical	Iran	Susa
+Egyp	Egyptian hieroglyphs	egyptian	-	-3250	394	historical	Egypt	Narmer Palette; Abydos, Egypt; Rosetta Stone; Graffito of Esmet-Akhom
+Egyh	Egyptian hieratic	egyptian	Egyp	-3000	300	historical	Egypt	Papyrus Prisse; Edwin Smith Papyrus
+Egyd	Egyptian demotic	egyptian	Egyh	-650	452	historical	Egypt	Rosetta Stone
+Inds	Indus script	south-asia	-	-2600	-1900	undeciphered	South Asia	Mohenjo-daro; Harappa; Dholavira
+Hani	Chinese characters (Han)	east-asia	-	-1250	-	living	China	Oracle bone script; Yinxu
+x-crhi	Cretan hieroglyphs	aegean	-	-2100	-1700	undeciphered	Crete	Arkalochori Axe; Knossos
+Lina	Linear A	aegean	x-crhi	-1800	-1450	undeciphered	Crete	Hagia Triada
+Linb	Linear B	aegean	Lina	-1450	-1200	historical	Crete, Greece	Pylos Combat Agate; Palace of Nestor; Knossos
+Cpmn	Cypro-Minoan	aegean	Lina	-1550	-1050	undeciphered	Cyprus	Enkomi
+Cprt	Cypriot syllabary	aegean	Cpmn	-800	-200	historical	Cyprus	Idalion Tablet
+x-phai	Phaistos Disc signs	aegean	-	-1700	-1600	undeciphered	Crete	Phaistos Disc
+Hluw	Anatolian hieroglyphs (Luwian)	anatolian	-	-1900	-700	historical	Anatolia	Karatepe; Yalburt
+Psin	Proto-Sinaitic	semitic	Egyp	-1850	-1500	historical	Sinai, Egypt	Serabit el-Khadim; Wadi el-Hol
+x-bybl	Byblos syllabary	semitic	-	-1800	-1400	undeciphered	Levant	Byblos
+Ugar	Ugaritic	cuneiform	Psin	-1400	-1190	historical	Levant	Ugarit
+Phnx	Phoenician	semitic	Psin	-1050	-150	historical	Levant	Ahiram sarcophagus; Pyrgi Tablets
+x-pheb	Paleo-Hebrew	semitic	Phnx	-1000	135	historical	Levant	Gezer calendar; Siloam inscription; Mesha Stele
+Armi	Imperial Aramaic	semitic	Phnx	-800	300	historical	Near East, Persia	Tel Dan stele; Elephantine papyri
+Sarb	Old South Arabian	semitic	Psin	-1000	600	historical	Arabia	Ma'rib
+Narb	Old North Arabian	semitic	Sarb	-800	400	historical	Arabia	Tayma
+Grek	Greek alphabet	europe	Phnx	-800	-	living	Greece	Dipylon inscription; Nestor's Cup
+Ital	Old Italic (Etruscan, Oscan, Umbrian, Venetic, Raetic, Camunic, Lepontic)	europe	Grek	-700	100	historical	Italy	Marsiliana tablet; Pyrgi Tablets; Iguvine Tablets
+Latn	Latin alphabet	europe	Ital	-650	-	living	Italy	Lapis Satricanus; Duenos inscription; Lapis Niger
+x-iber	Paleohispanic scripts (Iberian, Celtiberian, Southwestern)	europe	Phnx	-700	-1	historical	Iberia	Botorrita plaques; Fonte Velha
+x-libc	Libyco-Berber script	africa	Phnx	-600	500	historical	North Africa	Dougga
+Tfng	Tifinagh	africa	x-libc	500	-	living	Sahara, Maghreb	Tassili n'Ajjer
+Cari	Carian	anatolian	Grek	-700	-200	historical	Anatolia	Kaunos
+Lyci	Lycian	anatolian	Grek	-500	-330	historical	Anatolia	Letoon trilingual; Xanthian Obelisk
+Lydi	Lydian	anatolian	Grek	-700	-300	historical	Anatolia	Sardis
+Sidt	Sidetic	anatolian	Grek	-300	-100	historical	Anatolia	Side, Turkey
+x-phry	Phrygian alphabet	anatolian	Grek	-800	300	historical	Anatolia	Midas City
+Xpeo	Old Persian cuneiform	cuneiform	Xsux	-525	-330	historical	Persia	Behistun Inscription; Persepolis
+Samr	Samaritan	semitic	x-pheb	-600	-	living	Levant	Mount Gerizim
+Hebr	Hebrew (square)	semitic	Armi	-200	-	living	Levant	Dead Sea Scrolls; Nash Papyrus; Aleppo Codex
+Nbat	Nabataean	semitic	Armi	-200	400	historical	Arabia, Levant	Petra; Namara inscription
+Palm	Palmyrene	semitic	Armi	-100	280	historical	Syria	Palmyra
+Hatr	Hatran	semitic	Armi	-100	240	historical	Mesopotamia	Hatra
+Elym	Elymaic	semitic	Armi	-200	200	historical	Iran	Elymais
+Chrs	Chorasmian	central-asia	Armi	-200	800	historical	Central Asia	Toprak-Kala
+Syrc	Syriac	semitic	Armi	6	-	living	Mesopotamia, Syria	Rabbula Gospels; Edessa
+Mand	Mandaic	semitic	Armi	200	-	living	Mesopotamia	Ahvaz
+Arab	Arabic	semitic	Nbat	512	-	living	Arabia → worldwide	Namara inscription; Zabad inscription; Dome of the Rock
+Phli	Inscriptional Pahlavi	central-asia	Armi	-200	700	historical	Iran	Naqsh-e Rostam; Ka'ba-ye Zartosht
+Prti	Inscriptional Parthian	central-asia	Armi	-200	300	historical	Iran	Nisa, Turkmenistan
+Phlp	Psalter Pahlavi	central-asia	Armi	550	800	historical	Iran, Central Asia	Turpan
+Phlv	Book Pahlavi	central-asia	Phli	600	1000	historical	Iran	Yazd
+Avst	Avestan	central-asia	Phlv	400	-	liturgical	Iran	Yazd
+Mani	Manichaean	central-asia	Syrc	250	1000	historical	Mesopotamia, Central Asia	Turpan
+Sogo	Old Sogdian	central-asia	Armi	100	500	historical	Central Asia	Sogdian Ancient Letters; Dunhuang
+Sogd	Sogdian	central-asia	Sogo	500	1100	historical	Central Asia	Bugut inscription; Mount Mugh
+Ougr	Old Uyghur	central-asia	Sogd	700	1700	historical	Central Asia	Turpan
+Orkh	Old Turkic (Orkhon)	central-asia	Sogd	700	1000	historical	Mongolia, Siberia	Orkhon inscriptions; Bilge Khagan
+Hung	Old Hungarian	europe	Orkh	900	1600	revived	Hungary	Székelyderzs
+Mong	Mongolian (traditional)	east-asia	Ougr	1204	-	living	Mongolia	Stele of Yisüngge
+Phag	ʼPhags-pa	east-asia	Tibt	1269	1368	historical	China, Mongolia	ʼPhags-pa script
+Copt	Coptic	africa	Grek	-200	-	liturgical	Egypt	Nag Hammadi library; Bodmer Papyri
+Mero	Meroitic hieroglyphs	africa	Egyp	-300	350	historical	Nubia	Meroë
+Merc	Meroitic cursive	africa	Egyd	-300	350	historical	Nubia	Meroë
+x-onub	Old Nubian	africa	Copt	795	1500	historical	Nubia	Qasr Ibrim
+Ethi	Ethiopic (Geʻez)	africa	Sarb	100	-	living	Ethiopia, Eritrea	Ezana Stone; Garima Gospels
+Goth	Gothic	europe	Grek	350	800	historical	Europe	Codex Argenteus; Pietroassa ring
+Runr	Runic (Elder & Younger Futhark)	europe	Ital	150	1800	historical	Scandinavia	Vimose Comb; Kylver Stone; Rök runestone; Jelling stones
+Ogam	Ogham	europe	Latn	350	900	historical	Ireland, Britain	Ballinrannig
+Armn	Armenian	caucasus	Grek	405	-	living	Armenia	Tekor; Etchmiadzin Gospels
+Geok	Georgian Asomtavruli & Nuskhuri	caucasus	Grek	430	-	liturgical	Georgia	Bolnisi Sioni; Bir el Qutt inscriptions
+Geor	Georgian Mkhedruli	caucasus	Geok	1000	-	living	Georgia	Ateni Sioni Church
+Aghb	Caucasian Albanian	caucasus	Armn	420	1100	historical	Azerbaijan	Mingachevir; Saint Catherine's Monastery
+Glag	Glagolitic	europe	Grek	862	1900	liturgical	Moravia, Balkans, Croatia	Baška tablet; Kiev Missal
+Cyrl	Cyrillic	europe	Grek	893	-	living	Bulgaria → Eurasia	Preslav; Ostromir Gospels
+Perm	Old Permic	europe	Cyrl	1372	1700	historical	Russia	Komi people
+Elba	Elbasan	europe	Grek	1750	1830	historical	Albania	Elbasan
+Vith	Vithkuqi	europe	Grek	1825	1850	historical	Albania	Vithkuq
+Todr	Todhri	europe	Grek	1800	1850	historical	Albania	Elbasan
+Khar	Kharoshthi	south-asia	Armi	-300	400	historical	Gandhara, Central Asia	Shahbazgarhi rock edicts; Mansehra rock edicts; Gandhāran Buddhist texts; Niya (Silk Road site)
+Brah	Brahmi	south-asia	Armi	-300	500	historical	South Asia	Edicts of Ashoka; Lumbini pillar inscription; Girnar; Rummindei pillar inscription; Piprahwa
+x-tbrh	Tamil-Brahmi	south-asia	Brah	-300	300	historical	Tamil Nadu, Sri Lanka	Mangulam; Keezhadi; Jambai inscription
+x-bhat	Bhattiprolu script	south-asia	Brah	-200	-100	historical	Andhra Pradesh	Bhattiprolu
+x-gupt	Gupta script	south-asia	Brah	320	600	historical	North India	Allahabad pillar; Iron pillar of Delhi; Bower Manuscript; Gilgit manuscripts
+x-kadm	Kadamba script	south-asia	Brah	350	550	historical	Karnataka	Halmidi inscription; Talagunda pillar inscription
+x-pall	Pallava script	south-asia	Brah	400	800	historical	South India → Southeast Asia	Mamallapuram; Kutai Martadipura; Kedukan Bukit Inscription; Võ Cạnh inscription
+x-vatt	Vatteluttu	south-asia	x-tbrh	500	1500	historical	Tamil Nadu, Kerala	Tharisapalli plates
+Sinh	Sinhala	south-asia	Brah	300	-	living	Sri Lanka	Mihintale; Sigiriya
+Gran	Grantha	south-asia	x-pall	550	-	liturgical	Tamil Nadu	Mamallapuram; Kailasanathar Temple, Kanchipuram
+Taml	Tamil	south-asia	x-pall	700	-	living	Tamil Nadu	Brihadisvara Temple; Uttaramerur
+Mlym	Malayalam	south-asia	Gran	830	-	living	Kerala	Vazhappally copper plate; Tharisapalli plates
+Tutg	Tulu-Tigalari	south-asia	Gran	1100	-	revived	Karnataka	Udupi
+Diak	Dives Akuru	south-asia	Gran	900	1900	historical	Maldives	Lōmāfānu
+Thaa	Thaana	south-asia	Arab	1700	-	living	Maldives	Malé
+Sidd	Siddham	south-asia	x-gupt	550	-	liturgical	North India → East Asia	Horyu-ji palm-leaf manuscript; Hōryū-ji
+Shrd	Sharada	south-asia	x-gupt	800	1900	historical	Kashmir	Bakhshali manuscript; Hund, Pakistan
+Takr	Takri	south-asia	Shrd	1500	1950	historical	Himachal, Jammu	Chamba, Himachal Pradesh
+Dogr	Dogra	south-asia	Takr	1800	1950	historical	Jammu	Jammu
+Guru	Gurmukhi	south-asia	x-land	1530	-	living	Punjab	Guru Granth Sahib; Kartarpur, Pakistan
+x-land	Landa scripts	south-asia	Shrd	1000	1950	historical	Punjab, Sindh	Multan
+Khoj	Khojki	south-asia	x-land	1500	1950	historical	Sindh	Sindh
+Sind	Khudawadi (Sindhi)	south-asia	x-land	1550	1950	historical	Sindh	Sindh
+Mult	Multani	south-asia	x-land	1800	1950	historical	Punjab	Multan
+Mahj	Mahajani	south-asia	x-land	1800	1950	historical	North India	Rajasthan
+x-siddmat	Nagari (Siddhamatrika → Nagari)	south-asia	Sidd	700	1200	historical	North India	Khajuraho Group of Monuments
+Deva	Devanagari	south-asia	x-siddmat	1000	-	living	North India, Nepal	Khajuraho Group of Monuments
+Nand	Nandinagari	south-asia	x-siddmat	800	1800	historical	Karnataka, Maharashtra	Sringeri
+Kthi	Kaithi	south-asia	Deva	1500	1950	historical	Bihar, Uttar Pradesh	Bihar
+Modi	Modi	south-asia	Deva	1200	1950	historical	Maharashtra	Pune
+Gujr	Gujarati	south-asia	Deva	1592	-	living	Gujarat	Gujarat
+Sylo	Syloti Nagri	south-asia	Kthi	1500	1950	revived	Sylhet	Sylhet
+x-gaud	Gaudi (Proto-Bengali)	south-asia	x-siddmat	1000	1300	historical	Bengal	Charyapada; Nalanda
+Beng	Bengali–Assamese	south-asia	x-gaud	1100	-	living	Bengal, Assam	Charyapada; Kanai Barashi Bowa rock inscription
+Orya	Odia	south-asia	x-gaud	1050	-	living	Odisha	Konark Sun Temple; Urajam
+Tirh	Tirhuta (Mithilakshar)	south-asia	x-gaud	1300	-	revived	Mithila	Mithila (region)
+x-newa	Nepalese scripts (Bhujimol)	south-asia	x-siddmat	900	-	historical	Nepal	Kathmandu
+Newa	Newa (Prachalit)	south-asia	x-newa	1100	-	revived	Nepal	Kathmandu
+Ranj	Ranjana	south-asia	x-newa	1100	-	liturgical	Nepal → Tibet	Swayambhunath
+Bhks	Bhaiksuki	south-asia	x-gupt	1000	1200	historical	Bihar, Bengal	Bodh Gaya; Vikramashila
+Tibt	Tibetan	himalaya	x-gupt	650	-	living	Tibet	Zhol Pillar; Dunhuang manuscripts; Lhasa
+Marc	Marchen (Zhang-zhung)	himalaya	Tibt	1000	-	liturgical	Tibet	Mount Kailash
+Lepc	Lepcha	himalaya	Tibt	1700	-	living	Sikkim	Sikkim
+Limb	Limbu (Sirijanga)	himalaya	Lepc	1740	-	living	Nepal, Sikkim	Sikkim
+Soyo	Soyombo	east-asia	Ranj	1686	1800	historical	Mongolia	Erdene Zuu Monastery
+Zanb	Zanabazar Square	east-asia	Tibt	1700	1800	historical	Mongolia	Erdene Zuu Monastery
+x-tela	Telugu-Kannada script	south-asia	x-kadm	550	1300	historical	Deccan	Badami cave temples; Aihole
+Knda	Kannada	south-asia	x-tela	1300	-	living	Karnataka	Shravanabelagola
+Telu	Telugu	south-asia	x-tela	1300	-	living	Andhra, Telangana	Kalamalla inscription; Warangal
+Saur	Saurashtra	south-asia	Gran	1880	-	living	Tamil Nadu	Madurai
+Gonm	Masaram Gondi	south-asia	Deva	1918	-	living	Central India	Gondwana
+Gong	Gunjala Gondi	south-asia	Modi	1750	-	revived	Telangana	Adilabad district
+Olck	Ol Chiki	south-asia	-	1925	-	living	Jharkhand, Odisha	Mayurbhanj district
+Wara	Warang Citi	south-asia	-	1950	-	living	Odisha, Jharkhand	Odisha
+Sora	Sora Sompeng	south-asia	-	1936	-	living	Odisha	Gajapati district
+Tols	Tolong Siki	south-asia	-	1999	-	living	Jharkhand	Ranchi
+Nagm	Nag Mundari	south-asia	-	1953	-	living	Jharkhand	Ranchi
+Onao	Ol Onal	south-asia	-	1981	-	living	Odisha, Bengal	Odisha
+Krai	Kirat Rai	himalaya	Deva	1980	-	living	Nepal, Sikkim	Sikkim
+Sunu	Sunuwar	himalaya	-	1942	-	living	Nepal	Nepal
+Gukh	Gurung Khema	himalaya	-	1990	-	living	Nepal	Nepal
+Mtei	Meetei Mayek	south-asia	x-gupt	1100	-	revived	Manipur	Imphal
+Cakm	Chakma	south-asia	x-pall	1600	-	living	Chittagong, Mizoram	Chittagong Hill Tracts
+Ahom	Ahom	se-asia	x-mon	1300	1850	revived	Assam	Sivasagar
+Tnsa	Tangsa	south-asia	-	1990	-	living	Arunachal, Myanmar	Changlang district
+Wcho	Wancho	south-asia	-	2001	-	living	Arunachal Pradesh	Longding district
+Rohg	Hanifi Rohingya	south-asia	Arab	1980	-	living	Myanmar, Bangladesh	Rakhine State
+Aran	Nastaʿlīq (Perso-Arabic)	semitic	Arab	1400	-	living	Persia → South Asia	Herat
+Toto	Toto	south-asia	-	2015	-	living	West Bengal	Totopara
+x-mon	Old Mon	se-asia	x-pall	600	1300	historical	Myanmar, Thailand	Dvaravati; Myazedi inscription
+x-pyu	Pyu script	se-asia	Brah	300	1200	historical	Myanmar	Sri Ksetra; Myazedi inscription
+Mymr	Burmese (Myanmar)	se-asia	x-mon	1035	-	living	Myanmar	Myazedi inscription; Bagan
+Khmr	Khmer	se-asia	x-pall	611	-	living	Cambodia	Angkor Borei; Angkor Wat
+Thai	Thai	se-asia	Khmr	1283	-	living	Thailand	Ram Khamhaeng Inscription; Sukhothai Historical Park
+Laoo	Lao	se-asia	Khmr	1350	-	living	Laos	Luang Prabang
+Lana	Tai Tham (Lanna)	se-asia	x-mon	1376	-	living	Northern Thailand, Laos	Chiang Mai
+Talu	New Tai Lue	se-asia	Lana	1950	-	living	Yunnan	Xishuangbanna Dai Autonomous Prefecture
+Tale	Tai Le	se-asia	x-mon	1200	-	living	Yunnan	Dehong Dai and Jingpo Autonomous Prefecture
+Tayo	Tai Yo	se-asia	x-mon	1600	-	living	Vietnam	Nghệ An province
+Tavt	Tai Viet	se-asia	Thai	1600	-	living	Vietnam	Điện Biên Phủ
+Kali	Kayah Li	se-asia	-	1962	-	living	Myanmar	Kayah State
+Cham	Cham	se-asia	x-pall	400	-	living	Vietnam, Cambodia	Mỹ Sơn
+Kawi	Kawi (Old Javanese)	se-asia	x-pall	750	1500	historical	Java, Bali, Philippines	Laguna Copperplate Inscription; Dinoyo inscription
+Java	Javanese	se-asia	Kawi	1500	-	living	Java	Yogyakarta
+Bali	Balinese	se-asia	Kawi	1000	-	living	Bali	Belanjong pillar
+Sund	Sundanese	se-asia	Kawi	1400	-	revived	West Java	Kawali inscription; Batutulis inscription
+Batk	Batak	se-asia	Kawi	1300	-	living	Sumatra	Lake Toba
+Rjng	Rejang (Kaganga)	se-asia	Kawi	1750	-	historical	Sumatra	Bengkulu
+Bugi	Lontara (Buginese)	se-asia	Kawi	1400	-	living	Sulawesi	Makassar
+Maka	Makasar	se-asia	Kawi	1600	1800	historical	Sulawesi	Makassar
+Tglg	Baybayin	se-asia	Kawi	1400	1900	revived	Philippines	Doctrina Christiana; Calatagan pot
+Hano	Hanunoo	se-asia	Tglg	1400	-	living	Mindoro	Mindoro
+Buhd	Buhid	se-asia	Tglg	1400	-	living	Mindoro	Mindoro
+Tagb	Tagbanwa	se-asia	Tglg	1400	-	living	Palawan	Palawan
+x-jawi	Jawi (Arabic for Malay)	se-asia	Arab	1300	-	living	Malay world	Terengganu Inscription Stone
+Hira	Hiragana	east-asia	x-many	800	-	living	Japan	Tosa Nikki; The Tale of Genji
+Kana	Katakana	east-asia	x-many	800	-	living	Japan	Nara, Nara
+x-many	Man'yōgana	east-asia	Hani	650	900	historical	Japan	Man'yōshū; Inariyama Sword
+Hang	Hangul	east-asia	-	1443	-	living	Korea	Hunminjeongeum; Seoul
+x-idu	Idu & Gugyeol (Han for Korean)	east-asia	Hani	500	1894	historical	Korea	Gyeongju
+Bopo	Bopomofo (Zhuyin)	east-asia	Hani	1913	-	living	China, Taiwan	Beijing
+Kitl	Khitan large script	east-asia	Hani	920	1191	undeciphered	Northern China	Liao dynasty
+Kits	Khitan small script	east-asia	Kitl	925	1191	historical	Northern China	Liao dynasty
+Jurc	Jurchen	east-asia	Kitl	1119	1526	historical	Manchuria	Stele of Yongning Temple
+Tang	Tangut	east-asia	Hani	1036	1502	historical	Western Xia	Western Xia mausoleums; Khara-Khoto
+Nshu	Nüshu	east-asia	Hani	1600	-	revived	Hunan	Jiangyong County
+Yiii	Yi (modern syllabary)	east-asia	x-yicl	1974	-	living	Sichuan	Liangshan Yi Autonomous Prefecture
+x-yicl	Classical Yi	east-asia	-	1500	-	liturgical	Southwest China	Yunnan
+Nkdb	Naxi Dongba	east-asia	-	1000	-	liturgical	Yunnan	Lijiang City
+Nkgb	Naxi Geba	east-asia	Nkdb	1300	-	liturgical	Yunnan	Lijiang City
+Shui	Shuishu (Sui)	east-asia	Hani	1600	-	liturgical	Guizhou	Sandu Shui Autonomous County
+Lisu	Lisu (Fraser)	east-asia	Latn	1915	-	living	Yunnan, Myanmar	Yunnan
+Plrd	Pollard (A-Hmao)	east-asia	Cans	1905	-	living	Yunnan, Guizhou	Shimenkan
+Hmng	Pahawh Hmong	se-asia	-	1959	-	living	Laos	Laos
+Hmnp	Nyiakeng Puachue Hmong	se-asia	-	1980	-	living	USA, Laos	Laos
+Pauc	Pau Cin Hau	se-asia	-	1902	-	liturgical	Chin State	Chin State
+Mroo	Mro	se-asia	-	1980	-	living	Bangladesh, Myanmar	Bandarban District
+Maya	Maya script	americas	-	-300	1700	historical	Mesoamerica	San Bartolo, Guatemala; Dresden Codex; Palenque; Copán
+x-olme	Olmec & Isthmian (Epi-Olmec)	americas	-	-900	500	undeciphered	Mesoamerica	Cascajal Block; La Mojarra Stela 1
+x-zapo	Zapotec script	americas	-	-600	800	undeciphered	Oaxaca	Monte Albán; San José Mogote
+x-mixt	Mixtec & Aztec pictography	americas	-	900	1600	historical	Mexico	Codex Zouche-Nuttall; Codex Mendoza
+x-quip	Quipu (Andean knot records)	americas	-	-2500	1600	undeciphered	Andes	Caral; Inca road system
+Cher	Cherokee syllabary	americas	-	1821	-	living	USA	Cherokee Phoenix; New Echota
+Cans	Canadian Aboriginal syllabics	americas	-	1840	-	living	Canada	Norway House
+x-yugt	Yugtun (Alaska) script	americas	-	1900	1950	historical	Alaska	Bethel, Alaska
+Osge	Osage	americas	Latn	2006	-	living	Oklahoma	Pawhuska, Oklahoma
+Dsrt	Deseret	americas	Latn	1854	1869	historical	Utah	Salt Lake City
+Roro	Rongorongo	pacific	-	1700	1870	undeciphered	Easter Island	Easter Island
+Wole	Woleai	pacific	Latn	1905	1950	historical	Caroline Islands	Woleai
+Vaii	Vai	africa	-	1830	-	living	Liberia	Grand Cape Mount County
+Bamu	Bamum	africa	-	1896	1931	revived	Cameroon	Foumban
+Bass	Bassa Vah	africa	-	1907	-	living	Liberia	Liberia
+Mend	Mende Kikakui	africa	-	1917	-	living	Sierra Leone	Sierra Leone
+Kpel	Kpelle	africa	-	1935	-	historical	Liberia	Liberia
+Loma	Loma	africa	-	1930	-	historical	Liberia	Liberia
+Afak	Afaka	africa	-	1910	-	historical	Suriname	Suriname
+Nkoo	N’Ko	africa	-	1949	-	living	West Africa	Kankan
+Adlm	Adlam	africa	-	1989	-	living	Guinea → West Africa	Nzérékoré
+Medf	Medefaidrin	africa	-	1930	-	liturgical	Nigeria	Ibibio people
+Osma	Osmanya	africa	-	1920	-	historical	Somalia	Somalia
+x-nsib	Nsibidi	africa	-	400	-	liturgical	Nigeria, Cameroon	Cross River State
+x-ajam	Ajami (Arabic for African languages)	africa	Arab	1300	-	living	West & East Africa	Timbuktu Manuscripts
+Gara	Garay	africa	-	1961	-	living	Senegal	Senegal
+Leke	Leke	se-asia	-	1800	-	historical	Myanmar, Thailand (Karen)	Kayin State
+Yezi	Yezidi	semitic	Arab	1300	-	liturgical	Kurdistan	Lalish
+Brai	Braille	notation	-	1824	-	living	France → worldwide	Paris
+Moon	Moon type	notation	Latn	1845	-	living	England	Brighton
+Dupl	Duployan shorthand	notation	-	1860	-	living	France, Canada	Kamloops
+Sgnw	SignWriting	notation	-	1974	-	living	USA	Copenhagen
+Visp	Visible Speech	notation	-	1867	1900	historical	Scotland	Edinburgh
+Blis	Blissymbols	notation	-	1949	-	living	Australia, Canada	Toronto
+Shaw	Shavian	notation	Latn	1960	-	constructed	England	London
+Chis	Chisoi	africa	-	1986	-	living	Zambia	Zambia
+Berf	Beria Erfe	africa	-	1950	-	living	Chad, Sudan	Chad
+Teng	Tengwar	constructed	-	1930	-	constructed	(fiction)
+Cirt	Cirth	constructed	-	1930	-	constructed	(fiction)
+Sara	Sarati	constructed	-	1919	-	constructed	(fiction)
+Piqd	Klingon pIqaD	constructed	-	1984	-	constructed	(fiction)
+Seal	Small seal script	east-asia	Hani	-300	-	liturgical	China	Mount Tai; Stone Drums of Qin
+x-nom	Chữ Nôm	east-asia	Hani	1200	1920	historical	Vietnam	Hanoi
+x-voyn	Voynich manuscript script	other	-	1404	1438	undeciphered	Europe	
