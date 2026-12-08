@@ -166,6 +166,64 @@ const LEX = {
   ],
 };
 
+// Added 8 Dec 2026 from the vocabulary of the Rock and Pillar Edicts (spellings as they appear at
+// Girnar, Kalsi, Dhauli and on the pillars). Each carries review: check the forms against
+// E. Hultzsch, Inscriptions of Asoka (1925), word index, before treating them as checked.
+const ADDED = {
+  sangya: [
+    ['धंमविजय|धंमविजयो|धमविजय', 'धम्म-विजय (धर्म से जीत)', 'conquest by dhamma'],
+    ['पलकम|पलकमेन|पराक्रम|पराक्रमेन', 'पराक्रम, प्रयत्न', 'effort, exertion'],
+    ['हित|हितसुख|हितसुखाये|हिदतसुख', 'हित, कल्याण', 'welfare'],
+    ['सुख|सुखं|सुखाये|सुखीयनं', 'सुख', 'happiness'],
+    ['लोक|लोकस|पललोक|पलत|हिदलोक', 'लोक, यह लोक और परलोक', 'world, this world and the next'],
+    ['पुंञ|पुञ|पुंञं|अपुंञ', 'पुण्य, अपुण्य', 'merit, demerit'],
+    ['पाप|पापं|पापके|पापे', 'पाप', 'sin, evil'],
+    ['कलान|कयान|कलाणं|कयाणं', 'कल्याण, भला काम', 'good deed'],
+    ['बहु|बहुकं|बहूनि', 'बहुत', 'much, many'],
+  ],
+  anya: [
+    ['उठान|उठाने', 'उत्थान, उद्यम', 'exertion, industry', 'dharma'],
+    ['अपवियता|अपभंडता', 'कम ख़र्च, कम संग्रह', 'spending little, owning little', 'dharma'],
+    ['वचगुति|वचगुती', 'वाणी का संयम', 'restraint of speech', 'dharma'],
+    ['मादव|मादवं|मादवे', 'मृदुता', 'gentleness', 'dharma'],
+    ['कतंञता|कतञता', 'कृतज्ञता', 'gratitude', 'dharma'],
+    ['दढभतिता|दिढभतिता', 'दृढ़ भक्ति', 'firm devotion', 'dharma'],
+    ['भावसुधि|भावसुधी', 'भाव की शुद्धि', 'purity of heart', 'dharma'],
+    ['जीव|जीवेन|जीवे', 'जीव, जीवन', 'life, living being', 'dharma'],
+    ['गुलु|गुरु|गुलुनं', 'गुरु, बड़े', 'teachers, elders', 'people'],
+    ['वुढ|वुढानं|थैर', 'वृद्ध', 'the old, elders', 'people'],
+    ['मित|मितसंथुत|ञाति|ञातिक|ञातिकानं', 'मित्र, परिचित, संबंधी', 'friends, acquaintances, relatives', 'people'],
+    ['सामिक|सुवामिक|सुवामिकेन', 'स्वामी, मालिक', 'master', 'people'],
+    ['पासंड|पासंडानि|पासंडेसु', 'संप्रदाय', 'religious sects', 'people'],
+    ['आजीविक|आजीविकेसु|निगंठ|निगंठेसु', 'आजीविक, निर्ग्रन्थ (जैन)', 'Ajivikas, Nirgranthas (Jains)', 'people'],
+    ['अटवि|अटवी|अटविय', 'वन-प्रदेश के लोग', 'forest peoples', 'people'],
+    ['अंतियोक|अंतियोगो|तुलमय|तुरमायो|अंतेकिन|अंतिकिनि|मक|मगा|अलिकसुदल|अलिकसुंदरो', 'अंतियोक, तुरमय, अंतेकिन, मक, अलिकसुंदर (यवन राजा)', 'Antiochus, Ptolemy, Antigonus, Magas, Alexander (Greek kings)', 'people'],
+    ['धंममहामात|धंममहामाता|धममहामात', 'धम्म-महामात्र', 'officers of dhamma', 'administration'],
+    ['परिसा|पलिसा|पलिसाये', 'परिषद', 'council', 'administration'],
+    ['अनुसंयान|अनुसयान|अनुसंयानं', 'दौरा (निरीक्षण यात्रा)', 'tour of inspection', 'administration'],
+    ['विहालयात|विहारयात|धंमयात|धंमयाता', 'विहार-यात्रा, धम्म-यात्रा', 'pleasure tours, dhamma tours', 'administration'],
+    ['मछ|मछे', 'मछली', 'fish', 'animals'],
+    ['मग|मगेसु', 'मार्ग', 'roads', 'buildings'],
+    ['निसिढि|निसिढिया|आवसथ|आवसथानि', 'विश्राम-स्थान', 'rest houses', 'buildings'],
+    ['चोड|चोडा|पंडिय|पंडिया|सतियपुत|सतियपुतो|केरलपुत|केतलपुतो|तंबपंनि|तंबपंनी', 'चोल, पाण्ड्य, सतियपुत्र, केरलपुत्र, ताम्रपर्णी', 'Cholas, Pandyas, Satiyaputras, Keralaputras, Tamraparni', 'places'],
+    ['संबोधि|संबोधिं', 'संबोधि (बोधगया)', 'Sambodhi (Bodh Gaya)', 'places'],
+  ],
+  dhatu: [
+    ['लोपापित|लोपापितानि|रोपापितानि|रोपापितं', 'ruha', 'लगवाया (पेड़)', 'caused to be planted'],
+    ['खानापित|खानापितानि', 'Kanu', 'खुदवाया (कुएँ)', 'caused to be dug'],
+    ['पोसितविये|पुसितविये', 'puza@puzwO', 'पोषण करना चाहिए', 'should be fed'],
+    ['हंतवियं|हनेयु|हंञंति|हंञियिसंति', 'hana', 'मारना', 'to kill'],
+    ['जानेयु|जानंतु|जानितविये|जानतु', 'jYA@avaboDane', 'जानें', 'should know'],
+    ['होति|हुवेयु|हुसति|हुथा', 'BU@sattAyAm', 'होता है, हुआ', 'is, was'],
+    ['पुछितविये|पुछिसामि', 'praCa', 'पूछना', 'to ask'],
+    ['खमितवे|खमितविये|खमिसति', 'kzamUz@sahane', 'क्षमा करना', 'to forgive'],
+    ['पापुनाति|पापोति|पापोवा', 'Apx@vyAptO', 'पाता है (प्र + आप्)', 'attains (pra + āp)'],
+    ['वदति|वदेयु|वदितविये', 'vada@vyaktAyAM', 'बोलता है', 'speaks'],
+    ['मलेयु|मरेयु', 'mfN', 'मरें', 'die'],
+  ],
+};
+const REVIEW = 'Check against E. Hultzsch, Inscriptions of Asoka (1925), word index';
+
 const brahmi = deva => scripts.fromDeva(deva, 'Brah').text.replace(/\s+/g, '');
 const stripSvara = s => s.replace(/[\\^/~]/g, '');
 
@@ -201,7 +259,8 @@ function build() {
   const dp = loadDhatupatha();
   const entries = [];
   const missing = [];
-  for (const [cat, rows] of Object.entries(LEX)) {
+  const groups = [...Object.entries(LEX).map(([c, r]) => [c, r, false]), ...Object.entries(ADDED).map(([c, r]) => [c, r, true])];
+  for (const [cat, rows, added] of groups) {
     for (const row of rows) {
       const forms = [...new Set(row[0].split('|').map(f => f.trim()).filter(Boolean))];
       const e = { cat, head: forms[0], forms: forms.map(f => ({ deva: f, brahmi: brahmi(f) })) };
@@ -216,6 +275,7 @@ function build() {
         e.hi = row[1]; e.en = row[2];
         if (row[3]) e.topic = row[3];
       }
+      if (added) e.review = REVIEW;
       entries.push(e);
     }
   }

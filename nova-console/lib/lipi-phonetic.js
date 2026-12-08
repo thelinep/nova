@@ -9,6 +9,7 @@
  * Two consonants in a row join with a halant (Hemant -> हेमन्त); a word ends on its inherent
  * vowel except that a final -a is read long, as in most names (Asha -> आशा, Priya -> प्रिया).
  * Letters are guesses at the sound: the reading is always shown so a person can correct it.
+ * Common names are looked up in the name kosh first (lib/lipi-names.json).
  * ========================================================================= */
 const V = [ // [spelling, independent vowel, vowel sign]; case is ignored except A I U (long) after the first letter
   ['aa', 'आ', 'ा'], ['ai', 'ऐ', 'ै'], ['au', 'औ', 'ौ'], ['ou', 'औ', 'ौ'], ['ee', 'ई', 'ी'], ['ii', 'ई', 'ी'], ['oo', 'ऊ', 'ू'], ['uu', 'ऊ', 'ू'],
@@ -50,9 +51,29 @@ function word(w) {
   return out.join('');
 }
 
+// The name kosh (lib/lipi-names.json, built by tools/build-lipi-names.py): the usual spelling of
+// common names, which rules cannot guess (Krishna -> कृष्ण, Lakshmi -> लक्ष्मी). Looked up first.
+let names = null;
+function nameKosh() {
+  if (!names) {
+    names = new Map();
+    try {
+      const d = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, 'lipi-names.json'), 'utf8'));
+      for (const n of d.names) for (const r of n.roman) names.set(r, n.deva);
+    } catch (_) { /* no kosh: rules only */ }
+  }
+  return names;
+}
+const known = w => nameKosh().get(w.toLowerCase()) || null;
+
 /** Roman text -> Devanagari, word by word; anything not Latin is kept as it is. */
 function toDevanagari(text) {
-  return String(text || '').split(/([A-Za-z]+)/).map(part => (/^[A-Za-z]+$/.test(part) ? word(part) : part)).join('').normalize('NFC');
+  return String(text || '').split(/([A-Za-z]+)/).map(part => (/^[A-Za-z]+$/.test(part) ? (known(part) || word(part)) : part)).join('').normalize('NFC');
 }
 
-module.exports = { toDevanagari };
+/** Each Latin word of the text and where its spelling came from: the name kosh or the rules. */
+function explain(text) {
+  return (String(text || '').match(/[A-Za-z]+/g) || []).map(w => ({ word: w, deva: known(w) || word(w), from: known(w) ? 'kosh' : 'rules' }));
+}
+
+module.exports = { toDevanagari, explain, word, known };

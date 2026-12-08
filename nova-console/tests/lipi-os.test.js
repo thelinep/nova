@@ -184,6 +184,11 @@ test('HTTP routes on a temporary data folder', { timeout: 30000 }, async () => {
     const base = await new Promise((resolve, reject) => { let out = ''; const t = setTimeout(() => reject(new Error('Startup timeout: ' + out)), 15000); child.stdout.on('data', d => { out += d; const m = out.match(/listening on (http:\/\/127\.0\.0\.1:\d+)/); if (m) { clearTimeout(t); resolve(m[1]); } }); child.stderr.on('data', d => { out += d; }); child.once('exit', c => reject(new Error('exited ' + c + ': ' + out))); });
     const req = (p, method = 'GET', body) => new Promise((resolve, reject) => { const r = http.request(base + p, { method, headers: { Origin: base, 'Content-Type': 'application/json' } }, res => { const c = []; res.on('data', x => c.push(x)); res.on('end', () => { const t = Buffer.concat(c).toString(); let json = null; try { json = JSON.parse(t); } catch (_) { json = null; } resolve({ status: res.statusCode, type: res.headers['content-type'], json }); }); }); r.on('error', reject); r.end(body ? JSON.stringify(body) : undefined); });
     assert.equal((await req('/api/lipi/scripts')).json.length, 30);
+    const kosh = (await req('/api/lipi/kosh?q=krishna')).json;
+    assert.equal(kosh.names[0].deva, 'कृष्ण'); assert.ok(kosh.names[0].brahmi, 'names come with their Brahmi');
+    assert.ok(kosh.counts.words >= 170 && kosh.counts.names >= 300, JSON.stringify(kosh.counts));
+    const dh = (await req('/api/lipi/kosh?kind=words&q=' + encodeURIComponent('जानेयु'))).json.words[0];
+    assert.equal(dh.dhatu.code, '09.0043', 'jānāti from jñā (avabodhane) in the Dhatupatha'); assert.ok(dh.review, 'new entries are marked to check');
     const conv = await req('/api/lipi/convert', 'POST', { text: 'आपका स्वागत है', hindi: true, scripts: ['Brah'] });
     assert.equal(conv.status, 200); assert.equal(conv.json.results[0].text, '𑀆𑀧𑁆𑀓𑀸 𑀲𑁆𑀯𑀸𑀕𑀢 𑀳𑁃');
     assert.equal((await req('/api/lipi/convert', 'POST', { text: '' })).status, 400);

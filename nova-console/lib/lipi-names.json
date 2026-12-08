@@ -1,0 +1,2528 @@
+{
+"format": "maataa.lipi-names.v1",
+"about": "Usual Hindi spellings of common names, for Roman input at the kiosk. Modern standard Hindi: anusvara before a consonant of its class, nukta in Perso-Arabic names. Built by tools/build-lipi-names.py.",
+"kinds": {
+"f": "given name (usually female)",
+"m": "given name (usually male)",
+"x": "given name (any)",
+"s": "surname"
+},
+"names": [
+{
+"deva": "आशा",
+"roman": [
+"asha"
+],
+"kind": "f"
+},
+{
+"deva": "अनीता",
+"roman": [
+"anita",
+"aneeta"
+],
+"kind": "f"
+},
+{
+"deva": "अंजलि",
+"roman": [
+"anjali",
+"anjalee"
+],
+"kind": "f"
+},
+{
+"deva": "अंकिता",
+"roman": [
+"ankita"
+],
+"kind": "f"
+},
+{
+"deva": "अनुष्का",
+"roman": [
+"anushka"
+],
+"kind": "f"
+},
+{
+"deva": "अर्चना",
+"roman": [
+"archana"
+],
+"kind": "f"
+},
+{
+"deva": "आरती",
+"roman": [
+"aarti",
+"arti",
+"aarthi"
+],
+"kind": "f"
+},
+{
+"deva": "अदिति",
+"roman": [
+"aditi"
+],
+"kind": "f"
+},
+{
+"deva": "अपर्णा",
+"roman": [
+"aparna"
+],
+"kind": "f"
+},
+{
+"deva": "आराध्या",
+"roman": [
+"aaradhya",
+"aradhya"
+],
+"kind": "f"
+},
+{
+"deva": "अमृता",
+"roman": [
+"amrita",
+"amruta"
+],
+"kind": "f"
+},
+{
+"deva": "अनन्या",
+"roman": [
+"ananya"
+],
+"kind": "f"
+},
+{
+"deva": "अवनी",
+"roman": [
+"avni",
+"avani"
+],
+"kind": "f"
+},
+{
+"deva": "भारती",
+"roman": [
+"bharti",
+"bharati",
+"bharathi"
+],
+"kind": "f"
+},
+{
+"deva": "भावना",
+"roman": [
+"bhavna",
+"bhavana"
+],
+"kind": "f"
+},
+{
+"deva": "चंद्रिका",
+"roman": [
+"chandrika"
+],
+"kind": "f"
+},
+{
+"deva": "चित्रा",
+"roman": [
+"chitra"
+],
+"kind": "f"
+},
+{
+"deva": "दीपा",
+"roman": [
+"deepa"
+],
+"kind": "f"
+},
+{
+"deva": "दीपिका",
+"roman": [
+"deepika",
+"dipika"
+],
+"kind": "f"
+},
+{
+"deva": "दिव्या",
+"roman": [
+"divya"
+],
+"kind": "f"
+},
+{
+"deva": "दीक्षा",
+"roman": [
+"diksha",
+"deeksha"
+],
+"kind": "f"
+},
+{
+"deva": "दुर्गा",
+"roman": [
+"durga"
+],
+"kind": "f"
+},
+{
+"deva": "गायत्री",
+"roman": [
+"gayatri",
+"gayathri"
+],
+"kind": "f"
+},
+{
+"deva": "गीता",
+"roman": [
+"geeta",
+"gita",
+"geetha"
+],
+"kind": "f"
+},
+{
+"deva": "गौरी",
+"roman": [
+"gauri",
+"gowri"
+],
+"kind": "f"
+},
+{
+"deva": "हेमा",
+"roman": [
+"hema"
+],
+"kind": "f"
+},
+{
+"deva": "हर्षिता",
+"roman": [
+"harshita"
+],
+"kind": "f"
+},
+{
+"deva": "इंदिरा",
+"roman": [
+"indira"
+],
+"kind": "f"
+},
+{
+"deva": "ईशा",
+"roman": [
+"isha",
+"eesha"
+],
+"kind": "f"
+},
+{
+"deva": "ईशिता",
+"roman": [
+"ishita"
+],
+"kind": "f"
+},
+{
+"deva": "जया",
+"roman": [
+"jaya"
+],
+"kind": "f"
+},
+{
+"deva": "ज्योति",
+"roman": [
+"jyoti",
+"jyothi"
+],
+"kind": "f"
+},
+{
+"deva": "काव्या",
+"roman": [
+"kavya"
+],
+"kind": "f"
+},
+{
+"deva": "कविता",
+"roman": [
+"kavita",
+"kavitha"
+],
+"kind": "f"
+},
+{
+"deva": "कमला",
+"roman": [
+"kamala",
+"kamla"
+],
+"kind": "f"
+},
+{
+"deva": "करुणा",
+"roman": [
+"karuna"
+],
+"kind": "f"
+},
+{
+"deva": "कल्पना",
+"roman": [
+"kalpana"
+],
+"kind": "f"
+},
+{
+"deva": "कोमल",
+"roman": [
+"komal"
+],
+"kind": "f"
+},
+{
+"deva": "कृतिका",
+"roman": [
+"kritika",
+"krithika"
+],
+"kind": "f"
+},
+{
+"deva": "लक्ष्मी",
+"roman": [
+"lakshmi",
+"laxmi",
+"lakshmee",
+"lakshmy"
+],
+"kind": "f"
+},
+{
+"deva": "लता",
+"roman": [
+"lata",
+"latha"
+],
+"kind": "f"
+},
+{
+"deva": "माधुरी",
+"roman": [
+"madhuri"
+],
+"kind": "f"
+},
+{
+"deva": "मालती",
+"roman": [
+"malati",
+"malathi"
+],
+"kind": "f"
+},
+{
+"deva": "मानसी",
+"roman": [
+"mansi",
+"manasi"
+],
+"kind": "f"
+},
+{
+"deva": "मंजू",
+"roman": [
+"manju"
+],
+"kind": "f"
+},
+{
+"deva": "मंजुला",
+"roman": [
+"manjula"
+],
+"kind": "f"
+},
+{
+"deva": "मीना",
+"roman": [
+"meena"
+],
+"kind": "f"
+},
+{
+"deva": "मीरा",
+"roman": [
+"meera",
+"mira"
+],
+"kind": "f"
+},
+{
+"deva": "मेघा",
+"roman": [
+"megha"
+],
+"kind": "f"
+},
+{
+"deva": "मेघना",
+"roman": [
+"meghna",
+"meghana"
+],
+"kind": "f"
+},
+{
+"deva": "माया",
+"roman": [
+"maya"
+],
+"kind": "f"
+},
+{
+"deva": "मोहिनी",
+"roman": [
+"mohini"
+],
+"kind": "f"
+},
+{
+"deva": "नंदिनी",
+"roman": [
+"nandini"
+],
+"kind": "f"
+},
+{
+"deva": "नेहा",
+"roman": [
+"neha"
+],
+"kind": "f"
+},
+{
+"deva": "निशा",
+"roman": [
+"nisha"
+],
+"kind": "f"
+},
+{
+"deva": "नीलम",
+"roman": [
+"neelam"
+],
+"kind": "f"
+},
+{
+"deva": "नीता",
+"roman": [
+"neeta",
+"nita"
+],
+"kind": "f"
+},
+{
+"deva": "निर्मला",
+"roman": [
+"nirmala"
+],
+"kind": "f"
+},
+{
+"deva": "पद्मा",
+"roman": [
+"padma"
+],
+"kind": "f"
+},
+{
+"deva": "पल्लवी",
+"roman": [
+"pallavi"
+],
+"kind": "f"
+},
+{
+"deva": "पारुल",
+"roman": [
+"parul"
+],
+"kind": "f"
+},
+{
+"deva": "पार्वती",
+"roman": [
+"parvati",
+"parvathi"
+],
+"kind": "f"
+},
+{
+"deva": "पूजा",
+"roman": [
+"pooja",
+"puja"
+],
+"kind": "f"
+},
+{
+"deva": "पूनम",
+"roman": [
+"poonam"
+],
+"kind": "f"
+},
+{
+"deva": "प्रिया",
+"roman": [
+"priya"
+],
+"kind": "f"
+},
+{
+"deva": "प्रियंका",
+"roman": [
+"priyanka"
+],
+"kind": "f"
+},
+{
+"deva": "प्रीति",
+"roman": [
+"preeti",
+"priti"
+],
+"kind": "f"
+},
+{
+"deva": "पुष्पा",
+"roman": [
+"pushpa"
+],
+"kind": "f"
+},
+{
+"deva": "राधा",
+"roman": [
+"radha"
+],
+"kind": "f"
+},
+{
+"deva": "रचना",
+"roman": [
+"rachna",
+"rachana"
+],
+"kind": "f"
+},
+{
+"deva": "रश्मि",
+"roman": [
+"rashmi"
+],
+"kind": "f"
+},
+{
+"deva": "रेखा",
+"roman": [
+"rekha"
+],
+"kind": "f"
+},
+{
+"deva": "रेणु",
+"roman": [
+"renu"
+],
+"kind": "f"
+},
+{
+"deva": "रीता",
+"roman": [
+"rita",
+"reeta"
+],
+"kind": "f"
+},
+{
+"deva": "रिया",
+"roman": [
+"riya",
+"ria"
+],
+"kind": "f"
+},
+{
+"deva": "ऋचा",
+"roman": [
+"richa"
+],
+"kind": "f"
+},
+{
+"deva": "ऋतु",
+"roman": [
+"ritu"
+],
+"kind": "f"
+},
+{
+"deva": "रुचि",
+"roman": [
+"ruchi"
+],
+"kind": "f"
+},
+{
+"deva": "रूपा",
+"roman": [
+"roopa",
+"rupa"
+],
+"kind": "f"
+},
+{
+"deva": "सान्वी",
+"roman": [
+"saanvi",
+"sanvi"
+],
+"kind": "f"
+},
+{
+"deva": "सरस्वती",
+"roman": [
+"saraswati",
+"saraswathi"
+],
+"kind": "f"
+},
+{
+"deva": "सरिता",
+"roman": [
+"sarita"
+],
+"kind": "f"
+},
+{
+"deva": "सविता",
+"roman": [
+"savita",
+"savitha"
+],
+"kind": "f"
+},
+{
+"deva": "सीता",
+"roman": [
+"sita",
+"seeta",
+"seetha"
+],
+"kind": "f"
+},
+{
+"deva": "शालिनी",
+"roman": [
+"shalini"
+],
+"kind": "f"
+},
+{
+"deva": "शांति",
+"roman": [
+"shanti",
+"shanthi"
+],
+"kind": "f"
+},
+{
+"deva": "शिल्पा",
+"roman": [
+"shilpa"
+],
+"kind": "f"
+},
+{
+"deva": "शोभा",
+"roman": [
+"shobha"
+],
+"kind": "f"
+},
+{
+"deva": "श्रद्धा",
+"roman": [
+"shraddha"
+],
+"kind": "f"
+},
+{
+"deva": "श्रुति",
+"roman": [
+"shruti",
+"shruthi"
+],
+"kind": "f"
+},
+{
+"deva": "श्वेता",
+"roman": [
+"shweta",
+"sweta",
+"shwetha"
+],
+"kind": "f"
+},
+{
+"deva": "सिमरन",
+"roman": [
+"simran"
+],
+"kind": "f"
+},
+{
+"deva": "स्मिता",
+"roman": [
+"smita"
+],
+"kind": "f"
+},
+{
+"deva": "स्नेहा",
+"roman": [
+"sneha"
+],
+"kind": "f"
+},
+{
+"deva": "सोनिया",
+"roman": [
+"sonia",
+"soniya"
+],
+"kind": "f"
+},
+{
+"deva": "सृष्टि",
+"roman": [
+"srishti",
+"shrishti"
+],
+"kind": "f"
+},
+{
+"deva": "सुधा",
+"roman": [
+"sudha"
+],
+"kind": "f"
+},
+{
+"deva": "सुमन",
+"roman": [
+"suman"
+],
+"kind": "x"
+},
+{
+"deva": "सुनीता",
+"roman": [
+"sunita",
+"sunitha"
+],
+"kind": "f"
+},
+{
+"deva": "सुषमा",
+"roman": [
+"sushma",
+"sushama"
+],
+"kind": "f"
+},
+{
+"deva": "स्वाति",
+"roman": [
+"swati",
+"swathi"
+],
+"kind": "f"
+},
+{
+"deva": "तान्या",
+"roman": [
+"tanya"
+],
+"kind": "f"
+},
+{
+"deva": "तारा",
+"roman": [
+"tara"
+],
+"kind": "f"
+},
+{
+"deva": "तृप्ति",
+"roman": [
+"tripti",
+"trupti"
+],
+"kind": "f"
+},
+{
+"deva": "उमा",
+"roman": [
+"uma"
+],
+"kind": "f"
+},
+{
+"deva": "उषा",
+"roman": [
+"usha"
+],
+"kind": "f"
+},
+{
+"deva": "वंदना",
+"roman": [
+"vandana"
+],
+"kind": "f"
+},
+{
+"deva": "वर्षा",
+"roman": [
+"varsha"
+],
+"kind": "f"
+},
+{
+"deva": "विद्या",
+"roman": [
+"vidya"
+],
+"kind": "f"
+},
+{
+"deva": "विजया",
+"roman": [
+"vijaya"
+],
+"kind": "f"
+},
+{
+"deva": "यमुना",
+"roman": [
+"yamuna"
+],
+"kind": "f"
+},
+{
+"deva": "आयशा",
+"roman": [
+"ayesha",
+"aisha"
+],
+"kind": "f"
+},
+{
+"deva": "फ़ातिमा",
+"roman": [
+"fatima",
+"fathima"
+],
+"kind": "f"
+},
+{
+"deva": "मरियम",
+"roman": [
+"mariam",
+"maryam"
+],
+"kind": "f"
+},
+{
+"deva": "नसरीन",
+"roman": [
+"nasreen"
+],
+"kind": "f"
+},
+{
+"deva": "नूर",
+"roman": [
+"noor"
+],
+"kind": "x"
+},
+{
+"deva": "सायरा",
+"roman": [
+"saira",
+"sayra"
+],
+"kind": "f"
+},
+{
+"deva": "सलमा",
+"roman": [
+"salma"
+],
+"kind": "f"
+},
+{
+"deva": "सना",
+"roman": [
+"sana"
+],
+"kind": "f"
+},
+{
+"deva": "शबाना",
+"roman": [
+"shabana"
+],
+"kind": "f"
+},
+{
+"deva": "ज़ैनब",
+"roman": [
+"zainab"
+],
+"kind": "f"
+},
+{
+"deva": "ज़ोया",
+"roman": [
+"zoya"
+],
+"kind": "f"
+},
+{
+"deva": "जसप्रीत",
+"roman": [
+"jaspreet"
+],
+"kind": "x"
+},
+{
+"deva": "हरप्रीत",
+"roman": [
+"harpreet"
+],
+"kind": "x"
+},
+{
+"deva": "गुरप्रीत",
+"roman": [
+"gurpreet"
+],
+"kind": "x"
+},
+{
+"deva": "मनप्रीत",
+"roman": [
+"manpreet"
+],
+"kind": "x"
+},
+{
+"deva": "मारिया",
+"roman": [
+"maria"
+],
+"kind": "f"
+},
+{
+"deva": "मेरी",
+"roman": [
+"mary"
+],
+"kind": "f"
+},
+{
+"deva": "सारा",
+"roman": [
+"sara",
+"sarah"
+],
+"kind": "f"
+},
+{
+"deva": "एलिज़ाबेथ",
+"roman": [
+"elizabeth"
+],
+"kind": "f"
+},
+{
+"deva": "अभिषेक",
+"roman": [
+"abhishek"
+],
+"kind": "m"
+},
+{
+"deva": "आदित्य",
+"roman": [
+"aditya"
+],
+"kind": "m"
+},
+{
+"deva": "अजय",
+"roman": [
+"ajay"
+],
+"kind": "m"
+},
+{
+"deva": "अक्षय",
+"roman": [
+"akshay"
+],
+"kind": "m"
+},
+{
+"deva": "आकाश",
+"roman": [
+"akash",
+"aakash"
+],
+"kind": "m"
+},
+{
+"deva": "अमन",
+"roman": [
+"aman"
+],
+"kind": "m"
+},
+{
+"deva": "अमित",
+"roman": [
+"amit"
+],
+"kind": "m"
+},
+{
+"deva": "आनंद",
+"roman": [
+"anand"
+],
+"kind": "m"
+},
+{
+"deva": "अनिल",
+"roman": [
+"anil"
+],
+"kind": "m"
+},
+{
+"deva": "अंकित",
+"roman": [
+"ankit"
+],
+"kind": "m"
+},
+{
+"deva": "अनुज",
+"roman": [
+"anuj"
+],
+"kind": "m"
+},
+{
+"deva": "अनुराग",
+"roman": [
+"anurag"
+],
+"kind": "m"
+},
+{
+"deva": "अर्जुन",
+"roman": [
+"arjun"
+],
+"kind": "m"
+},
+{
+"deva": "अरुण",
+"roman": [
+"arun"
+],
+"kind": "m"
+},
+{
+"deva": "अशोक",
+"roman": [
+"ashok",
+"ashoka",
+"asoka"
+],
+"kind": "m"
+},
+{
+"deva": "अविनाश",
+"roman": [
+"avinash"
+],
+"kind": "m"
+},
+{
+"deva": "बलराम",
+"roman": [
+"balram"
+],
+"kind": "m"
+},
+{
+"deva": "बालाजी",
+"roman": [
+"balaji"
+],
+"kind": "m"
+},
+{
+"deva": "भरत",
+"roman": [
+"bharat"
+],
+"kind": "m"
+},
+{
+"deva": "भास्कर",
+"roman": [
+"bhaskar"
+],
+"kind": "m"
+},
+{
+"deva": "बुद्ध",
+"roman": [
+"buddha"
+],
+"kind": "m"
+},
+{
+"deva": "चाणक्य",
+"roman": [
+"chanakya"
+],
+"kind": "m"
+},
+{
+"deva": "चंद्रशेखर",
+"roman": [
+"chandrashekhar",
+"chandrasekhar"
+],
+"kind": "m"
+},
+{
+"deva": "चेतन",
+"roman": [
+"chetan"
+],
+"kind": "m"
+},
+{
+"deva": "दीपक",
+"roman": [
+"deepak"
+],
+"kind": "m"
+},
+{
+"deva": "देव",
+"roman": [
+"dev"
+],
+"kind": "m"
+},
+{
+"deva": "देवेंद्र",
+"roman": [
+"devendra"
+],
+"kind": "m"
+},
+{
+"deva": "धर्मेंद्र",
+"roman": [
+"dharmendra"
+],
+"kind": "m"
+},
+{
+"deva": "दिनेश",
+"roman": [
+"dinesh"
+],
+"kind": "m"
+},
+{
+"deva": "गणेश",
+"roman": [
+"ganesh"
+],
+"kind": "m"
+},
+{
+"deva": "गौरव",
+"roman": [
+"gaurav",
+"gourav"
+],
+"kind": "m"
+},
+{
+"deva": "गोकुल",
+"roman": [
+"gokul"
+],
+"kind": "m"
+},
+{
+"deva": "गोपाल",
+"roman": [
+"gopal"
+],
+"kind": "m"
+},
+{
+"deva": "गोविंद",
+"roman": [
+"govind",
+"gobind"
+],
+"kind": "m"
+},
+{
+"deva": "हरि",
+"roman": [
+"hari"
+],
+"kind": "m"
+},
+{
+"deva": "हर्ष",
+"roman": [
+"harsh"
+],
+"kind": "m"
+},
+{
+"deva": "हेमंत",
+"roman": [
+"hemant",
+"hemanth"
+],
+"kind": "m"
+},
+{
+"deva": "हितेश",
+"roman": [
+"hitesh"
+],
+"kind": "m"
+},
+{
+"deva": "ईश्वर",
+"roman": [
+"ishwar",
+"eshwar"
+],
+"kind": "m"
+},
+{
+"deva": "जगदीश",
+"roman": [
+"jagdish"
+],
+"kind": "m"
+},
+{
+"deva": "जयंत",
+"roman": [
+"jayant"
+],
+"kind": "m"
+},
+{
+"deva": "करण",
+"roman": [
+"karan"
+],
+"kind": "m"
+},
+{
+"deva": "कार्तिक",
+"roman": [
+"kartik",
+"karthik"
+],
+"kind": "m"
+},
+{
+"deva": "केशव",
+"roman": [
+"keshav"
+],
+"kind": "m"
+},
+{
+"deva": "किशोर",
+"roman": [
+"kishore",
+"kishor"
+],
+"kind": "m"
+},
+{
+"deva": "कृष्ण",
+"roman": [
+"krishna",
+"krishn",
+"krisna"
+],
+"kind": "m"
+},
+{
+"deva": "कृष्णन",
+"roman": [
+"krishnan"
+],
+"kind": "m"
+},
+{
+"deva": "कुणाल",
+"roman": [
+"kunal"
+],
+"kind": "m"
+},
+{
+"deva": "लक्ष्मण",
+"roman": [
+"laxman",
+"lakshman"
+],
+"kind": "m"
+},
+{
+"deva": "महावीर",
+"roman": [
+"mahavir",
+"mahaveer"
+],
+"kind": "m"
+},
+{
+"deva": "महेश",
+"roman": [
+"mahesh"
+],
+"kind": "m"
+},
+{
+"deva": "मनीष",
+"roman": [
+"manish"
+],
+"kind": "m"
+},
+{
+"deva": "मनोज",
+"roman": [
+"manoj"
+],
+"kind": "m"
+},
+{
+"deva": "मोहन",
+"roman": [
+"mohan"
+],
+"kind": "m"
+},
+{
+"deva": "मुकेश",
+"roman": [
+"mukesh"
+],
+"kind": "m"
+},
+{
+"deva": "मुरुगन",
+"roman": [
+"murugan"
+],
+"kind": "m"
+},
+{
+"deva": "नरेंद्र",
+"roman": [
+"narendra"
+],
+"kind": "m"
+},
+{
+"deva": "नवीन",
+"roman": [
+"naveen",
+"navin"
+],
+"kind": "m"
+},
+{
+"deva": "निखिल",
+"roman": [
+"nikhil"
+],
+"kind": "m"
+},
+{
+"deva": "नितिन",
+"roman": [
+"nitin"
+],
+"kind": "m"
+},
+{
+"deva": "ओम",
+"roman": [
+"om"
+],
+"kind": "m"
+},
+{
+"deva": "पंकज",
+"roman": [
+"pankaj"
+],
+"kind": "m"
+},
+{
+"deva": "पाणिनि",
+"roman": [
+"panini"
+],
+"kind": "m"
+},
+{
+"deva": "प्रदीप",
+"roman": [
+"pradeep",
+"pradip"
+],
+"kind": "m"
+},
+{
+"deva": "प्रकाश",
+"roman": [
+"prakash"
+],
+"kind": "m"
+},
+{
+"deva": "प्रमोद",
+"roman": [
+"pramod"
+],
+"kind": "m"
+},
+{
+"deva": "प्रशांत",
+"roman": [
+"prashant",
+"prashanth"
+],
+"kind": "m"
+},
+{
+"deva": "प्रवीण",
+"roman": [
+"praveen",
+"pravin"
+],
+"kind": "m"
+},
+{
+"deva": "रघु",
+"roman": [
+"raghu"
+],
+"kind": "m"
+},
+{
+"deva": "राहुल",
+"roman": [
+"rahul"
+],
+"kind": "m"
+},
+{
+"deva": "राजेश",
+"roman": [
+"rajesh"
+],
+"kind": "m"
+},
+{
+"deva": "राजीव",
+"roman": [
+"rajiv",
+"rajeev"
+],
+"kind": "m"
+},
+{
+"deva": "राम",
+"roman": [
+"ram",
+"rama"
+],
+"kind": "m"
+},
+{
+"deva": "रमेश",
+"roman": [
+"ramesh"
+],
+"kind": "m"
+},
+{
+"deva": "रवि",
+"roman": [
+"ravi"
+],
+"kind": "m"
+},
+{
+"deva": "रोहित",
+"roman": [
+"rohit"
+],
+"kind": "m"
+},
+{
+"deva": "संदीप",
+"roman": [
+"sandeep",
+"sandip"
+],
+"kind": "m"
+},
+{
+"deva": "संजय",
+"roman": [
+"sanjay"
+],
+"kind": "m"
+},
+{
+"deva": "संतोष",
+"roman": [
+"santosh"
+],
+"kind": "m"
+},
+{
+"deva": "सत्यम",
+"roman": [
+"satyam"
+],
+"kind": "m"
+},
+{
+"deva": "सौरभ",
+"roman": [
+"saurabh",
+"sourabh"
+],
+"kind": "m"
+},
+{
+"deva": "शंकर",
+"roman": [
+"shankar"
+],
+"kind": "m"
+},
+{
+"deva": "शिव",
+"roman": [
+"shiv",
+"shiva"
+],
+"kind": "m"
+},
+{
+"deva": "श्याम",
+"roman": [
+"shyam"
+],
+"kind": "m"
+},
+{
+"deva": "सिद्धार्थ",
+"roman": [
+"siddharth",
+"siddhartha"
+],
+"kind": "m"
+},
+{
+"deva": "श्रीनिवास",
+"roman": [
+"srinivas",
+"shrinivas",
+"sreenivas"
+],
+"kind": "m"
+},
+{
+"deva": "सुब्रमण्यम",
+"roman": [
+"subramaniam",
+"subramanyam",
+"subramanian"
+],
+"kind": "m"
+},
+{
+"deva": "सुनील",
+"roman": [
+"sunil"
+],
+"kind": "m"
+},
+{
+"deva": "सूरज",
+"roman": [
+"suraj",
+"sooraj"
+],
+"kind": "m"
+},
+{
+"deva": "सुरेश",
+"roman": [
+"suresh"
+],
+"kind": "m"
+},
+{
+"deva": "सेंथिल",
+"roman": [
+"senthil"
+],
+"kind": "m"
+},
+{
+"deva": "तरुण",
+"roman": [
+"tarun"
+],
+"kind": "m"
+},
+{
+"deva": "उमेश",
+"roman": [
+"umesh"
+],
+"kind": "m"
+},
+{
+"deva": "वेंकटेश",
+"roman": [
+"venkatesh"
+],
+"kind": "m"
+},
+{
+"deva": "विजय",
+"roman": [
+"vijay"
+],
+"kind": "m"
+},
+{
+"deva": "विकास",
+"roman": [
+"vikas"
+],
+"kind": "m"
+},
+{
+"deva": "विनोद",
+"roman": [
+"vinod"
+],
+"kind": "m"
+},
+{
+"deva": "विशाल",
+"roman": [
+"vishal"
+],
+"kind": "m"
+},
+{
+"deva": "विष्णु",
+"roman": [
+"vishnu"
+],
+"kind": "m"
+},
+{
+"deva": "विवेक",
+"roman": [
+"vivek"
+],
+"kind": "m"
+},
+{
+"deva": "यश",
+"roman": [
+"yash"
+],
+"kind": "m"
+},
+{
+"deva": "योगेश",
+"roman": [
+"yogesh"
+],
+"kind": "m"
+},
+{
+"deva": "आमिर",
+"roman": [
+"aamir",
+"amir"
+],
+"kind": "m"
+},
+{
+"deva": "अहमद",
+"roman": [
+"ahmed",
+"ahmad"
+],
+"kind": "m"
+},
+{
+"deva": "अली",
+"roman": [
+"ali"
+],
+"kind": "m"
+},
+{
+"deva": "अर्शद",
+"roman": [
+"arshad"
+],
+"kind": "m"
+},
+{
+"deva": "फ़ैज़",
+"roman": [
+"faiz"
+],
+"kind": "m"
+},
+{
+"deva": "हसन",
+"roman": [
+"hasan",
+"hassan"
+],
+"kind": "m"
+},
+{
+"deva": "हुसैन",
+"roman": [
+"hussain",
+"husain"
+],
+"kind": "m"
+},
+{
+"deva": "इमरान",
+"roman": [
+"imran"
+],
+"kind": "m"
+},
+{
+"deva": "इरफ़ान",
+"roman": [
+"irfan"
+],
+"kind": "m"
+},
+{
+"deva": "करीम",
+"roman": [
+"karim",
+"kareem"
+],
+"kind": "m"
+},
+{
+"deva": "मोहम्मद",
+"roman": [
+"mohammad",
+"mohammed",
+"muhammad",
+"mohd"
+],
+"kind": "m"
+},
+{
+"deva": "रहमान",
+"roman": [
+"rahman",
+"rehman"
+],
+"kind": "m"
+},
+{
+"deva": "सलमान",
+"roman": [
+"salman"
+],
+"kind": "m"
+},
+{
+"deva": "यूसुफ़",
+"roman": [
+"yusuf",
+"yousuf"
+],
+"kind": "m"
+},
+{
+"deva": "ज़ाकिर",
+"roman": [
+"zakir"
+],
+"kind": "m"
+},
+{
+"deva": "अमरजीत",
+"roman": [
+"amarjeet",
+"amarjit"
+],
+"kind": "x"
+},
+{
+"deva": "बलविंदर",
+"roman": [
+"balwinder"
+],
+"kind": "m"
+},
+{
+"deva": "गुरमीत",
+"roman": [
+"gurmeet"
+],
+"kind": "x"
+},
+{
+"deva": "हरजीत",
+"roman": [
+"harjeet",
+"harjit"
+],
+"kind": "x"
+},
+{
+"deva": "जसवंत",
+"roman": [
+"jaswant"
+],
+"kind": "m"
+},
+{
+"deva": "मनजीत",
+"roman": [
+"manjeet",
+"manjit"
+],
+"kind": "x"
+},
+{
+"deva": "सुखविंदर",
+"roman": [
+"sukhwinder",
+"sukhvinder"
+],
+"kind": "m"
+},
+{
+"deva": "डेविड",
+"roman": [
+"david"
+],
+"kind": "m"
+},
+{
+"deva": "जेम्स",
+"roman": [
+"james"
+],
+"kind": "m"
+},
+{
+"deva": "जॉन",
+"roman": [
+"john"
+],
+"kind": "m"
+},
+{
+"deva": "जोसेफ़",
+"roman": [
+"joseph"
+],
+"kind": "m"
+},
+{
+"deva": "माइकल",
+"roman": [
+"michael"
+],
+"kind": "m"
+},
+{
+"deva": "पॉल",
+"roman": [
+"paul"
+],
+"kind": "m"
+},
+{
+"deva": "पीटर",
+"roman": [
+"peter"
+],
+"kind": "m"
+},
+{
+"deva": "थॉमस",
+"roman": [
+"thomas"
+],
+"kind": "x"
+},
+{
+"deva": "मैथ्यू",
+"roman": [
+"mathew",
+"matthew"
+],
+"kind": "m"
+},
+{
+"deva": "अग्रवाल",
+"roman": [
+"agarwal",
+"aggarwal",
+"agrawal"
+],
+"kind": "s"
+},
+{
+"deva": "अंसारी",
+"roman": [
+"ansari"
+],
+"kind": "s"
+},
+{
+"deva": "अरोड़ा",
+"roman": [
+"arora"
+],
+"kind": "s"
+},
+{
+"deva": "बनर्जी",
+"roman": [
+"banerjee"
+],
+"kind": "s"
+},
+{
+"deva": "बंसल",
+"roman": [
+"bansal"
+],
+"kind": "s"
+},
+{
+"deva": "भाटिया",
+"roman": [
+"bhatia"
+],
+"kind": "s"
+},
+{
+"deva": "भट्ट",
+"roman": [
+"bhatt",
+"bhat"
+],
+"kind": "s"
+},
+{
+"deva": "बोस",
+"roman": [
+"bose"
+],
+"kind": "s"
+},
+{
+"deva": "चक्रवर्ती",
+"roman": [
+"chakraborty",
+"chakravarty"
+],
+"kind": "s"
+},
+{
+"deva": "चटर्जी",
+"roman": [
+"chatterjee"
+],
+"kind": "s"
+},
+{
+"deva": "चौधरी",
+"roman": [
+"chaudhary",
+"choudhary",
+"chowdhury"
+],
+"kind": "s"
+},
+{
+"deva": "चौहान",
+"roman": [
+"chauhan"
+],
+"kind": "s"
+},
+{
+"deva": "चोपड़ा",
+"roman": [
+"chopra"
+],
+"kind": "s"
+},
+{
+"deva": "दास",
+"roman": [
+"das"
+],
+"kind": "s"
+},
+{
+"deva": "दत्ता",
+"roman": [
+"datta",
+"dutta"
+],
+"kind": "s"
+},
+{
+"deva": "देशपांडे",
+"roman": [
+"deshpande"
+],
+"kind": "s"
+},
+{
+"deva": "ढिल्लों",
+"roman": [
+"dhillon"
+],
+"kind": "s"
+},
+{
+"deva": "दीक्षित",
+"roman": [
+"dixit",
+"dikshit"
+],
+"kind": "s"
+},
+{
+"deva": "दुबे",
+"roman": [
+"dubey",
+"dube"
+],
+"kind": "s"
+},
+{
+"deva": "फ़र्नांडिस",
+"roman": [
+"fernandes",
+"fernandez"
+],
+"kind": "s"
+},
+{
+"deva": "गायकवाड़",
+"roman": [
+"gaikwad"
+],
+"kind": "s"
+},
+{
+"deva": "घोष",
+"roman": [
+"ghosh"
+],
+"kind": "s"
+},
+{
+"deva": "गिल",
+"roman": [
+"gill"
+],
+"kind": "s"
+},
+{
+"deva": "गोयल",
+"roman": [
+"goyal"
+],
+"kind": "s"
+},
+{
+"deva": "ग्रेवाल",
+"roman": [
+"grewal"
+],
+"kind": "s"
+},
+{
+"deva": "गुप्ता",
+"roman": [
+"gupta"
+],
+"kind": "s"
+},
+{
+"deva": "अय्यर",
+"roman": [
+"iyer"
+],
+"kind": "s"
+},
+{
+"deva": "अयंगर",
+"roman": [
+"iyengar"
+],
+"kind": "s"
+},
+{
+"deva": "जाधव",
+"roman": [
+"jadhav"
+],
+"kind": "s"
+},
+{
+"deva": "जैन",
+"roman": [
+"jain"
+],
+"kind": "s"
+},
+{
+"deva": "झा",
+"roman": [
+"jha"
+],
+"kind": "s"
+},
+{
+"deva": "जोशी",
+"roman": [
+"joshi"
+],
+"kind": "s"
+},
+{
+"deva": "कपूर",
+"roman": [
+"kapoor"
+],
+"kind": "s"
+},
+{
+"deva": "कौर",
+"roman": [
+"kaur"
+],
+"kind": "s"
+},
+{
+"deva": "खन्ना",
+"roman": [
+"khanna"
+],
+"kind": "s"
+},
+{
+"deva": "ख़ान",
+"roman": [
+"khan"
+],
+"kind": "s"
+},
+{
+"deva": "कुलकर्णी",
+"roman": [
+"kulkarni"
+],
+"kind": "s"
+},
+{
+"deva": "कुमार",
+"roman": [
+"kumar"
+],
+"kind": "s"
+},
+{
+"deva": "कुमारी",
+"roman": [
+"kumari"
+],
+"kind": "s"
+},
+{
+"deva": "मल्होत्रा",
+"roman": [
+"malhotra"
+],
+"kind": "s"
+},
+{
+"deva": "मलिक",
+"roman": [
+"malik"
+],
+"kind": "s"
+},
+{
+"deva": "मेहता",
+"roman": [
+"mehta"
+],
+"kind": "s"
+},
+{
+"deva": "मेनन",
+"roman": [
+"menon"
+],
+"kind": "s"
+},
+{
+"deva": "मिश्रा",
+"roman": [
+"mishra"
+],
+"kind": "s"
+},
+{
+"deva": "मित्तल",
+"roman": [
+"mittal"
+],
+"kind": "s"
+},
+{
+"deva": "मुखर्जी",
+"roman": [
+"mukherjee"
+],
+"kind": "s"
+},
+{
+"deva": "नायडू",
+"roman": [
+"naidu"
+],
+"kind": "s"
+},
+{
+"deva": "नायर",
+"roman": [
+"nair"
+],
+"kind": "s"
+},
+{
+"deva": "पांडे",
+"roman": [
+"pandey",
+"pande"
+],
+"kind": "s"
+},
+{
+"deva": "पंडित",
+"roman": [
+"pandit"
+],
+"kind": "s"
+},
+{
+"deva": "पटेल",
+"roman": [
+"patel"
+],
+"kind": "s"
+},
+{
+"deva": "पाटिल",
+"roman": [
+"patil"
+],
+"kind": "s"
+},
+{
+"deva": "परेरा",
+"roman": [
+"pereira"
+],
+"kind": "s"
+},
+{
+"deva": "पिल्लई",
+"roman": [
+"pillai"
+],
+"kind": "s"
+},
+{
+"deva": "प्रसाद",
+"roman": [
+"prasad"
+],
+"kind": "s"
+},
+{
+"deva": "क़ुरैशी",
+"roman": [
+"qureshi"
+],
+"kind": "s"
+},
+{
+"deva": "राजपूत",
+"roman": [
+"rajput"
+],
+"kind": "s"
+},
+{
+"deva": "राव",
+"roman": [
+"rao"
+],
+"kind": "s"
+},
+{
+"deva": "राठौर",
+"roman": [
+"rathore"
+],
+"kind": "s"
+},
+{
+"deva": "राठौड़",
+"roman": [
+"rathod"
+],
+"kind": "s"
+},
+{
+"deva": "रेड्डी",
+"roman": [
+"reddy"
+],
+"kind": "s"
+},
+{
+"deva": "रॉय",
+"roman": [
+"roy"
+],
+"kind": "s"
+},
+{
+"deva": "संधू",
+"roman": [
+"sandhu"
+],
+"kind": "s"
+},
+{
+"deva": "सक्सेना",
+"roman": [
+"saxena"
+],
+"kind": "s"
+},
+{
+"deva": "सेन",
+"roman": [
+"sen"
+],
+"kind": "s"
+},
+{
+"deva": "सेठी",
+"roman": [
+"sethi"
+],
+"kind": "s"
+},
+{
+"deva": "शाह",
+"roman": [
+"shah"
+],
+"kind": "s"
+},
+{
+"deva": "शेख़",
+"roman": [
+"shaikh",
+"sheikh"
+],
+"kind": "s"
+},
+{
+"deva": "शर्मा",
+"roman": [
+"sharma"
+],
+"kind": "s"
+},
+{
+"deva": "शुक्ला",
+"roman": [
+"shukla"
+],
+"kind": "s"
+},
+{
+"deva": "सिंह",
+"roman": [
+"singh"
+],
+"kind": "s"
+},
+{
+"deva": "सिन्हा",
+"roman": [
+"sinha"
+],
+"kind": "s"
+},
+{
+"deva": "श्रीवास्तव",
+"roman": [
+"srivastava",
+"shrivastava"
+],
+"kind": "s"
+},
+{
+"deva": "सैयद",
+"roman": [
+"syed",
+"sayed"
+],
+"kind": "s"
+},
+{
+"deva": "ठाकुर",
+"roman": [
+"thakur"
+],
+"kind": "s"
+},
+{
+"deva": "तिवारी",
+"roman": [
+"tiwari"
+],
+"kind": "s"
+},
+{
+"deva": "त्रिपाठी",
+"roman": [
+"tripathi"
+],
+"kind": "s"
+},
+{
+"deva": "त्यागी",
+"roman": [
+"tyagi"
+],
+"kind": "s"
+},
+{
+"deva": "वर्मा",
+"roman": [
+"verma"
+],
+"kind": "s"
+},
+{
+"deva": "यादव",
+"roman": [
+"yadav"
+],
+"kind": "s"
+}
+]
+}

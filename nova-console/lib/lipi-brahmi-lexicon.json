@@ -3212,6 +3212,1114 @@
     "code": "01.1130",
     "artha": "प्राप्तौ"
    }
+  },
+  {
+   "cat": "sangya",
+   "head": "धंमविजय",
+   "forms": [
+    {
+     "deva": "धंमविजय",
+     "brahmi": "𑀥𑀁𑀫𑀯𑀺𑀚𑀬"
+    },
+    {
+     "deva": "धंमविजयो",
+     "brahmi": "𑀥𑀁𑀫𑀯𑀺𑀚𑀬𑁄"
+    },
+    {
+     "deva": "धमविजय",
+     "brahmi": "𑀥𑀫𑀯𑀺𑀚𑀬"
+    }
+   ],
+   "hi": "धम्म-विजय (धर्म से जीत)",
+   "en": "conquest by dhamma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "पलकम",
+   "forms": [
+    {
+     "deva": "पलकम",
+     "brahmi": "𑀧𑀮𑀓𑀫"
+    },
+    {
+     "deva": "पलकमेन",
+     "brahmi": "𑀧𑀮𑀓𑀫𑁂𑀦"
+    },
+    {
+     "deva": "पराक्रम",
+     "brahmi": "𑀧𑀭𑀸𑀓𑁆𑀭𑀫"
+    },
+    {
+     "deva": "पराक्रमेन",
+     "brahmi": "𑀧𑀭𑀸𑀓𑁆𑀭𑀫𑁂𑀦"
+    }
+   ],
+   "hi": "पराक्रम, प्रयत्न",
+   "en": "effort, exertion",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "हित",
+   "forms": [
+    {
+     "deva": "हित",
+     "brahmi": "𑀳𑀺𑀢"
+    },
+    {
+     "deva": "हितसुख",
+     "brahmi": "𑀳𑀺𑀢𑀲𑀼𑀔"
+    },
+    {
+     "deva": "हितसुखाये",
+     "brahmi": "𑀳𑀺𑀢𑀲𑀼𑀔𑀸𑀬𑁂"
+    },
+    {
+     "deva": "हिदतसुख",
+     "brahmi": "𑀳𑀺𑀤𑀢𑀲𑀼𑀔"
+    }
+   ],
+   "hi": "हित, कल्याण",
+   "en": "welfare",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "सुख",
+   "forms": [
+    {
+     "deva": "सुख",
+     "brahmi": "𑀲𑀼𑀔"
+    },
+    {
+     "deva": "सुखं",
+     "brahmi": "𑀲𑀼𑀔𑀁"
+    },
+    {
+     "deva": "सुखाये",
+     "brahmi": "𑀲𑀼𑀔𑀸𑀬𑁂"
+    },
+    {
+     "deva": "सुखीयनं",
+     "brahmi": "𑀲𑀼𑀔𑀻𑀬𑀦𑀁"
+    }
+   ],
+   "hi": "सुख",
+   "en": "happiness",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "लोक",
+   "forms": [
+    {
+     "deva": "लोक",
+     "brahmi": "𑀮𑁄𑀓"
+    },
+    {
+     "deva": "लोकस",
+     "brahmi": "𑀮𑁄𑀓𑀲"
+    },
+    {
+     "deva": "पललोक",
+     "brahmi": "𑀧𑀮𑀮𑁄𑀓"
+    },
+    {
+     "deva": "पलत",
+     "brahmi": "𑀧𑀮𑀢"
+    },
+    {
+     "deva": "हिदलोक",
+     "brahmi": "𑀳𑀺𑀤𑀮𑁄𑀓"
+    }
+   ],
+   "hi": "लोक, यह लोक और परलोक",
+   "en": "world, this world and the next",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "पुंञ",
+   "forms": [
+    {
+     "deva": "पुंञ",
+     "brahmi": "𑀧𑀼𑀁𑀜"
+    },
+    {
+     "deva": "पुञ",
+     "brahmi": "𑀧𑀼𑀜"
+    },
+    {
+     "deva": "पुंञं",
+     "brahmi": "𑀧𑀼𑀁𑀜𑀁"
+    },
+    {
+     "deva": "अपुंञ",
+     "brahmi": "𑀅𑀧𑀼𑀁𑀜"
+    }
+   ],
+   "hi": "पुण्य, अपुण्य",
+   "en": "merit, demerit",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "पाप",
+   "forms": [
+    {
+     "deva": "पाप",
+     "brahmi": "𑀧𑀸𑀧"
+    },
+    {
+     "deva": "पापं",
+     "brahmi": "𑀧𑀸𑀧𑀁"
+    },
+    {
+     "deva": "पापके",
+     "brahmi": "𑀧𑀸𑀧𑀓𑁂"
+    },
+    {
+     "deva": "पापे",
+     "brahmi": "𑀧𑀸𑀧𑁂"
+    }
+   ],
+   "hi": "पाप",
+   "en": "sin, evil",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "कलान",
+   "forms": [
+    {
+     "deva": "कलान",
+     "brahmi": "𑀓𑀮𑀸𑀦"
+    },
+    {
+     "deva": "कयान",
+     "brahmi": "𑀓𑀬𑀸𑀦"
+    },
+    {
+     "deva": "कलाणं",
+     "brahmi": "𑀓𑀮𑀸𑀡𑀁"
+    },
+    {
+     "deva": "कयाणं",
+     "brahmi": "𑀓𑀬𑀸𑀡𑀁"
+    }
+   ],
+   "hi": "कल्याण, भला काम",
+   "en": "good deed",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "sangya",
+   "head": "बहु",
+   "forms": [
+    {
+     "deva": "बहु",
+     "brahmi": "𑀩𑀳𑀼"
+    },
+    {
+     "deva": "बहुकं",
+     "brahmi": "𑀩𑀳𑀼𑀓𑀁"
+    },
+    {
+     "deva": "बहूनि",
+     "brahmi": "𑀩𑀳𑀽𑀦𑀺"
+    }
+   ],
+   "hi": "बहुत",
+   "en": "much, many",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "उठान",
+   "forms": [
+    {
+     "deva": "उठान",
+     "brahmi": "𑀉𑀞𑀸𑀦"
+    },
+    {
+     "deva": "उठाने",
+     "brahmi": "𑀉𑀞𑀸𑀦𑁂"
+    }
+   ],
+   "hi": "उत्थान, उद्यम",
+   "en": "exertion, industry",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "अपवियता",
+   "forms": [
+    {
+     "deva": "अपवियता",
+     "brahmi": "𑀅𑀧𑀯𑀺𑀬𑀢𑀸"
+    },
+    {
+     "deva": "अपभंडता",
+     "brahmi": "𑀅𑀧𑀪𑀁𑀟𑀢𑀸"
+    }
+   ],
+   "hi": "कम ख़र्च, कम संग्रह",
+   "en": "spending little, owning little",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "वचगुति",
+   "forms": [
+    {
+     "deva": "वचगुति",
+     "brahmi": "𑀯𑀘𑀕𑀼𑀢𑀺"
+    },
+    {
+     "deva": "वचगुती",
+     "brahmi": "𑀯𑀘𑀕𑀼𑀢𑀻"
+    }
+   ],
+   "hi": "वाणी का संयम",
+   "en": "restraint of speech",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "मादव",
+   "forms": [
+    {
+     "deva": "मादव",
+     "brahmi": "𑀫𑀸𑀤𑀯"
+    },
+    {
+     "deva": "मादवं",
+     "brahmi": "𑀫𑀸𑀤𑀯𑀁"
+    },
+    {
+     "deva": "मादवे",
+     "brahmi": "𑀫𑀸𑀤𑀯𑁂"
+    }
+   ],
+   "hi": "मृदुता",
+   "en": "gentleness",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "कतंञता",
+   "forms": [
+    {
+     "deva": "कतंञता",
+     "brahmi": "𑀓𑀢𑀁𑀜𑀢𑀸"
+    },
+    {
+     "deva": "कतञता",
+     "brahmi": "𑀓𑀢𑀜𑀢𑀸"
+    }
+   ],
+   "hi": "कृतज्ञता",
+   "en": "gratitude",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "दढभतिता",
+   "forms": [
+    {
+     "deva": "दढभतिता",
+     "brahmi": "𑀤𑀠𑀪𑀢𑀺𑀢𑀸"
+    },
+    {
+     "deva": "दिढभतिता",
+     "brahmi": "𑀤𑀺𑀠𑀪𑀢𑀺𑀢𑀸"
+    }
+   ],
+   "hi": "दृढ़ भक्ति",
+   "en": "firm devotion",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "भावसुधि",
+   "forms": [
+    {
+     "deva": "भावसुधि",
+     "brahmi": "𑀪𑀸𑀯𑀲𑀼𑀥𑀺"
+    },
+    {
+     "deva": "भावसुधी",
+     "brahmi": "𑀪𑀸𑀯𑀲𑀼𑀥𑀻"
+    }
+   ],
+   "hi": "भाव की शुद्धि",
+   "en": "purity of heart",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "जीव",
+   "forms": [
+    {
+     "deva": "जीव",
+     "brahmi": "𑀚𑀻𑀯"
+    },
+    {
+     "deva": "जीवेन",
+     "brahmi": "𑀚𑀻𑀯𑁂𑀦"
+    },
+    {
+     "deva": "जीवे",
+     "brahmi": "𑀚𑀻𑀯𑁂"
+    }
+   ],
+   "hi": "जीव, जीवन",
+   "en": "life, living being",
+   "topic": "dharma",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "गुलु",
+   "forms": [
+    {
+     "deva": "गुलु",
+     "brahmi": "𑀕𑀼𑀮𑀼"
+    },
+    {
+     "deva": "गुरु",
+     "brahmi": "𑀕𑀼𑀭𑀼"
+    },
+    {
+     "deva": "गुलुनं",
+     "brahmi": "𑀕𑀼𑀮𑀼𑀦𑀁"
+    }
+   ],
+   "hi": "गुरु, बड़े",
+   "en": "teachers, elders",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "वुढ",
+   "forms": [
+    {
+     "deva": "वुढ",
+     "brahmi": "𑀯𑀼𑀠"
+    },
+    {
+     "deva": "वुढानं",
+     "brahmi": "𑀯𑀼𑀠𑀸𑀦𑀁"
+    },
+    {
+     "deva": "थैर",
+     "brahmi": "𑀣𑁃𑀭"
+    }
+   ],
+   "hi": "वृद्ध",
+   "en": "the old, elders",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "मित",
+   "forms": [
+    {
+     "deva": "मित",
+     "brahmi": "𑀫𑀺𑀢"
+    },
+    {
+     "deva": "मितसंथुत",
+     "brahmi": "𑀫𑀺𑀢𑀲𑀁𑀣𑀼𑀢"
+    },
+    {
+     "deva": "ञाति",
+     "brahmi": "𑀜𑀸𑀢𑀺"
+    },
+    {
+     "deva": "ञातिक",
+     "brahmi": "𑀜𑀸𑀢𑀺𑀓"
+    },
+    {
+     "deva": "ञातिकानं",
+     "brahmi": "𑀜𑀸𑀢𑀺𑀓𑀸𑀦𑀁"
+    }
+   ],
+   "hi": "मित्र, परिचित, संबंधी",
+   "en": "friends, acquaintances, relatives",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "सामिक",
+   "forms": [
+    {
+     "deva": "सामिक",
+     "brahmi": "𑀲𑀸𑀫𑀺𑀓"
+    },
+    {
+     "deva": "सुवामिक",
+     "brahmi": "𑀲𑀼𑀯𑀸𑀫𑀺𑀓"
+    },
+    {
+     "deva": "सुवामिकेन",
+     "brahmi": "𑀲𑀼𑀯𑀸𑀫𑀺𑀓𑁂𑀦"
+    }
+   ],
+   "hi": "स्वामी, मालिक",
+   "en": "master",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "पासंड",
+   "forms": [
+    {
+     "deva": "पासंड",
+     "brahmi": "𑀧𑀸𑀲𑀁𑀟"
+    },
+    {
+     "deva": "पासंडानि",
+     "brahmi": "𑀧𑀸𑀲𑀁𑀟𑀸𑀦𑀺"
+    },
+    {
+     "deva": "पासंडेसु",
+     "brahmi": "𑀧𑀸𑀲𑀁𑀟𑁂𑀲𑀼"
+    }
+   ],
+   "hi": "संप्रदाय",
+   "en": "religious sects",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "आजीविक",
+   "forms": [
+    {
+     "deva": "आजीविक",
+     "brahmi": "𑀆𑀚𑀻𑀯𑀺𑀓"
+    },
+    {
+     "deva": "आजीविकेसु",
+     "brahmi": "𑀆𑀚𑀻𑀯𑀺𑀓𑁂𑀲𑀼"
+    },
+    {
+     "deva": "निगंठ",
+     "brahmi": "𑀦𑀺𑀕𑀁𑀞"
+    },
+    {
+     "deva": "निगंठेसु",
+     "brahmi": "𑀦𑀺𑀕𑀁𑀞𑁂𑀲𑀼"
+    }
+   ],
+   "hi": "आजीविक, निर्ग्रन्थ (जैन)",
+   "en": "Ajivikas, Nirgranthas (Jains)",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "अटवि",
+   "forms": [
+    {
+     "deva": "अटवि",
+     "brahmi": "𑀅𑀝𑀯𑀺"
+    },
+    {
+     "deva": "अटवी",
+     "brahmi": "𑀅𑀝𑀯𑀻"
+    },
+    {
+     "deva": "अटविय",
+     "brahmi": "𑀅𑀝𑀯𑀺𑀬"
+    }
+   ],
+   "hi": "वन-प्रदेश के लोग",
+   "en": "forest peoples",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "अंतियोक",
+   "forms": [
+    {
+     "deva": "अंतियोक",
+     "brahmi": "𑀅𑀁𑀢𑀺𑀬𑁄𑀓"
+    },
+    {
+     "deva": "अंतियोगो",
+     "brahmi": "𑀅𑀁𑀢𑀺𑀬𑁄𑀕𑁄"
+    },
+    {
+     "deva": "तुलमय",
+     "brahmi": "𑀢𑀼𑀮𑀫𑀬"
+    },
+    {
+     "deva": "तुरमायो",
+     "brahmi": "𑀢𑀼𑀭𑀫𑀸𑀬𑁄"
+    },
+    {
+     "deva": "अंतेकिन",
+     "brahmi": "𑀅𑀁𑀢𑁂𑀓𑀺𑀦"
+    },
+    {
+     "deva": "अंतिकिनि",
+     "brahmi": "𑀅𑀁𑀢𑀺𑀓𑀺𑀦𑀺"
+    },
+    {
+     "deva": "मक",
+     "brahmi": "𑀫𑀓"
+    },
+    {
+     "deva": "मगा",
+     "brahmi": "𑀫𑀕𑀸"
+    },
+    {
+     "deva": "अलिकसुदल",
+     "brahmi": "𑀅𑀮𑀺𑀓𑀲𑀼𑀤𑀮"
+    },
+    {
+     "deva": "अलिकसुंदरो",
+     "brahmi": "𑀅𑀮𑀺𑀓𑀲𑀼𑀁𑀤𑀭𑁄"
+    }
+   ],
+   "hi": "अंतियोक, तुरमय, अंतेकिन, मक, अलिकसुंदर (यवन राजा)",
+   "en": "Antiochus, Ptolemy, Antigonus, Magas, Alexander (Greek kings)",
+   "topic": "people",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "धंममहामात",
+   "forms": [
+    {
+     "deva": "धंममहामात",
+     "brahmi": "𑀥𑀁𑀫𑀫𑀳𑀸𑀫𑀸𑀢"
+    },
+    {
+     "deva": "धंममहामाता",
+     "brahmi": "𑀥𑀁𑀫𑀫𑀳𑀸𑀫𑀸𑀢𑀸"
+    },
+    {
+     "deva": "धममहामात",
+     "brahmi": "𑀥𑀫𑀫𑀳𑀸𑀫𑀸𑀢"
+    }
+   ],
+   "hi": "धम्म-महामात्र",
+   "en": "officers of dhamma",
+   "topic": "administration",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "परिसा",
+   "forms": [
+    {
+     "deva": "परिसा",
+     "brahmi": "𑀧𑀭𑀺𑀲𑀸"
+    },
+    {
+     "deva": "पलिसा",
+     "brahmi": "𑀧𑀮𑀺𑀲𑀸"
+    },
+    {
+     "deva": "पलिसाये",
+     "brahmi": "𑀧𑀮𑀺𑀲𑀸𑀬𑁂"
+    }
+   ],
+   "hi": "परिषद",
+   "en": "council",
+   "topic": "administration",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "अनुसंयान",
+   "forms": [
+    {
+     "deva": "अनुसंयान",
+     "brahmi": "𑀅𑀦𑀼𑀲𑀁𑀬𑀸𑀦"
+    },
+    {
+     "deva": "अनुसयान",
+     "brahmi": "𑀅𑀦𑀼𑀲𑀬𑀸𑀦"
+    },
+    {
+     "deva": "अनुसंयानं",
+     "brahmi": "𑀅𑀦𑀼𑀲𑀁𑀬𑀸𑀦𑀁"
+    }
+   ],
+   "hi": "दौरा (निरीक्षण यात्रा)",
+   "en": "tour of inspection",
+   "topic": "administration",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "विहालयात",
+   "forms": [
+    {
+     "deva": "विहालयात",
+     "brahmi": "𑀯𑀺𑀳𑀸𑀮𑀬𑀸𑀢"
+    },
+    {
+     "deva": "विहारयात",
+     "brahmi": "𑀯𑀺𑀳𑀸𑀭𑀬𑀸𑀢"
+    },
+    {
+     "deva": "धंमयात",
+     "brahmi": "𑀥𑀁𑀫𑀬𑀸𑀢"
+    },
+    {
+     "deva": "धंमयाता",
+     "brahmi": "𑀥𑀁𑀫𑀬𑀸𑀢𑀸"
+    }
+   ],
+   "hi": "विहार-यात्रा, धम्म-यात्रा",
+   "en": "pleasure tours, dhamma tours",
+   "topic": "administration",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "मछ",
+   "forms": [
+    {
+     "deva": "मछ",
+     "brahmi": "𑀫𑀙"
+    },
+    {
+     "deva": "मछे",
+     "brahmi": "𑀫𑀙𑁂"
+    }
+   ],
+   "hi": "मछली",
+   "en": "fish",
+   "topic": "animals",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "मग",
+   "forms": [
+    {
+     "deva": "मग",
+     "brahmi": "𑀫𑀕"
+    },
+    {
+     "deva": "मगेसु",
+     "brahmi": "𑀫𑀕𑁂𑀲𑀼"
+    }
+   ],
+   "hi": "मार्ग",
+   "en": "roads",
+   "topic": "buildings",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "निसिढि",
+   "forms": [
+    {
+     "deva": "निसिढि",
+     "brahmi": "𑀦𑀺𑀲𑀺𑀠𑀺"
+    },
+    {
+     "deva": "निसिढिया",
+     "brahmi": "𑀦𑀺𑀲𑀺𑀠𑀺𑀬𑀸"
+    },
+    {
+     "deva": "आवसथ",
+     "brahmi": "𑀆𑀯𑀲𑀣"
+    },
+    {
+     "deva": "आवसथानि",
+     "brahmi": "𑀆𑀯𑀲𑀣𑀸𑀦𑀺"
+    }
+   ],
+   "hi": "विश्राम-स्थान",
+   "en": "rest houses",
+   "topic": "buildings",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "चोड",
+   "forms": [
+    {
+     "deva": "चोड",
+     "brahmi": "𑀘𑁄𑀟"
+    },
+    {
+     "deva": "चोडा",
+     "brahmi": "𑀘𑁄𑀟𑀸"
+    },
+    {
+     "deva": "पंडिय",
+     "brahmi": "𑀧𑀁𑀟𑀺𑀬"
+    },
+    {
+     "deva": "पंडिया",
+     "brahmi": "𑀧𑀁𑀟𑀺𑀬𑀸"
+    },
+    {
+     "deva": "सतियपुत",
+     "brahmi": "𑀲𑀢𑀺𑀬𑀧𑀼𑀢"
+    },
+    {
+     "deva": "सतियपुतो",
+     "brahmi": "𑀲𑀢𑀺𑀬𑀧𑀼𑀢𑁄"
+    },
+    {
+     "deva": "केरलपुत",
+     "brahmi": "𑀓𑁂𑀭𑀮𑀧𑀼𑀢"
+    },
+    {
+     "deva": "केतलपुतो",
+     "brahmi": "𑀓𑁂𑀢𑀮𑀧𑀼𑀢𑁄"
+    },
+    {
+     "deva": "तंबपंनि",
+     "brahmi": "𑀢𑀁𑀩𑀧𑀁𑀦𑀺"
+    },
+    {
+     "deva": "तंबपंनी",
+     "brahmi": "𑀢𑀁𑀩𑀧𑀁𑀦𑀻"
+    }
+   ],
+   "hi": "चोल, पाण्ड्य, सतियपुत्र, केरलपुत्र, ताम्रपर्णी",
+   "en": "Cholas, Pandyas, Satiyaputras, Keralaputras, Tamraparni",
+   "topic": "places",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "anya",
+   "head": "संबोधि",
+   "forms": [
+    {
+     "deva": "संबोधि",
+     "brahmi": "𑀲𑀁𑀩𑁄𑀥𑀺"
+    },
+    {
+     "deva": "संबोधिं",
+     "brahmi": "𑀲𑀁𑀩𑁄𑀥𑀺𑀁"
+    }
+   ],
+   "hi": "संबोधि (बोधगया)",
+   "en": "Sambodhi (Bodh Gaya)",
+   "topic": "places",
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "लोपापित",
+   "forms": [
+    {
+     "deva": "लोपापित",
+     "brahmi": "𑀮𑁄𑀧𑀸𑀧𑀺𑀢"
+    },
+    {
+     "deva": "लोपापितानि",
+     "brahmi": "𑀮𑁄𑀧𑀸𑀧𑀺𑀢𑀸𑀦𑀺"
+    },
+    {
+     "deva": "रोपापितानि",
+     "brahmi": "𑀭𑁄𑀧𑀸𑀧𑀺𑀢𑀸𑀦𑀺"
+    },
+    {
+     "deva": "रोपापितं",
+     "brahmi": "𑀭𑁄𑀧𑀸𑀧𑀺𑀢𑀁"
+    }
+   ],
+   "hi": "लगवाया (पेड़)",
+   "en": "caused to be planted",
+   "dhatu": {
+    "slp1": "ruha",
+    "deva": "रुह",
+    "code": "01.0995",
+    "artha": "बीजजन्मनि प्रादुर्भावे च"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "खानापित",
+   "forms": [
+    {
+     "deva": "खानापित",
+     "brahmi": "𑀔𑀸𑀦𑀸𑀧𑀺𑀢"
+    },
+    {
+     "deva": "खानापितानि",
+     "brahmi": "𑀔𑀸𑀦𑀸𑀧𑀺𑀢𑀸𑀦𑀺"
+    }
+   ],
+   "hi": "खुदवाया (कुएँ)",
+   "en": "caused to be dug",
+   "dhatu": {
+    "slp1": "Kanu",
+    "deva": "खनु",
+    "code": "01.1020",
+    "artha": "अवदारणे"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "पोसितविये",
+   "forms": [
+    {
+     "deva": "पोसितविये",
+     "brahmi": "𑀧𑁄𑀲𑀺𑀢𑀯𑀺𑀬𑁂"
+    },
+    {
+     "deva": "पुसितविये",
+     "brahmi": "𑀧𑀼𑀲𑀺𑀢𑀯𑀺𑀬𑁂"
+    }
+   ],
+   "hi": "पोषण करना चाहिए",
+   "en": "should be fed",
+   "dhatu": {
+    "slp1": "puza",
+    "deva": "पुष",
+    "code": "01.0797",
+    "artha": "पुष्टौ"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "हंतवियं",
+   "forms": [
+    {
+     "deva": "हंतवियं",
+     "brahmi": "𑀳𑀁𑀢𑀯𑀺𑀬𑀁"
+    },
+    {
+     "deva": "हनेयु",
+     "brahmi": "𑀳𑀦𑁂𑀬𑀼"
+    },
+    {
+     "deva": "हंञंति",
+     "brahmi": "𑀳𑀁𑀜𑀁𑀢𑀺"
+    },
+    {
+     "deva": "हंञियिसंति",
+     "brahmi": "𑀳𑀁𑀜𑀺𑀬𑀺𑀲𑀁𑀢𑀺"
+    }
+   ],
+   "hi": "मारना",
+   "en": "to kill",
+   "dhatu": {
+    "slp1": "hana",
+    "deva": "हन",
+    "code": "02.0002",
+    "artha": "हिंसागत्योः"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "जानेयु",
+   "forms": [
+    {
+     "deva": "जानेयु",
+     "brahmi": "𑀚𑀸𑀦𑁂𑀬𑀼"
+    },
+    {
+     "deva": "जानंतु",
+     "brahmi": "𑀚𑀸𑀦𑀁𑀢𑀼"
+    },
+    {
+     "deva": "जानितविये",
+     "brahmi": "𑀚𑀸𑀦𑀺𑀢𑀯𑀺𑀬𑁂"
+    },
+    {
+     "deva": "जानतु",
+     "brahmi": "𑀚𑀸𑀦𑀢𑀼"
+    }
+   ],
+   "hi": "जानें",
+   "en": "should know",
+   "dhatu": {
+    "slp1": "jYA",
+    "deva": "ज्ञा",
+    "code": "09.0043",
+    "artha": "अवबोधने"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "होति",
+   "forms": [
+    {
+     "deva": "होति",
+     "brahmi": "𑀳𑁄𑀢𑀺"
+    },
+    {
+     "deva": "हुवेयु",
+     "brahmi": "𑀳𑀼𑀯𑁂𑀬𑀼"
+    },
+    {
+     "deva": "हुसति",
+     "brahmi": "𑀳𑀼𑀲𑀢𑀺"
+    },
+    {
+     "deva": "हुथा",
+     "brahmi": "𑀳𑀼𑀣𑀸"
+    }
+   ],
+   "hi": "होता है, हुआ",
+   "en": "is, was",
+   "dhatu": {
+    "slp1": "BU",
+    "deva": "भू",
+    "code": "01.0001",
+    "artha": "सत्तायाम्"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "पुछितविये",
+   "forms": [
+    {
+     "deva": "पुछितविये",
+     "brahmi": "𑀧𑀼𑀙𑀺𑀢𑀯𑀺𑀬𑁂"
+    },
+    {
+     "deva": "पुछिसामि",
+     "brahmi": "𑀧𑀼𑀙𑀺𑀲𑀸𑀫𑀺"
+    }
+   ],
+   "hi": "पूछना",
+   "en": "to ask",
+   "dhatu": {
+    "slp1": "praCa",
+    "deva": "प्रछ",
+    "code": "06.0149",
+    "artha": "ज्ञीप्सायाम्"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "खमितवे",
+   "forms": [
+    {
+     "deva": "खमितवे",
+     "brahmi": "𑀔𑀫𑀺𑀢𑀯𑁂"
+    },
+    {
+     "deva": "खमितविये",
+     "brahmi": "𑀔𑀫𑀺𑀢𑀯𑀺𑀬𑁂"
+    },
+    {
+     "deva": "खमिसति",
+     "brahmi": "𑀔𑀫𑀺𑀲𑀢𑀺"
+    }
+   ],
+   "hi": "क्षमा करना",
+   "en": "to forgive",
+   "dhatu": {
+    "slp1": "kzamUz",
+    "deva": "क्षमूष्",
+    "code": "01.0510",
+    "artha": "सहने"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "पापुनाति",
+   "forms": [
+    {
+     "deva": "पापुनाति",
+     "brahmi": "𑀧𑀸𑀧𑀼𑀦𑀸𑀢𑀺"
+    },
+    {
+     "deva": "पापोति",
+     "brahmi": "𑀧𑀸𑀧𑁄𑀢𑀺"
+    },
+    {
+     "deva": "पापोवा",
+     "brahmi": "𑀧𑀸𑀧𑁄𑀯𑀸"
+    }
+   ],
+   "hi": "पाता है (प्र + आप्)",
+   "en": "attains (pra + āp)",
+   "dhatu": {
+    "slp1": "Apx",
+    "deva": "आपॢ",
+    "code": "05.0016",
+    "artha": "व्याप्तौ"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "वदति",
+   "forms": [
+    {
+     "deva": "वदति",
+     "brahmi": "𑀯𑀤𑀢𑀺"
+    },
+    {
+     "deva": "वदेयु",
+     "brahmi": "𑀯𑀤𑁂𑀬𑀼"
+    },
+    {
+     "deva": "वदितविये",
+     "brahmi": "𑀯𑀤𑀺𑀢𑀯𑀺𑀬𑁂"
+    }
+   ],
+   "hi": "बोलता है",
+   "en": "speaks",
+   "dhatu": {
+    "slp1": "vada",
+    "deva": "वद",
+    "code": "01.1164",
+    "artha": "व्यक्तायां वाचि"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
+  },
+  {
+   "cat": "dhatu",
+   "head": "मलेयु",
+   "forms": [
+    {
+     "deva": "मलेयु",
+     "brahmi": "𑀫𑀮𑁂𑀬𑀼"
+    },
+    {
+     "deva": "मरेयु",
+     "brahmi": "𑀫𑀭𑁂𑀬𑀼"
+    }
+   ],
+   "hi": "मरें",
+   "en": "die",
+   "dhatu": {
+    "slp1": "mfN",
+    "deva": "मृङ्",
+    "code": "06.0139",
+    "artha": "प्राणत्यागे"
+   },
+   "review": "Check against E. Hultzsch, Inscriptions of Asoka (1925), word index"
   }
  ]
 }

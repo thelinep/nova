@@ -199,7 +199,7 @@ const S = {
 try { const p = JSON.parse(localStorage.getItem('maataa.lipi') || '{}'); if (p.focus) S.focus = p.focus; if (p.study) S.study = p.study; } catch (_) { /* per-browser convenience only */ }
 const remember = () => { try { localStorage.setItem('maataa.lipi', JSON.stringify({ focus: S.focus, study: S.study })); } catch (_) { /* ignore */ } };
 
-const TABS = [['welcome', 'Welcome'], ['letters', 'Letters'], ['convert', 'Convert'], ['conjuncts', 'Conjunct editor'], ['gallery', 'Brahmi gallery'], ['indus', 'Indus signs'], ['scripts', 'Scripts'], ['learn', 'Learn'], ['workshops', 'Workshops'], ['newsroom', 'Newsroom'], ['atlas', 'Text atlas'], ['chronology', 'Chronology']];
+const TABS = [['welcome', 'Welcome'], ['letters', 'Letters'], ['kosh', 'Kosh · कोश'], ['convert', 'Convert'], ['conjuncts', 'Conjunct editor'], ['gallery', 'Brahmi gallery'], ['indus', 'Indus signs'], ['scripts', 'Scripts'], ['learn', 'Learn'], ['workshops', 'Workshops'], ['newsroom', 'Newsroom'], ['atlas', 'Text atlas'], ['chronology', 'Chronology']];
 const ALPHABET = 'अ आ इ ई उ ऊ ऋ ए ऐ ओ औ · क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह · ० १ २ ३ ४ ५ ६ ७ ८ ९';
 
 /** Renders Lipi OS into root. deps: { apiGet, apiPost, toast, escapeHtml, FIELD, web } */
@@ -214,7 +214,7 @@ export async function renderLipiOS(root, deps, tab) {
     <div id="loBody" data-no-list-tools></div>`;
   root.querySelectorAll('[data-lo-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.loTab; renderLipiOS(root, deps); });
   const body = root.querySelector('#loBody');
-  const fn = { welcome, letters, conjuncts, gallery, indus, convert, scripts, learn, workshops, newsroom, atlas, chronology }[S.tab] || welcome;
+  const fn = { welcome, letters, kosh, conjuncts, gallery, indus, convert, scripts, learn, workshops, newsroom, atlas, chronology }[S.tab] || welcome;
   try { await fn(body, deps, () => renderLipiOS(root, deps)); } catch (e) { body.innerHTML = `<p class="empty-hint" style="color:var(--red)">${h(e.message)}</p>`; }
 }
 
@@ -808,6 +808,35 @@ function wireExport(el, deps, readText) {
 }
 
 // --- scripts registry --------------------------------------------------------------------------------
+// --- kosh: words of the inscriptions and the name list ---------------------------------------------
+const KS = { q: '', kind: 'words', cat: '' };
+async function kosh(el, deps, rerender) {
+  const h = deps.escapeHtml;
+  const d = await deps.apiGet(`/api/lipi/kosh?kind=${KS.kind}&q=${encodeURIComponent(KS.q)}&cat=${encodeURIComponent(KS.cat)}`);
+  const brah = fontStyle('Brah+');
+  const tab = (id, label, n) => `<button class="lo-chip" aria-pressed="${KS.kind === id}" data-kind="${id}">${label} · ${n}</button>`;
+  const wordCard = e => `<div class="panel" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:30px;line-height:1.5;${brah}">${h(e.forms[0].brahmi)}</span>
+        <span class="lo-note">${h(d.categories[e.cat] || e.cat)}${e.topic ? ' · ' + h(d.topics[e.topic] || e.topic) : ''}</span></div>
+      <div><b lang="hi">${h(e.head)}</b> · <span lang="hi">${h(e.hi)}</span> · ${h(e.en)}</div>
+      ${e.dhatu ? `<div class="lo-note">Dhatu <b lang="hi">${h(e.dhatu.deva)}</b>${e.dhatu.code ? ' · Dhatupatha ' + h(e.dhatu.code) : ''}${e.dhatu.artha ? ' · <span lang="hi">' + h(e.dhatu.artha) + '</span>' : ''}</div>` : ''}
+      ${e.forms.length > 1 ? `<details><summary class="lo-note">${e.forms.length} forms</summary><div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px">${e.forms.map(f => `<span><span style="${brah}">${h(f.brahmi)}</span> <span class="lo-note" lang="hi">${h(f.deva)}</span></span>`).join('')}</div></details>` : ''}
+      ${e.review ? `<span class="lo-note" style="color:var(--amber)">To check: ${h(e.review)}</span>` : ''}</div>`;
+  el.innerHTML = `<div class="lo-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      ${tab('words', 'शब्द कोश · inscription words', d.counts.words)}${tab('names', 'नाम कोश · names', d.counts.names)}
+      <input id="koQ" placeholder="${KS.kind === 'names' ? 'Search: Krishna, लक्ष्मी…' : 'Search: धंम, king, dhatu…'}" value="${h(KS.q)}" style="${deps.FIELD};min-width:240px">
+      ${KS.kind === 'words' ? `<select id="koCat" style="${deps.FIELD}"><option value="">All kinds</option>${Object.entries(d.categories).map(([k, v]) => `<option value="${k}" ${KS.cat === k ? 'selected' : ''}>${h(v)}</option>`).join('')}</select>` : ''}</div>
+    ${KS.kind === 'words' ? `<p class="lo-note">${d.counts.words} headwords, ${d.counts.forms} forms written in Brahmi. ${h(d.about.words)} ${d.counts.toReview} entries added on 8 Dec 2026 are marked to check against Hultzsch.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:8px">${d.words.map(wordCard).join('') || '<p class="lo-note">No word matches.</p>'}</div>`
+    : `<p class="lo-note">${d.counts.names} names, ${d.counts.spellings} Roman spellings. ${h(d.about.names)} The kiosk looks a name up here first; a name not listed is read by rule.</p>
+      <div class="panel" style="padding:0;overflow:auto;max-height:640px;margin-top:8px"><table class="lo-table"><thead><tr><th>Brahmi</th><th>Hindi</th><th>Typed as</th><th>Kind</th></tr></thead><tbody>
+      ${d.names.map(n => `<tr><td style="font-size:22px;${brah}">${h(n.brahmi)}</td><td lang="hi" style="font-size:16px">${h(n.deva)}</td><td>${n.roman.map(h).join(', ')}</td><td class="lo-note">${h(d.kinds[n.kind] || n.kind)}</td></tr>`).join('') || '<tr><td colspan="4" class="lo-note">No name matches.</td></tr>'}
+      </tbody></table></div>`}`;
+  el.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { KS.kind = b.dataset.kind; KS.q = ''; KS.cat = ''; rerender(); });
+  let t; el.querySelector('#koQ').oninput = e => { clearTimeout(t); t = setTimeout(() => { KS.q = e.target.value; rerender(); }, 300); };
+  const cat = el.querySelector('#koCat'); if (cat) cat.onchange = () => { KS.cat = cat.value; rerender(); };
+}
+
 async function scripts(el, deps, rerender) {
   const h = deps.escapeHtml;
   S.reg.data = await deps.apiGet(`/api/lipi/registry?q=${encodeURIComponent(S.reg.q)}&tier=${encodeURIComponent(S.reg.tier)}`);
