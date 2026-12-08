@@ -167,6 +167,8 @@ function centreInk(el) {
 }
 const refit = () => document.querySelectorAll('.card .t').forEach(fit);
 addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(refit, 120); });
+// A script font arrives after its first text is drawn and sized with a fallback: size the cards again when it does.
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => { clearTimeout(refit.t); refit.t = setTimeout(refit, 60); });
 
 function startAttract() {
   stopAttract(); $('cards').classList.add('fade');
