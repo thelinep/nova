@@ -34,13 +34,12 @@ Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018R
 - guru (2026-12-07, without torch): 395 run, 394 pass; 7 torch files not run. Earlier on the Mac: 494 pass, 5 skipped, **1 VM-only flaky**: `tests/test_model_artifact_inspector.py::test_same_size_rewrite_with_mtime_restore_is_rejected` (Linux VM has coarse ctime; passes on the Mac). The earlier "7 failing" guru tests all pass now — no code change was needed.
 - Real-model checks: `launchers/Maataa - Test with real models.command` (runs `nova-console/scripts/validate-real-models.js`: loop, summarize, translate, translate-glossary, slides, shotlist, shotlist-hindi, vision, 11 Indian languages). `launchers/Maataa - Try a new model.command` pulls + checks + keep/remove.
 
-## 5. Local models (Mac: 18 GB RAM, ~12 GB disk free on 2026-12-07)
+## 5. Local models (Mac: 18 GB RAM, ~9.9 GB disk free on 2026-12-07 after cleanup)
 | Model | Status |
 |---|---|
 | `maataa` (Llama 3.2 + system prompt) | fast English work; Llama 3.2 Community License. Model list last checked on the Mac 2026-11-12. |
 | `qwen3.5:9b-q4_K_M` | **main model** (decided 2026-12-07; `lib/main-model.js`, override `MAATAA_MAIN_MODEL`). 11/11 Indic, vision, Apache 2.0. Needs the glossary for name spelling. Skills send `think:false`. |
-| `gemma4:12b-it-q4_K_M` | good but slow, ~8 GB; removal pending Hemant's OK |
-| removed | llama3.2-vision (broken on Ollama ≥0.30), qwen2.5-coder:7b, gpt-oss:20b (flaky under memory pressure) |
+| removed | gemma4:12b (2026-12-07, to free disk), llama3.2-vision (broken on Ollama ≥0.30), qwen2.5-coder:7b, gpt-oss:20b (flaky under memory pressure) |
 - Ollama 0.40.x. Prefer `-q4_K_M` tags: plain tags may pull MLX builds (slower; no `format:'json'` → we fall back to plain text in `lib/ollama.js`).
 - Embeddings: default `nomic-embed-text` (`lib/knowledge.js`, env `EMBED_MODEL`).
 
@@ -66,7 +65,7 @@ Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018R
 
 ## 7. Open decisions (ask Hemant)
 1. ~~Main model~~ — done 2026-12-07 (License list updated; Phase 1 kit tab may still name the old model).
-2. Remove `gemma4` (~8 GB)?
+2. ~~Remove `gemma4`~~ — removed 2026-12-07 (disk was full; 9.9 GB free after cleanup).
 3. Build a **Settings name-glossary** (saved once, applied to every translation)?
 4. (Latest ask) Coding / folder-understanding models: proposed adding two checks to `validate-real-models.js` — (a) answer a question from a file, (b) edit a file via a tool call — then compare `qwen3.5:9b` vs `ministral-3:8b` (~6 GB, reliable tool calls), and `nomic-embed-text` vs `qwen3-embedding:0.6b` (multilingual, code). Raise `num_ctx` to ~32k for coding (not more on 18 GB). Big coders (qwen3-coder:30b, devstral) do not fit this Mac.
 
