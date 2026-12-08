@@ -49,3 +49,29 @@ test('every script reports how its halant shows', () => {
   assert.equal(by.Brah, 'visible'); assert.equal(by['Brah+'], 'stacked'); assert.equal(by.Takr, 'visible'); assert.equal(by.Khar, 'stacked');
   assert.equal(lipi.viramaOf('Brah'), '\u{11046}');
 });
+
+test('Brahmi+ era styles: same text as Brahmi, listed for Convert, own fonts, kept off the letters board', () => {
+  const eras = lipi.BRAHMI_ERAS;
+  assert.deepEqual(eras.map(e => e.code), ['Brah+Kush', 'Brah+Gupt', 'Brah+Turk']);
+  const list = lipi.list(), codes = list.map(s => s.code);
+  assert.deepEqual(codes.slice(codes.indexOf('Brah+'), codes.indexOf('Brah+') + 4), ['Brah+', 'Brah+Kush', 'Brah+Gupt', 'Brah+Turk'], 'eras sit right after Brahmi+');
+  for (const e of eras) {
+    assert.equal(lipi.fromDeva('धर्म', e.code).text, lipi.fromDeva('धर्म', 'Brah').text, e.code + ' writes the same characters');
+    assert.equal(lipi.fromDeva('क्त', e.code, { halant: 'visible' }).text, '\u{11013}\u{11046}‌\u{11022}');
+    const row = list.find(s => s.code === e.code);
+    assert.equal(row.halant, 'stacked'); assert.match(row.note, /not redrawn from inscriptions/);
+    const file = path.join(__dirname, '..', 'public', 'fonts', 'lipi', e.file + '.woff2');
+    assert.ok(fs.existsSync(file), e.file + ' is shipped');
+    assert.equal(fs.readFileSync(file).subarray(0, 4).toString('latin1'), 'wOF2');
+  }
+  const conv = lipi.convert('धर्म', { scripts: ['Brah+', 'Brah+Gupt'] }).results;
+  assert.equal(conv.length, 2);
+  const board = require('../lib/lipi-letters').board();
+  const cols = JSON.stringify(board).match(/Brah\+(Kush|Gupt|Turk)/g);
+  assert.equal(cols, null, 'the letters board shows Brahmi and Brahmi+ only');
+});
+
+test('the shipped page knows a font for every Brahmi+ era', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'lipi-os.js'), 'utf8');
+  for (const e of lipi.BRAHMI_ERAS) { assert.ok(page.includes(`'${e.code}': '${e.file}'`), e.code + ' font file'); assert.ok(page.includes(e.font), e.code + ' family'); }
+});

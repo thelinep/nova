@@ -45,6 +45,14 @@ A halant (virama, ्) between two consonants joins them into a conjunct (सं
 
 The Noto fonts do not draw conjuncts for every script, so Maataa ships its own builds for four of them: **Maataa Lipi Brahmi**, **Maataa Lipi Sharada**, **Maataa Lipi Dives Akuru** and **Maataa Lipi Kharoshthi**. The Kharoshthi build keeps the clusters Noto already draws (क्त, स्त, क्ष, subjoined र, म, व, य) and stacks the rest; it is not in the conjunct editor yet. In these fonts the lower letter is three-quarters size and touches the foot of the upper one, as in inscriptions. Placement is magnetic, by the stroke ends (edges) at the foot of the upper letter: with no edge the lower letter hangs from the middle, with one edge from that edge, and with two or more from the right-most edge. The lower letter is hung by the edge at its own top, chosen the same way, and a third letter hangs from the second by the same rule. A wide pair gets extra space so it does not run into its neighbours, and u and uu move under the lower letter. Brahmi is offered both ways: **Brahmi** uses Noto Sans Brahmi, which draws every halant as a bar, and **Brahmi+** shows exactly the same text with stacked conjuncts. Copying either gives the same characters. They are Noto fonts with stacked conjuncts added (the second letter written smaller, below the first), renamed as the SIL Open Font License requires. Takri and Khudawadi are normally written with a visible halant, Noto Serif Dogra forms no conjuncts, and Noto Sans Kharoshthi forms only some; Convert says so under those scripts.
 
+**Brahmi+ era styles.** Convert also offers Brahmi+ in three later styles. The text and the stacked conjuncts are exactly those of Brahmi+; only the look changes:
+
+- **Brahmi+ · Kushan** (1st–3rd century CE): a small wedge, the head mark, on the top end of each stroke.
+- **Brahmi+ · Gupta** (4th–6th century CE): a short flat bar, the box-head, on the top end of each stroke.
+- **Brahmi+ · Turkestani** (5th–9th century CE): slanted forward, with head marks, as in the Central Asian manuscripts from Kizil and Tumshuq.
+
+Plain Brahmi+ stands for the Ashokan (Maurya) shapes, which Noto Sans Brahmi follows. The era styles are made by rules applied to every letter, not redrawn letter by letter from inscriptions, so letters whose shape changed between periods (for example ma, ya and sa in Gupta writing) keep their Ashokan shape. Stacked lower letters carry no head mark. When you rebuild fonts in the conjunct editor, the era styles are rebuilt from your edited Brahmi+ (this needs the font tools, including skia-pathops).
+
 ### Conjunct editor
 
 Open **Conjunct editor** to change how a pair is drawn in Brahmi+, Sharada or Dives Akuru.

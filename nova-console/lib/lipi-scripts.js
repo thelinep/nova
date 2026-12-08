@@ -38,9 +38,23 @@ const ZWNJ = '\u{200C}';
  * a visible halant elsewhere; "visible": the halant is drawn (by script convention, or because
  * no font forms conjuncts yet). Measured with HarfBuzz on the shipped fonts (tools/build-lipi-conjunct-fonts.py).
  */
+/**
+ * Brahmi+ era styles (tools/build-lipi-era-fonts.py): the same Brahmi text and the same stacked
+ * conjuncts, drawn in a style of a later period. Made by rules applied to every letter (head marks,
+ * slant), not redrawn letter by letter from inscriptions.
+ */
+const BRAHMI_ERAS = [
+  { code: 'Brah+Kush', label: 'Brahmi+ · Kushan', hi: 'ब्राह्मी+ · कुषाण', era: '1st–3rd century CE', font: 'Maataa Lipi Brahmi Kushan', file: 'maataa-lipi-brahmi-kushan', note: 'Brahmi+ with the small wedge (head mark) Kushan carvers put on the top of each stroke.' },
+  { code: 'Brah+Gupt', label: 'Brahmi+ · Gupta', hi: 'ब्राह्मी+ · गुप्त', era: '4th–6th century CE', font: 'Maataa Lipi Brahmi Gupta', file: 'maataa-lipi-brahmi-gupta', note: 'Brahmi+ with the flat head bar (box-head) of Gupta inscriptions.' },
+  { code: 'Brah+Turk', label: 'Brahmi+ · Turkestani', hi: 'ब्राह्मी+ · तुर्किस्तानी', era: '5th–9th century CE', font: 'Maataa Lipi Brahmi Turkestani', file: 'maataa-lipi-brahmi-turkestani', note: 'Brahmi+ slanted forward with head marks, as in the Central Asian (Kizil, Tumshuq) manuscripts.' },
+];
+/** Brahmi+ and its era styles write the same characters as Brahmi; only the font differs. */
+const isBrahmiView = code => typeof code === 'string' && code.startsWith('Brah+');
+
 const HALANT = {
   Brah: ['visible', 'Noto Sans Brahmi draws every virama as a bar. Brahmi+ shows the same text with stacked conjuncts.'],
   'Brah+': ['stacked', 'Maataa Lipi Brahmi: the same Brahmi text, with the stacked conjuncts Noto Sans Brahmi lacks.'],
+  ...Object.fromEntries(BRAHMI_ERAS.map(e => [e.code, ['stacked', e.font + ': Brahmi+ conjuncts in the ' + e.label.split(' · ')[1] + ' style.']])),
   Shrd: ['stacked', 'Maataa Lipi Sharada stacks the conjuncts Noto Sans Sharada leaves open.'],
   Diak: ['stacked', 'Maataa Lipi Dives Akuru stacks the conjuncts Noto Serif Dives Akuru leaves open.'],
   Khar: ['stacked', 'Maataa Lipi Kharoshthi keeps the clusters Noto Sans Kharoshthi draws and stacks the rest (F9).'],
@@ -50,7 +64,7 @@ const HALANT = {
 };
 const halantOf = code => (HALANT[code] || ['stacked', ''])[0];
 /** The virama a script writes, from its table. */
-const viramaOf = code => code === 'Brah+' ? viramaOf('Brah') : code === 'Khar' ? '\u{10A3F}' : code === 'Deva' ? VIRAMA : (load().scripts[code] || { map: {} }).map[VIRAMA];
+const viramaOf = code => isBrahmiView(code) ? viramaOf('Brah') : code === 'Khar' ? '\u{10A3F}' : code === 'Deva' ? VIRAMA : (load().scripts[code] || { map: {} }).map[VIRAMA];
 
 /** Kharoshthi has no generated table: measure it against the same core letters as the other scripts. */
 let kharCov = null;
@@ -70,11 +84,12 @@ function list() {
     out.push({ code: s.code, label: s.label, hi: s.hi, direction: s.direction, coverage: s.coverage, missing: s.missing, note: s.note, halant: halantOf(s.code), halantNote: (HALANT[s.code] || [])[1] || '' });
     // Brahmi+ is a second view of the same Brahmi text: identical characters, drawn with stacked conjuncts.
     if (s.code === 'Brah') out.push({ code: 'Brah+', label: 'Brahmi+', hi: 'ब्राह्मी+', direction: s.direction, coverage: s.coverage, missing: s.missing, note: 'Same Brahmi text as Brahmi, drawn with stacked conjuncts (Maataa Lipi Brahmi).', halant: halantOf('Brah+'), halantNote: HALANT['Brah+'][1], sameAs: 'Brah' });
+    if (s.code === 'Brah') for (const e of BRAHMI_ERAS) out.push({ code: e.code, label: e.label, hi: e.hi, direction: s.direction, coverage: s.coverage, missing: s.missing, note: e.note + ' ' + e.era + '. A style made by rules, not redrawn from inscriptions.', halant: 'stacked', halantNote: HALANT[e.code][1], sameAs: 'Brah', era: e.era, font: e.font });
   }
   return out;
 }
 
-const known = code => code === 'Deva' || code === 'Khar' || code === 'Brah+' || !!load().scripts[code];
+const known = code => code === 'Deva' || code === 'Khar' || code === 'Brah+' || BRAHMI_ERAS.some(e => e.code === code) || !!load().scripts[code];
 
 /**
  * Shows the halant instead of a conjunct: a zero-width non-joiner after every virama that is
@@ -103,7 +118,7 @@ function fromDeva(text, code, opts = {}) {
 }
 
 function fromDevaJoined(text, code) {
-  if (code === 'Brah+') code = 'Brah'; // same characters; only the font differs
+  if (isBrahmiView(code)) code = 'Brah'; // same characters; only the font differs
   const src = String(text).normalize('NFD');
   if (code === 'Deva') return { text: src.normalize('NFC'), missing: [] };
   if (code === 'Khar') {
@@ -226,4 +241,4 @@ function welcome(scripts = WELCOME_SCRIPTS) {
   return { ...WELCOME, spelled: r.spelled, note: 'Heritage rendering draft: the modern Hindi phrase written in each script as it is pronounced. It is not an ancient inscription or a translation, and script-specific spelling still needs scholarly review.', results: r.results };
 }
 
-module.exports = { HALANT, viramaOf, visibleHalant, list, known, fromDeva, toDeva, hindiSpelling, convert, welcome, WELCOME, WELCOME_SCRIPTS, _reset: () => { data = null; reverse = null; } };
+module.exports = { BRAHMI_ERAS, isBrahmiView, HALANT, viramaOf, visibleHalant, list, known, fromDeva, toDeva, hindiSpelling, convert, welcome, WELCOME, WELCOME_SCRIPTS, _reset: () => { data = null; reverse = null; } };

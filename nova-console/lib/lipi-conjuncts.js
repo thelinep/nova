@@ -17,6 +17,8 @@ const STORE = 'lipiConjuncts';
 const CODES = { Brah: 'brahmi', Shrd: 'sharada', Diak: 'dives-akuru' };
 const ROOT = path.join(__dirname, '..');
 const TOOL = path.join(ROOT, 'tools', 'build-lipi-conjunct-fonts.py');
+const ERA_TOOL = path.join(ROOT, 'tools', 'build-lipi-era-fonts.py');
+const ERA_SLUGS = ['brahmi-kushan', 'brahmi-gupta', 'brahmi-turkestani'];
 const SRC = path.join(ROOT, 'tools', 'fonts-src');
 const LIMIT = 600;
 
@@ -113,6 +115,10 @@ function rebuild(store) {
       clearTimeout(timer);
       try { fs.unlinkSync(ovFile); } catch (_) { /* ignore */ }
       if (status !== 0) return reject(Object.assign(error('The font build failed. ' + log.trim().split('\n').slice(-3).join(' '), 500), { log }));
+      // The Brahmi+ era styles are made from the edited Brahmi+, so they keep the same conjunct placement.
+      const era = spawnSync(py.python, [ERA_TOOL, '--src', path.join(outDir(), 'maataa-lipi-brahmi.woff2'), '--out', outDir()], { cwd: ROOT, timeout: 120000, encoding: 'utf8' });
+      log += '\n' + (era.stdout || '') + (era.stderr || '');
+      if (era.status !== 0) log += '\n(The era styles were not rebuilt; they keep the shipped placement.)';
       resolve({ ok: true, log: log.trim(), fonts: data(store).fonts, builtAt: new Date().toISOString() });
     });
   });
@@ -120,7 +126,7 @@ function rebuild(store) {
 
 /** Goes back to the shipped fonts: removes the edited fonts (the saved edits stay). */
 function resetFonts() {
-  for (const slug of Object.values(CODES)) { try { fs.unlinkSync(path.join(outDir(), `maataa-lipi-${slug}.woff2`)); } catch (_) { /* none */ } }
+  for (const slug of [...Object.values(CODES), ...ERA_SLUGS]) { try { fs.unlinkSync(path.join(outDir(), `maataa-lipi-${slug}.woff2`)); } catch (_) { /* none */ } }
   try { fs.unlinkSync(path.join(outDir(), 'lipi-conjunct-glyphs.json')); } catch (_) { /* none */ }
   return { ok: true };
 }
