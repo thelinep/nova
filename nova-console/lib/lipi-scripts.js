@@ -157,8 +157,9 @@ function fromDevaJoined(text, code) {
   if (code === 'Deva') return { text: src.normalize('NFC'), missing: [] };
   if (code === 'Khar') {
     // Guru's Kharoshthi writer keeps any letter it has no form for in Devanagari; report those (F7).
-    const text = panini.fromDeva(src, 'kharoshthi');
-    return { text, missing: [...new Set([...text].filter(ch => DEVA.test(ch) && ch !== NUKTA))] };
+    // A letter Kharoshthi lacks (ṅa, for one) stays in Devanagari; its virama must too, or it shows on a dotted circle.
+    const text = panini.fromDeva(src, 'kharoshthi').replace(/([\u{0900}-\u{097f}])\u{10a3f}/gu, '$1\u094d');
+    return { text, missing: [...new Set([...text].filter(ch => DEVA.test(ch) && ch !== NUKTA && ch !== VIRAMA))] };
   }
   const s = load().scripts[code];
   if (!s) throw error(`Lipi does not know the script ${code}.`);

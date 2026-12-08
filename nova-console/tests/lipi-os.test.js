@@ -57,6 +57,9 @@ test('a letter the script\'s font cannot draw is kept in Devanagari, with its si
   const table = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'lipi-scripts.json'), 'utf8')).scripts;
   assert.ok(table.Diak.notInFont.includes('च') && !table.Diak.map['च'], 'the table records what the font lacks');
   assert.equal(table.Brah.notInFont, '', 'Maataa Lipi Brahmi draws every Brahmi letter Lipi OS writes');
+  const khar = lipi.convert('ङ्ग', { scripts: ['Khar'] }).results[0];
+  assert.deepEqual(khar.missing, ['ङ'], 'Kharoshthi has no ṅa');
+  assert.ok(khar.text.startsWith('ङ्'), 'and its virama stays Devanagari with it');
 });
 
 test('every script reads back to the same Devanagari, apart from letters it cannot write', () => {
