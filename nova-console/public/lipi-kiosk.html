@@ -11,6 +11,7 @@
     ?scripts=Brah+,Brah+Gupt,Brah-Taml,Khar   which scripts (codes from /api/lipi/scripts)
     &title=…&subtitle=…                     headings     &idle=45   seconds before it starts over
     &print=1                                show a Print button   &theme=light|dark
+    &qr=1                                   "Take it home": a QR code for the visitor's phone (same Wi-Fi)
 -->
 <style>
 @font-face{font-family:'Work Sans';src:url('/fonts/ui/work-sans-latin-400-normal.woff2') format('woff2');font-weight:400}
@@ -48,6 +49,12 @@ header p{margin:.4vh 0 0;color:var(--muted);font-size:clamp(15px,2.1vh,26px)}
 #admin label{display:inline-flex;gap:8px;align-items:center;margin:6px 18px 6px 0}
 #admin input[type=text],#admin input[type=number]{font:18px 'Work Sans',system-ui,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 #printArea{display:none}
+#qrBox{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:6}
+#qrBox.show{display:flex}
+#qrBox .in{background:#fff;color:#2a2118;border-radius:24px;padding:3vh 3vw;text-align:center;max-width:90vw}
+#qrBox .qr{width:min(52vh,70vw);height:min(52vh,70vw);margin:1vh auto}
+#qrBox .qr svg{width:100%;height:100%}
+#qrBox p{margin:.6vh 0;font-size:clamp(15px,2.2vh,26px)}
 @media print{
   @page{size:A4 portrait;margin:0}
   body{background:#fff;overflow:visible}
@@ -67,6 +74,7 @@ header p{margin:.4vh 0 0;color:var(--muted);font-size:clamp(15px,2.1vh,26px)}
       <button class="btn" id="kbDeva" aria-pressed="false" lang="hi">अ</button>
       <button class="btn" id="clear">Clear</button>
       <button class="btn primary" id="print" hidden>Print</button>
+      <button class="btn primary" id="take" hidden>Take it home</button>
     </div>
     <div id="reading" aria-live="polite"></div>
   </div>
@@ -76,6 +84,7 @@ header p{margin:.4vh 0 0;color:var(--muted);font-size:clamp(15px,2.1vh,26px)}
 <div id="hint" title="Press and hold for settings"></div>
 <div id="admin" role="dialog" aria-label="Kiosk settings"></div>
 <div id="printArea"></div>
+<div id="qrBox" role="dialog" aria-label="Scan to take your name home"><div class="in"><p style="font-weight:600;font-size:clamp(20px,3.2vh,36px)">Scan with your phone camera</p><div class="qr" id="qrImg"></div><p>Your phone must be on the same Wi-Fi as this kiosk. The link works for 15 minutes.</p><p lang="hi">फ़ोन के कैमरे से स्कैन करें · यही Wi-Fi चाहिए</p><button class="btn" id="qrClose" style="margin-top:1vh;color:#2a2118;background:#efe5d1">Close</button></div></div>
 <script type="module">
 const q = new URLSearchParams(location.search);
 const DEFAULT = ['Brah+', 'Brah+Gupt', 'Brah-Taml', 'Khar', 'Gran', 'Sidd'];
@@ -86,6 +95,7 @@ const cfg = {
   subtitle: q.get('subtitle') || saved.subtitle || 'अपना नाम ब्राह्मी और भारत की प्राचीन लिपियों में देखिए · Type your name, see it as it was written 2,000 years ago',
   idle: Math.max(15, Number(q.get('idle') || saved.idle || 45)),
   print: (q.get('print') || String(saved.print ?? '')) === '1',
+  qr: (q.get('qr') || String(saved.qr ?? '')) === '1',
   theme: q.get('theme') || saved.theme || 'dark',
 };
 const SAMPLES = ['Ashoka', 'Asha', 'Bharat', 'Meera', 'Vikram', 'Priya', 'Arjun', 'Lakshmi', 'Kabir', 'Gautam'];
@@ -95,6 +105,7 @@ let meta = {}, fonts = {}, timer = null, idleTimer = null, attract = null, sampl
 document.body.classList.toggle('light', cfg.theme === 'light');
 $('title').textContent = cfg.title; $('subtitle').textContent = cfg.subtitle;
 $('print').hidden = !cfg.print;
+$('take').hidden = !cfg.qr;
 
 async function get(p) { const r = await fetch(p); if (!r.ok) throw new Error((await r.json()).error || r.status); return r.json(); }
 async function post(p, b) { const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r; }
@@ -108,6 +119,10 @@ async function boot() {
   document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
   $('cards').innerHTML = cfg.scripts.map(c => `<div class="card"><div class="l"><b>${esc(meta[c].label)}</b>${meta[c].era ? ' · ' + esc(meta[c].era) : ''}</div><div class="t" data-code="${esc(c)}" dir="${meta[c].direction || 'ltr'}" style="font-family:'K ${c}',sans-serif"></div></div>`).join('');
   startAttract();
+  if (cfg.qr) {
+    try { const st = await (await post('/api/lipi/share/start', {})).json(); if (!st.running) throw new Error('not running'); }
+    catch (e) { $('take').hidden = true; $('reading').textContent = 'QR for visitors is off: ' + e.message; }
+  }
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -138,7 +153,7 @@ function startAttract() {
 function stopAttract() { if (attract) clearInterval(attract); attract = null; $('cards').classList.remove('fade'); }
 function touched() {
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { $('name').value = ''; last = ''; keyboard(null); startAttract(); }, cfg.idle * 1000);
+  idleTimer = setTimeout(() => { $('name').value = ''; last = ''; keyboard(null); $('qrBox').classList.remove('show'); startAttract(); }, cfg.idle * 1000);
 }
 function changed() {
   const v = $('name').value; if (v === last) return; last = v; stopAttract(); touched();
@@ -186,6 +201,29 @@ $('print').onclick = async () => {
   } catch (e) { $('reading').textContent = 'Printing is not available: ' + e.message; }
 };
 
+// take it home: the export's outlined SVG made into a PNG here, handed to the share server, shown as a QR code
+async function svgToPngData(svgText, dpi = 200) {
+  const m = /width="([\d.]+)mm" height="([\d.]+)mm"/.exec(svgText) || [0, 210, 297];
+  const w = Math.round(m[1] / 25.4 * dpi), h = Math.round(m[2] / 25.4 * dpi);
+  const img = new Image(); img.src = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' })); await img.decode();
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(img.src);
+  return c.toDataURL('image/png');
+}
+let qrTimer = null;
+$('take').onclick = async () => {
+  const text = $('name').value.trim(); if (!text) { $('reading').textContent = 'Type your name first.'; return; }
+  $('take').disabled = true;
+  try {
+    const svg = await (await post('/api/lipi/export', { text, codes: cfg.scripts, format: 'svg', page: 'A4', orientation: 'portrait', title: cfg.title, labels: true, roman: true, phonetic: true })).text();
+    const share = await (await post('/api/lipi/share', { text, codes: cfg.scripts, title: cfg.title, png: await svgToPngData(svg) })).json();
+    $('qrImg').innerHTML = share.qr; $('qrBox').classList.add('show');
+    clearTimeout(qrTimer); qrTimer = setTimeout(() => $('qrBox').classList.remove('show'), 60000);
+  } catch (e) { $('reading').textContent = 'Could not make the QR code: ' + e.message; }
+  finally { $('take').disabled = false; }
+};
+$('qrClose').onclick = () => $('qrBox').classList.remove('show');
+
 // settings: press and hold the top-left corner for 3 seconds
 let hold = null;
 $('hint').addEventListener('pointerdown', () => { hold = setTimeout(openAdmin, 3000); });
@@ -198,6 +236,7 @@ function openAdmin() {
     <p><label>Subtitle <input type="text" id="aSub" size="70" value="${esc(cfg.subtitle)}"></label></p>
     <p><label>Start over after <input type="number" id="aIdle" min="15" max="600" value="${cfg.idle}"> seconds</label>
        <label><input type="checkbox" id="aPrint" ${cfg.print ? 'checked' : ''}> Print button</label>
+       <label title="Starts a small read-only server on this network that hands out only the visitors' own files, for 15 minutes each"><input type="checkbox" id="aQr" ${cfg.qr ? 'checked' : ''}> QR for visitors (phones on the same Wi-Fi)</label>
        <label><input type="checkbox" id="aLight" ${cfg.theme === 'light' ? 'checked' : ''}> Light colours</label></p>
     <p><button class="btn primary" id="aSave">Save</button> <button class="btn" id="aCancel">Close</button></p>
     <p style="color:var(--muted)">To leave the kiosk: press ⌘Q (Mac) or Alt+F4. Settings are kept on this computer; an address with ?scripts=… overrides them.</p>`;
@@ -205,7 +244,7 @@ function openAdmin() {
   $('aCancel').onclick = () => $('admin').classList.remove('show');
   $('aSave').onclick = () => {
     const pick = [...$('admin').querySelectorAll('input[type=checkbox][value]:checked')].map(i => i.value).slice(0, 9);
-    const next = { scripts: pick.join(','), title: $('aTitle').value, subtitle: $('aSub').value, idle: Number($('aIdle').value) || 45, print: $('aPrint').checked ? 1 : 0, theme: $('aLight').checked ? 'light' : 'dark' };
+    const next = { scripts: pick.join(','), title: $('aTitle').value, subtitle: $('aSub').value, idle: Number($('aIdle').value) || 45, print: $('aPrint').checked ? 1 : 0, qr: $('aQr').checked ? 1 : 0, theme: $('aLight').checked ? 'light' : 'dark' };
     try { localStorage.setItem('lipi.kiosk', JSON.stringify(next)); } catch (_) {}
     location.href = location.pathname;   // reload with the saved settings
   };

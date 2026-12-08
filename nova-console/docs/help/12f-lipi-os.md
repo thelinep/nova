@@ -79,6 +79,11 @@ For an exhibition or a museum, double-click **Lipi - Kiosk** in brahmini/launche
 - When nobody touches it, it shows example names, and after 45 seconds without a touch it starts over.
 - **Settings:** press and hold the top-left corner for 3 seconds to choose up to nine scripts, the title and subtitle, the start-over time, light colours and a **Print** button. With Chrome, the launcher prints straight to the default printer without a dialog.
 - Leave the kiosk with ⌘Q.
+- **Take it home (QR for visitors):** turn it on in the settings. The visitor taps **Take it home** and scans the QR code with a phone on the same Wi-Fi; the phone opens a page with their name as a picture and a PDF. For this Maataa starts a second, small server on the local network that hands out only those files, each under a random link that stops working after 15 minutes. It cannot reach Maataa's data or settings, and starting it is recorded in the audit log. The first time, macOS may ask whether node may accept incoming connections: allow it, or phones cannot connect.
+
+### Measuring the OCR on real inscriptions
+
+The Brahmi OCR was trained on generated lines, where it gets 6.8% of characters wrong, and checked on the Lumbini pillar, where it gets 9.4% wrong. To measure it on your own photos, double-click **Lipi - Measure OCR**: put 30 to 50 photos of inscriptions in a folder, choose it, type each scholar's reading in the readings.csv it makes (Brahmi or Devanagari, with the book and page), and run it again. It writes ocr-report.md in the folder: the character error for each photo and overall, and an akshara score that ignores the order of the lines.
 
 
 ### Conjunct editor
