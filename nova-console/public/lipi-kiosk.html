@@ -144,7 +144,9 @@ function fit(el) {
     const c = fit.ctx || (fit.ctx = document.createElement('canvas').getContext('2d'));
     const cs = getComputedStyle(el); c.font = `${cs.fontSize} ${cs.fontFamily}`;
     const m = c.measureText(el.textContent || '');
-    return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > el.clientHeight * 0.92;
+    // Right-to-left text (Kharoshthi) overflows past its start edge, which scrollWidth does not count: check the ink width too.
+    return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > el.clientHeight * 0.92
+      || m.actualBoundingBoxLeft + m.actualBoundingBoxRight > el.clientWidth * 0.97;
   };
   s = Math.max(18, Math.min(200, el.clientHeight / 1.7)); el.style.fontSize = s + 'px';   // as large as the card allows
   while ((el.scrollWidth > el.clientWidth || tall() || ink()) && s > 14) { s -= 3; el.style.fontSize = s + 'px'; }
