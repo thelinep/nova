@@ -230,3 +230,13 @@ test('Kharoshthi reports the letters it keeps in Devanagari (F7)', () => {
   assert.ok(k.coverage > 0 && k.coverage < 1, 'Kharoshthi coverage is measured, not left blank');
   assert.ok(k.missing.includes('झ'));
 });
+
+test('a nasal before a consonant follows each script\'s own convention', () => {
+  const w = (t, c) => lipi.fromDeva(t, c).text;
+  assert.equal(w('हेमंत', 'Beng'), 'হেমন্ত'); assert.equal(w('चंपा', 'Beng'), 'চম্পা'); assert.equal(w('संसार', 'Beng'), 'সংসার', 'before s the anusvara stays');
+  assert.equal(w('हेमंत', 'Orya'), 'ହେମନ୍ତ'); assert.equal(w('हेमंत', 'Mlym'), 'ഹേമന്ത');
+  assert.equal(w('हेमंत', 'Telu'), 'హేమంత', 'Telugu, Kannada and Gujarati keep the anusvara'); assert.equal(w('हेमंत', 'Gujr'), 'હેમંત');
+  assert.equal(w('हेमंत', 'Guru'), 'ਹੇਮੰਤ', 'Gurmukhi: tippi after a consonant'); assert.equal(w('शांति', 'Guru'), 'ਸ਼ਾਂਤਿ', 'bindi after a long vowel');
+  assert.equal(w('पंजाब', 'Guru'), 'ਪੰਜਾਬ'); assert.equal(w('पत्ता', 'Guru'), 'ਪੱਤਾ', 'a doubled consonant takes the addak'); assert.equal(w('कम्म', 'Guru'), 'ਕੰਮ', 'a doubled nasal takes the tippi');
+  assert.equal(lipi.toDeva('ਪੱਤਾ'), 'पत्ता'); assert.equal(lipi.toDeva('ਹੇਮੰਤ'), 'हेमंत');
+});

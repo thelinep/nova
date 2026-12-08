@@ -150,6 +150,23 @@ function fromDeva(text, code, opts = {}) {
   return { ...r, text: visibleHalant(code === 'Kawi' ? r.text.split(KAWI_CONJOINER).join(viramaOf('Kawi')) : r.text, code) };
 }
 
+// Writing conventions of today's scripts for a nasal before a consonant (Hindi writes the anusvara: हेमंत).
+// Bengali, Odia and Malayalam write the nasal of the consonant's own class, joined: হেমন্ত, ହେମନ୍ତ, ഹേമന്ത.
+const NASAL_JOINED = new Set(['Beng', 'Orya', 'Mlym']);
+const VARGA_NASAL = {};
+[['कखगघङ', 'ङ'], ['चछजझञ', 'ञ'], ['टठडढण', 'ण'], ['तथदधन', 'न'], ['पफबभम', 'म']].forEach(([cs, n]) => { for (const c of cs) VARGA_NASAL[c] = n; });
+const nasalJoined = src => src.replace(/\u0902(?=([\u0915-\u092E]))/gu, (m, c) => VARGA_NASAL[c] + VIRAMA);
+// Gurmukhi does not join consonants with a virama (except the subjoined ra, ha, va): a doubled
+// consonant takes the addak (ਪੱਤਾ), and a nasal before a consonant is the tippi after a consonant or a short
+// vowel, the bindi after a long one (ਹੇਮੰਤ, ਸ਼ਾਂਤ).
+const GURU_C = '[\u0A15-\u0A39\u0A59-\u0A5E]';
+const TIPPI_AFTER = /[\u0A15-\u0A39\u0A59-\u0A5E\u0A3F\u0A41\u0A42\u0A05\u0A07\u0A09\u0A0A]/u;
+function gurmukhi(t) {
+  t = t.replace(/([\u0A15-\u0A18\u0A1A-\u0A1D\u0A1F-\u0A22\u0A24-\u0A27\u0A2A-\u0A2D\u0A2F-\u0A39\u0A59-\u0A5E])\u0A3C?\u0A4D\1/gu, '\u0A71$1');   // geminate -> addak (a doubled nasal takes the tippi below: ਕੰਮ)
+  t = t.replace(new RegExp(`([\u0A19\u0A1E\u0A23\u0A28\u0A2E])\u0A4D(?=[\u0A15-\u0A2E])`, 'gu'), '\u0A02');   // nasal + stop -> nasal sign
+  return [...t].map((ch, i, a) => (ch === '\u0A02' && i > 0 && TIPPI_AFTER.test(a[i - 1]) ? '\u0A70' : ch)).join('');
+}
+
 function fromDevaJoined(text, code) {
   if (code === 'Brah-Taml') return tamilBrahmi(text);
   if (isBrahmiView(code)) code = 'Brah'; // same characters; only the font differs
@@ -163,7 +180,7 @@ function fromDevaJoined(text, code) {
   }
   const s = load().scripts[code];
   if (!s) throw error(`Lipi does not know the script ${code}.`);
-  const chars = [...src], out = [], missing = new Set();
+  const chars = [...(NASAL_JOINED.has(code) ? nasalJoined(src) : src)], out = [], missing = new Set();
   let kept = false;   // the last letter was kept in Devanagari: its signs stay with it, or they show on a dotted circle
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
@@ -178,7 +195,8 @@ function fromDevaJoined(text, code) {
     }
     out.push(m);
   }
-  return { text: out.join('').normalize('NFC'), missing: [...missing] };
+  const joined = out.join('');
+  return { text: (code === 'Guru' ? gurmukhi(joined) : joined).normalize('NFC'), missing: [...missing] };
 }
 
 /** Devanagari (or Tamil, via toDeva) -> Tamil-Brahmi. */
@@ -212,7 +230,9 @@ function toDeva(text, opts = {}) {
   if (opts.phonetic && /[a-zA-Z]/.test(t)) return toDeva(require('./lipi-phonetic').toDevanagari(t));   // everyday spelling (kiosk)
   if (/[a-zA-Z]/.test(t) && /^[\x00-\x7f]*$/.test(t)) return slp1.toDevanagari(t);
   if (/[\u{10A00}-\u{10A5F}]/u.test(t)) throw error('Kharoshthi can be written here but not read back yet. Type Devanagari or another Brahmic script.');
-  const rev = reverseTable(), chars = [...t.normalize('NFC')], out = [];
+  const rev = reverseTable(), out = [];
+  // Gurmukhi's addak and tippi read back as a joined consonant and an anusvara
+  const chars = [...t.normalize('NFC').replace(new RegExp(`\u0A71(${GURU_C})`, 'gu'), '$1\u0A4D$1').replace(/\u0A70/gu, '\u0A02')];
   for (let i = 0; i < chars.length; i++) {
     const tb = TAMIL_TO_DEVA[chars[i]] || TB_TO_DEVA[chars[i]];   // Tamil script, and Tamil-Brahmi's own letters
     if (tb) { out.push(tb); continue; }
