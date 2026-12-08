@@ -10,6 +10,13 @@ it, instead of guessing.
 
 Run:  python3 tools/build-lipi-scripts.py      (uses the unicodedata2 package
       when installed, for Unicode 16+ scripts such as Tulu-Tigalari)
+      python3 tools/build-lipi-scripts.py --fonts-only   (only re-checks the existing table
+      against the shipped fonts; needs fontTools and brotli)
+
+A same-named Unicode character is not enough: the font Maataa ships for the script must draw
+it, or the app shows a box. Noto Serif Dives Akuru, for one, has no ca, ja, nya, sha, aa, ii,
+uu, kha, gha, anusvara or digits. Characters the font lacks are taken out of the table, listed
+under "notInFont", and kept in Devanagari like any other missing letter.
 """
 import json, os, sys
 
@@ -62,6 +69,37 @@ OVERRIDES = {
 # Scripts that distinguish short e/o from long ee/oo: Sanskrit and Hindi e/o are the long ones.
 LONG_EO = [('LETTER E', 'LETTER EE'), ('LETTER O', 'LETTER OO'), ('VOWEL SIGN E', 'VOWEL SIGN EE'), ('VOWEL SIGN O', 'VOWEL SIGN OO')]
 SHORT_EO = {0x090E: 'LETTER E', 0x0912: 'LETTER O', 0x0946: 'VOWEL SIGN E', 0x094A: 'VOWEL SIGN O'}
+
+
+# The font each script is drawn with (public/fonts/lipi/<file>.woff2; same as lib/lipi-export.js).
+FONT_DIR = os.path.join(os.path.dirname(__file__), '..', 'public', 'fonts', 'lipi')
+_noto = lambda s: f'noto-sans-{s}-{s}-400-normal'
+FONT_FOR = {'Brah': 'maataa-lipi-brahmi', 'Bhks': _noto('bhaiksuki'), 'Shrd': 'maataa-lipi-sharada', 'Sidd': _noto('siddham'),
+            'Gran': _noto('grantha'), 'Nand': _noto('nandinagari'), 'Newa': _noto('newa'), 'Tirh': _noto('tirhuta'),
+            'Takr': _noto('takri'), 'Modi': _noto('modi'), 'Kthi': _noto('kaithi'), 'Dogr': 'noto-serif-dogra-dogra-400-normal',
+            'Sind': _noto('khudawadi'), 'Diak': 'maataa-lipi-dives-akuru', 'Kawi': _noto('kawi')}
+
+
+def font_check(scripts):
+    """Drops table entries the shipped font cannot draw; records them under notInFont."""
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        print('fontTools not installed: table not checked against the fonts', file=sys.stderr)
+        return scripts
+    for code, s in scripts.items():
+        f = FONT_FOR.get(code)
+        path = f and os.path.join(FONT_DIR, f + '.woff2')
+        if not path or not os.path.exists(path):
+            continue
+        cmap = TTFont(path).getBestCmap()
+        gone = sorted(ch for ch, t in s['map'].items() if any(ord(x) not in cmap for x in t))
+        for ch in gone:
+            del s['map'][ch]
+        s['notInFont'] = ''.join(gone)
+        s['missing'] = sorted(set(s['missing']) | {ch for ch in gone if ch in CORE})
+        s['coverage'] = round(sum(1 for c in CORE if c in s['map']) / len(CORE), 3)
+    return scripts
 
 
 def name(ch):
@@ -124,6 +162,7 @@ def build():
             'code': code, 'order': order, 'label': label, 'hi': hi, 'unicodeName': prefix.title(), 'direction': 'ltr', 'note': note,
             'coverage': round(covered / len(CORE), 3), 'missing': missing, 'map': table,
         }
+    font_check(scripts)
     return {
         'format': 'maataa.lipi-scripts.v1',
         'source': f'Unicode Character Database {ud.unidata_version}, matched by character name',
@@ -133,10 +172,14 @@ def build():
 
 
 if __name__ == '__main__':
-    out = build()
     path = os.path.join(os.path.dirname(__file__), '..', 'lib', 'lipi-scripts.json')
+    if '--fonts-only' in sys.argv:
+        out = json.load(open(path, encoding='utf-8'))
+        font_check(out['scripts'])
+    else:
+        out = build()
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
         f.write('\n')
     for s in out['scripts'].values():
-        print(f"{s['code']:5} {s['coverage']*100:5.1f}%  missing: {''.join(s['missing'])}")
+        print(f"{s['code']:5} {s['coverage']*100:5.1f}%  missing: {''.join(s['missing'])}  not in font: {s.get('notInFont', '')}")

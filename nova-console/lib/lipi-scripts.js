@@ -24,6 +24,8 @@ function load() {
 
 const error = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
 const DEVA = /[\u{0900}-\u{097f}]/u;
+// Devanagari signs that sit on a letter: candrabindu, anusvara, visarga, nukta, vowel signs, virama, stress marks.
+const DEVA_SIGN = /[\u{0900}-\u{0903}\u{093a}-\u{094f}\u{0951}-\u{0957}\u{0962}\u{0963}]/u;
 const isDevaConsonant = ch => /[\u{0915}-\u{0939}\u{0958}-\u{095f}\u{0978}-\u{097f}]/u.test(ch);
 const isDevaVowelSign = ch => /[\u{093e}-\u{094c}\u{0962}\u{0963}]/u.test(ch);
 const isDevaModifier = ch => /[\u{0900}-\u{0903}]/u.test(ch);
@@ -161,14 +163,17 @@ function fromDevaJoined(text, code) {
   const s = load().scripts[code];
   if (!s) throw error(`Lipi does not know the script ${code}.`);
   const chars = [...src], out = [], missing = new Set();
+  let kept = false;   // the last letter was kept in Devanagari: its signs stay with it, or they show on a dotted circle
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
-    if (!DEVA.test(ch)) { out.push(ch); continue; }
+    if (!DEVA.test(ch)) { kept = false; out.push(ch); continue; }
+    if (kept && DEVA_SIGN.test(ch)) { out.push(ch); continue; }
+    kept = false;
     let m = s.map[ch];
     if (code === 'Kawi' && ch === VIRAMA && isDevaConsonant(chars[i + 1] || '')) m = KAWI_CONJOINER;
     if (m === undefined) {
       if (ch === NUKTA) continue; // no nukta in this script: the base letter stands
-      missing.add(ch); out.push(ch); continue;
+      missing.add(ch); out.push(ch); kept = true; continue;
     }
     out.push(m);
   }

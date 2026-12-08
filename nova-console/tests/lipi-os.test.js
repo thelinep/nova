@@ -43,7 +43,20 @@ test('tables come from Unicode names: long e/o in Dravidian scripts, va as ba in
   assert.equal(list.length, 30, 'Devanagari plus twenty-four scripts, Brahmi+, its three era styles and Tamil-Brahmi');
   assert.deepEqual(list.slice(0, 4).map(s => s.code), ['Deva', 'Khar', 'Brah', 'Brah+'], 'historic scripts come before modern ones');
   assert.equal(list.find(s => s.code === 'Khar').direction, 'rtl');
-  for (const s of list) if (s.coverage != null) assert.ok(s.coverage >= 0.75, `${s.code} covers at least three quarters of the core letters`);
+  // Dives Akuru is the exception: its only font (Noto Serif Dives Akuru 2.000) has no ca, ja, nya, sha, kha, gha, aa, ii, uu,
+  // anusvara or digits, so those letters are kept in Devanagari rather than shown as boxes (tools/build-lipi-scripts.py).
+  for (const s of list) if (s.coverage != null && s.code !== 'Diak') assert.ok(s.coverage >= 0.75, `${s.code} covers at least three quarters of the core letters`);
+});
+
+test('a letter the script\'s font cannot draw is kept in Devanagari, with its signs', () => {
+  const diak = lipi.convert('ज्ञान श्री', { scripts: ['Diak'] }).results[0];
+  assert.deepEqual(diak.missing.sort(), ['ज', 'ञ', 'श'].sort(), 'Dives Akuru: ja, nya and sha are not in the font');
+  assert.ok(diak.text.startsWith('ज्ञा'), 'the kept cluster keeps its Devanagari virama and vowel sign, so no dotted circle');
+  const takri = lipi.convert('राष्ट्र', { scripts: ['Takr'] }).results[0];
+  assert.ok(takri.text.includes('ष्'), 'Takri has no ssa: ष and its virama stay together in Devanagari');
+  const table = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'lipi-scripts.json'), 'utf8')).scripts;
+  assert.ok(table.Diak.notInFont.includes('च') && !table.Diak.map['च'], 'the table records what the font lacks');
+  assert.equal(table.Brah.notInFont, '', 'Maataa Lipi Brahmi draws every Brahmi letter Lipi OS writes');
 });
 
 test('every script reads back to the same Devanagari, apart from letters it cannot write', () => {

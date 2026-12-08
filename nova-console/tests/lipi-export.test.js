@@ -58,3 +58,16 @@ test('the kiosk page is shipped, offline, and asks for the export fonts and phon
   const st = x.status();
   for (const c of Object.keys(x.FONT_FILES)) assert.ok(st.fonts[c] && fs.existsSync(path.join(__dirname, '..', 'public', st.fonts[c])), c + ' font is served');
 });
+
+test('letters kept in Devanagari are drawn by the Devanagari fallback in outlined files, not as empty boxes', { skip: !outlines && why }, () => {
+  const { spawnSync } = require('node:child_process'), path = require('node:path');
+  const font = f => path.join(__dirname, '..', 'public', 'fonts', 'lipi', f + '.woff2');
+  const items = [{ text: 'ष्𑚔𑚶𑚤', font: font('noto-sans-takri-takri-400-normal'), fallback: font('noto-sans-devanagari-devanagari-400-normal') },
+                 { text: 'ष्𑚔𑚶𑚤', font: font('noto-sans-takri-takri-400-normal') }];
+  const r = spawnSync(x.status().python, [path.join(__dirname, '..', 'tools', 'lipi-shape.py')], { input: JSON.stringify({ items }), encoding: 'utf8' });
+  const [withFb, without] = JSON.parse(r.stdout).items;
+  assert.equal(withFb.missing, 0, 'every glyph drawn');
+  assert.ok(without.missing > 0, 'without the fallback the Takri font has no ष');
+  const takri = x.exportFile({ text: 'राष्ट्र', codes: ['Takr'], format: 'svg', page: 'A4' });
+  assert.deepEqual(takri.missing, ['ष']);
+});

@@ -136,11 +136,32 @@ async function show(text, { demo = false } = {}) {
 }
 /** Shrinks the name until it fits its card both across and down (stacked letters reach below the line). */
 function fit(el) {
-  el.style.fontSize = '';
+  el.style.fontSize = ''; if (el.firstElementChild) el.firstElementChild.style.top = '0px';
   let s = parseFloat(getComputedStyle(el).fontSize);
   const tall = () => el.clientHeight && el.firstChild ? el.scrollHeight > el.clientHeight + 1 : false;
+  // Stacked conjuncts (ष्ट्र, र्त्स्न्य) hang far below the line box, where scrollHeight does not see them: measure the ink.
+  const ink = () => {
+    const c = fit.ctx || (fit.ctx = document.createElement('canvas').getContext('2d'));
+    const cs = getComputedStyle(el); c.font = `${cs.fontSize} ${cs.fontFamily}`;
+    const m = c.measureText(el.textContent || '');
+    return m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > el.clientHeight * 0.92;
+  };
   s = Math.max(18, Math.min(200, el.clientHeight / 1.7)); el.style.fontSize = s + 'px';   // as large as the card allows
-  while ((el.scrollWidth > el.clientWidth || tall()) && s > 14) { s -= 3; el.style.fontSize = s + 'px'; }
+  while ((el.scrollWidth > el.clientWidth || tall() || ink()) && s > 14) { s -= 3; el.style.fontSize = s + 'px'; }
+  centreInk(el);
+}
+/** Moves the letters so their ink, not their line box, sits in the middle of the card (deep stacks hang low). */
+function centreInk(el) {
+  const text = el.textContent || ''; if (!text.trim()) return;
+  let span = el.firstElementChild;
+  if (!span || el.childNodes.length !== 1) { el.textContent = ''; span = document.createElement('span'); span.textContent = text; el.appendChild(span); }
+  span.style.position = 'relative'; span.style.top = '0px';
+  const cs = getComputedStyle(el), c = fit.ctx; c.font = `${cs.fontSize} ${cs.fontFamily}`;
+  const m = c.measureText(text);
+  const probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0';
+  span.insertBefore(probe, span.firstChild); const base = probe.getBoundingClientRect().bottom; probe.remove();
+  const box = el.getBoundingClientRect(), top = base - m.actualBoundingBoxAscent, bottom = base + m.actualBoundingBoxDescent;
+  span.style.top = Math.round((box.top + box.bottom) / 2 - (top + bottom) / 2) + 'px';
 }
 const refit = () => document.querySelectorAll('.card .t').forEach(fit);
 addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(refit, 120); });

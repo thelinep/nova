@@ -21,6 +21,8 @@ const lipiConjuncts = require('./lipi-conjuncts');
 const ROOT = path.join(__dirname, '..');
 const FONT_DIR = path.join(ROOT, 'public', 'fonts', 'lipi');
 const TOOL = path.join(ROOT, 'tools', 'lipi-shape.py');
+// Letters a script's font cannot draw are kept in Devanagari by the converter; this font draws them in outlined files.
+const DEVA_FONT = path.join(FONT_DIR, 'noto-sans-devanagari-devanagari-400-normal.woff2');
 const LABEL_FONT = path.join(ROOT, 'public', 'fonts', 'ui', 'work-sans-latin-600-normal.woff2');
 const TEXT_FONT = path.join(ROOT, 'public', 'fonts', 'ui', 'work-sans-latin-400-normal.woff2');
 const noto = s => `noto-sans-${s}-${s}-400-normal`;
@@ -228,7 +230,7 @@ function exportFile(input = {}) {
   if (!['svg', 'pdf'].includes(format)) throw error('Choose SVG or PDF.');
   const { rows: rowsIn } = rows(input);
   const missing = [...new Set(rowsIn.flatMap(r => r.missing || []))];
-  const shaped = shape(rowsIn.map(r => ({ text: r.text, font: r.font })));
+  const shaped = shape(rowsIn.map(r => ({ text: r.text, font: r.font, fallback: DEVA_FONT })));
   const base = 'lipi-' + (input.codes && input.codes.length === 1 ? String(input.codes[0]).replace(/[^A-Za-z0-9-]/g, '-') : 'sheet');
   if (!shaped) {
     if (format === 'pdf') throw error(status().note, 412);
