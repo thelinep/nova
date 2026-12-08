@@ -1,9 +1,10 @@
 # Handover — brahmini / Maataa Workstation
 
-Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018RmhsDQ34Afq56shZmemVL)
+Last updated: 2026-12-09 (by Claude, session https://claude.ai/code/session_018RmhsDQ34Afq56shZmemVL)
 
 **हिंदी सार (Hemant के लिए):** चरण 1 पूरा है। 28 नवंबर को चैट मुख्य पेज बना और local agents स्थिर हुए; 7 दिसंबर को picture/video engines और GPU मशीन जोड़ने का काम commit हुआ और `master` को काम वाली branch के बराबर लाया गया।
 8 दिसंबर: Lipi OS में era styles, Tamil-Brahmi, print-ready export, kiosk, visitors के लिए QR और OCR नापने का launcher जुड़ा। Product brief / price sheet: https://claude.ai/artifact/Q335RmmgxChefDcQWdvyvv (kiosk/film के दाम आपको भरने हैं)।
+9 दिसंबर: संयुक्ताक्षरों की जाँच और सुधार, नाम कोश (343 नाम), शब्द कोश (175 शब्द), Kosh tab, letters board पर युगों की पट्टी और संयुक्ताक्षर बोर्ड, आज की लिपियों के नासिक नियम, और 8 पन्नों की "Your name in Brahmi" नाम-किताब (PDF)। UI options canvas: https://claude.ai/artifact/FbEeRH9uiCZADjHcsXjeEg
 प्रोडक्शन-तैयारी रिपोर्ट: https://claude.ai/artifact/2okJevx3RySdxbdc7sLLgy । आपके फ़ैसले बाक़ी हैं (नीचे "Open decisions")।
 
 ---
@@ -26,8 +27,8 @@ Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018R
 - `launchers/` + `Maataa.command` — double-click menus for Hemant.
 - Roadmap doc (Claude Docs): https://claude.ai/artifact/GmMLLgradavjyngPpVS3Cx — tabs: Roadmap, License list, Phase 1 kit, Investor readiness.
 
-## 4. Test status (2026-12-08)
-- nova-console: `node --test tests/*.test.js` → 963 tests, 953 pass, 9 skipped; 1 fails only in the VM (`agent-browser.test.js`: no Playwright Chromium in the VM; passes on the Mac).
+## 4. Test status (2026-12-09)
+- nova-console: `node --test tests/*.test.js` → 969 tests, 959 pass, 9 skipped; 1 fails only in the VM (`agent-browser.test.js`: no Playwright Chromium in the VM; passes on the Mac).
 - Mac, `Maataa - Run all checks` 2026-12-08: 97/97 browser checks, Rust 21/21, real models 9/10 (translate names without glossary).
 - Release evidence: `Build NOVA app.command` now records tests, artifact-manifest, clean-install and a signed update-manifest (`scripts/release-evidence.js`, `scripts/clean-install-check.js`; signing key in `~/.maataa-release`, public key `packaging/update-public-key.pem`). Still missing: codesign, notarization (need Apple Developer ID). Check with `npm run release:check`.
 - Not run in the VM: 19 Playwright e2e specs, Rust tests, real-model checks — Hemant runs `launchers/Maataa - Run all checks.command` on the Mac; summary in `nova-console/data/checks/all-checks-latest.md`.
@@ -44,6 +45,13 @@ Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018R
 - Embeddings: default `nomic-embed-text` (`lib/knowledge.js`, env `EMBED_MODEL`).
 
 ## 6. What was done recently (newest first)
+- 2026-12-08/09 `774e880`…`d881a7c` — **Lipi OS, letters and books** (checked on the Mac by typing on the kiosk):
+  - Conjuncts checked with HarfBuzz in 21 fonts (39 clusters) and on the kiosk. Fixed: Dives Akuru boxes (Noto Serif Dives Akuru 2.000 lacks ca ja nya sha kha gha aa ii uu, anusvara, digits; `tools/build-lipi-scripts.py --fonts-only` drops what a font cannot draw, recorded as `notInFont`, kept in Devanagari); a kept letter keeps its signs (no dotted circle); Kharoshthi ङ्ग; outlined export draws kept letters with Noto Sans Devanagari; kiosk `fit()` measures ink (deep stacks, right-to-left width) and refits when fonts load.
+  - Nasal before a consonant per script: Bengali/Odia/Malayalam join the class nasal (হেমন্ত); Gurmukhi tippi/bindi and addak (ਹੇਮੰਤ, ਪੱਤਾ, ਕੰਮ). IAST of nukta letters per ISO 15919 (fātimā).
+  - नाम कोश `lib/lipi-names.json` (`tools/build-lipi-names.py`, 343 names, 458 spellings; `lib/lipi-phonetic.js` looks names up first). शब्द कोश `lib/lipi-brahmi-lexicon.json` 130 → 175 headwords; the 45 new ones carry `review` (check against Hultzsch 1925). `lib/lipi-kosh.js`, `GET /api/lipi/kosh`, Lipi OS tab "Kosh · कोश".
+  - Letters board: Tamil-Brahmi column (ḻa ṟa ṉa), "Through the ages" strip per letter, 15th board of 22 conjuncts.
+  - Name book `lib/lipi-namebook.js`: 8-page A5 outlined PDF from a name; `POST /api/lipi/namebook`; Export panel button; kiosk phone page link (setting "Name book on the phone page", default on). Noto Sans Bengali, Gurmukhi, Gujarati, Oriya, Telugu, Kannada, Malayalam shipped (fontsource 5.3.1, OFL).
+  - Design canvas (UI options, language/sponsors/support/legal drafts, pricing matrix, conjunct chart, name-book sample): https://claude.ai/artifact/FbEeRH9uiCZADjHcsXjeEg
 - 2026-12-08 `2135c6a`, `a9f088f`, `bff8528` — **Lipi OS**:
   - Era styles `Brah+Kush`/`Brah+Gupt`/`Brah+Turk` and Tamil-Brahmi `Brah-Taml` (30 scripts). Fonts are built by `tools/build-lipi-era-fonts.py` (fontTools + skia-pathops); the puḷḷi is a mark-to-base above.
   - Export: PDF/SVG with outlined letters, PNG made in the browser (`lib/lipi-export.js`, `tools/lipi-shape.py` with uharfbuzz; font tools are in `~/.maataa/fonttools`, installed by `scripts/install-font-tools-mac.sh`).
@@ -71,7 +79,9 @@ Last updated: 2026-12-08 (by Claude, session https://claude.ai/code/session_018R
 
 5. Before customers: Apple Developer account for codesign + notarization; SDXL licence terms check; decide the 18 unmerged branches (mostly `codex/guru-*`); review the results of `Maataa - Run all checks` from the Mac.
 
-6. Lipi OS: fill in the kiosk/film prices in the product brief (link at the top); run Lipi - Measure OCR on 30–50 photos before selling OCR.
+6. Lipi OS: fill in the kiosk/film prices in the product brief (link at the top); run Lipi - Measure OCR on 30–50 photos before selling OCR (the 82 gallery images have no scholars' readings yet; Hultzsch/Fleet/Lüders give them).
+7. Lipi OS: record the 21 approximate letter sounds (aspirates घ झ ढ ध भ, ऋ ॠ ऌ ॡ, …) with a Sanskrit speaker; have the 45 new शब्द कोश entries checked against Hultzsch; have the draft terms/privacy (DPDP Act 2023, Rules 2025) checked by a lawyer.
+8. Lipi OS, not built yet: the kiosk's 11-language interface and sponsor strip (designed only); Grantha deep stacks slightly overflow their name-book card.
 
 ## 8. Next phases
 See the roadmap doc. Phase 1 (services + film-toolkit pilot) is done in code; business items (3 service clients, pilot project choice) are Hemant's.
