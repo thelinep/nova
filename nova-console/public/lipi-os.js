@@ -304,6 +304,13 @@ async function letters(el, deps, rerender) {
           ${cur.sound.ipa ? `<p class="lo-note">Sound /${h(cur.sound.ipa)}/${cur.sound.approx ? ' · approximate' : ''} · Hindi pronunciation</p>` : ''}
           ${cur.note ? `<p class="lo-note">${h(cur.note)}</p>` : ''}
         </div>
+        ${(cur.ages || []).length > 1 ? `<div class="panel" style="padding:12px">
+          <div class="cap-section-label">Through the ages · युगों में</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${cur.ages.map(a => `<div title="${h(a.label)} · ${h(a.era)}${a.ruled ? ' · a style made by rule' : ''}" style="flex:1 0 74px;border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center">
+            <div style="font-size:30px;line-height:1.6;${fontStyle(a.code)}">${h(a.text)}</div>
+            <div style="font-size:11px;font-weight:600">${h(a.label.replace(/ Brahmi$/, ''))}${a.ruled ? '*' : ''}</div><div class="lo-note" style="font-size:10.5px">${h(a.era)}</div></div>`).join('')}</div>
+          <p class="lo-note" style="margin-top:6px">One simplified line of descent, oldest first. * Kushan, Gupta and Turkestani are Maataa styles made by rule from one Brahmi font, not traced from inscriptions.</p>
+        </div>` : ''}
         <div class="panel" style="padding:12px">
           <div class="cap-section-label">Type and grammar · व्याकरण</div>
           <dl class="lt-kv">

@@ -67,8 +67,9 @@ test('Brahmi+ era styles: same text as Brahmi, listed for Convert, own fonts, ke
   const conv = lipi.convert('धर्म', { scripts: ['Brah+', 'Brah+Gupt'] }).results;
   assert.equal(conv.length, 2);
   const board = require('../lib/lipi-letters').board();
-  const cols = JSON.stringify(board).match(/Brah\+(Kush|Gupt|Turk)/g);
-  assert.equal(cols, null, 'the letters board shows Brahmi and Brahmi+ only');
+  assert.ok(!board.scripts.some(s => /^Brah\+(Kush|Gupt|Turk)$/.test(s.code)), 'era styles are not script columns of the letters board');
+  assert.ok(board.letters.every(l => !Object.keys(l.renders).some(c => /^Brah\+(Kush|Gupt|Turk)$/.test(c))), 'nor renders of their own: the same Brahmi text');
+  assert.deepEqual(board.letters.find(l => l.char === 'क').ages.filter(a => a.ruled).map(a => a.code), ['Brah+Kush', 'Brah+Gupt', 'Brah+Turk'], 'they appear only in the through-the-ages strip, marked as made by rule');
 });
 
 test('the shipped page knows a font for every Brahmi+ era', () => {
