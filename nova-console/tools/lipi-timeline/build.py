@@ -22,6 +22,7 @@ for x in q1:
 EXTRA={'Q1073942':'Psin','Q1113155':'x-iber','Q1113698':'x-iber','Q111605609':'x-voyn','Q112887344':'Aran','Q1147857':'Hani','Q116451':'x-jawi','Q118780073':'Bali','Q11932':'Armn','Q11981875':'Runr','Q1271335':'Arab','Q133800':'Aran','Q135873371':'Kawi','Q150':'Latn','Q1510113':'Palm','Q15104320':'x-pall','Q1510712':'Arab','Q1519562':'Arab','Q15214915':'Hang','Q161428':'Geok','Q1860':'Latn','Q1937113':'Runr','Q19745515':'Sund','Q2493875':'x-phai','Q25704993':'Cyrl','Q260780':'Arab','Q2673515':'Latn','Q278446':'Latn','Q2866751':'Geok','Q29647':'Arab','Q30894934':'Latn','Q3138753':'Egyp','Q32063':'Phlv','Q33247835':'Latn','Q33247994':'Latn','Q33259746':'Latn','Q33262074':'Grek','Q3611036':'Grek','Q397':'Latn','Q4120479':'Arab','Q41670':'Latn','Q4338006':'Ital','Q440608':'x-pheb','Q472586':'Narb','Q49341':'Kawi','Q570411':'Cyrl','Q69523795':'Latn','Q744068':'Aran','Q7476695':'Hani','Q756802':'Beng','Q784235':'Latn','Q785729':'Latn','Q82772':'Hani','Q829464':'Cyrl','Q83942':'x-jawi','Q862803':'x-many','Q875344':'x-nom','Q894350':'Cyrl','Q9129':'Grek'}
 qcode.update(EXTRA)
 twd=json.load(open('titles_wd.json'))
+ALT=json.load(open('alt.json'))
 PLACE=re.compile(r'city|district|state|country|province|region|county|settlement|mountain|island|village|town|prefecture|municipal|lake|atoll|şəhər|commune|capital|park|range|ethnic|dynasty|paleocontinent|subprefecture|territorial',re.I)
 OBJ=re.compile(r'inscription|manuscript|stele|tablet|papyr|codex|gospel|artefact|artifact|find|seal|sword|palette|obelisk|runestone|plate|pillar|scroll|letters|text|work|literature|periodical|axe|cup|ring|comb|calendar|code of law|missal|sarcophagus|collection|library|archive',re.I)
 scripts=[];places={};
@@ -47,8 +48,9 @@ for l in open('scripts.tsv'):
             isobj=bool(types and any(OBJ.search(x) for x in types)) or (t in DATES and not (types and all(PLACE.search(x) for x in types)))
             kind='object' if isobj else ('site' if any('archaeological' in x or 'ancient city' in x or 'temple' in x.lower() or 'monaster' in x.lower() for x in types) else 'place')
             yr=DATES.get(t)
-            places[i]=dict(id=i,name=w['label'] if w else t,title=t,kind=kind,year=yr,yearSrc='editorial' if yr is not None else None,lat=round(lat,4),lon=round(lon,4),
-                           coordSrc=src,coordNote=note,wikidata=w['q'] if w else None,scripts=[])
+            alt=ALT.get(t);nm=(w['label'] if w and not re.match(r'^Q\d+$',w['label']) and not any('disambiguation' in x for x in w['types']) and src=='wikidata' else (alt or t))
+            places[i]=dict(id=i,name=nm,title=t,kind=kind,year=yr,yearSrc='editorial' if yr is not None else None,lat=round(lat,4),lon=round(lon,4),
+                           coordSrc=src,coordNote=note,wikidata=w['q'] if w and not any('disambiguation' in x for x in w['types']) else None,scripts=[])
         if code not in places[i]['scripts']: places[i]['scripts'].append(code)
         s['attest'].append(i)
     s['from']=s.pop('from_')
