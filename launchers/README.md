@@ -5,6 +5,7 @@ Double-click **Maataa.command** in the brahmini folder for a menu of everything 
 | Script | What it does |
 | --- | --- |
 | Maataa - Start coding | Starts Ollama and Maataa, makes sure a coding model is installed, approves ~/Maataa Projects, offers the coding checks |
+| Lipi - Kiosk | Opens the Lipi OS kiosk full screen (a visitor types a name and sees it in Brahmi and other historic scripts); offline; settings by holding the top-left corner for 3 seconds |
 | Maataa - Run all checks | Runs the unit tests, the 19 browser checks (Playwright; downloads Chromium once), the desktop-app Rust checks and the real-model checks with the main model, and writes one summary to nova-console/data/checks/all-checks-latest.md |
 | Connect GPU machine | Links Workstation to a rented GPU machine (RunPod, Vast.ai, E2E) or your own PC through an SSH tunnel; ComfyUI there stays local and is installed from a tagged release |
 | Maataa - Test with real models | Runs the coding loop and text skills against the local Ollama models you pick, and saves a pass/fail report per model in nova-console/data/checks |

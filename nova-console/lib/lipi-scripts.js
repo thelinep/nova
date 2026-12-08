@@ -200,9 +200,10 @@ function reverseTable() {
 }
 
 /** Any supported script (or SLP1 in Latin letters) -> Devanagari. */
-function toDeva(text) {
+function toDeva(text, opts = {}) {
   const t = String(text);
   if (!t.trim()) return '';
+  if (opts.phonetic && /[a-zA-Z]/.test(t)) return toDeva(require('./lipi-phonetic').toDevanagari(t));   // everyday spelling (kiosk)
   if (/[a-zA-Z]/.test(t) && /^[\x00-\x7f]*$/.test(t)) return slp1.toDevanagari(t);
   if (/[\u{10A00}-\u{10A5F}]/u.test(t)) throw error('Kharoshthi can be written here but not read back yet. Type Devanagari or another Brahmic script.');
   const rev = reverseTable(), chars = [...t.normalize('NFC')], out = [];
@@ -267,7 +268,7 @@ function convert(text, opts = {}) {
   const codes = Array.isArray(opts.scripts) && opts.scripts.length ? opts.scripts : list().map(s => s.code);
   const bad = codes.filter(c => !known(c));
   if (bad.length) throw error(`Lipi does not know: ${bad.join(', ')}.`);
-  const devanagari = toDeva(raw);
+  const devanagari = toDeva(raw, { phonetic: !!opts.phonetic });
   const spelled = opts.hindi ? hindiSpelling(devanagari) : devanagari;
   const meta = Object.fromEntries(list().map(s => [s.code, s]));
   let iast = '';

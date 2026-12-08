@@ -741,7 +741,8 @@ async function convert(el, deps, rerender) {
       <div class="lo-res"><span class="lo-note">Read as Devanagari</span><span class="s" lang="hi">${h(o.devanagari)}</span><span></span></div>
       ${o.spelling === 'hindi-pronunciation' ? `<div class="lo-res"><span class="lo-note">Spelled as pronounced</span><span class="s" lang="hi">${h(o.spelled)}</span><span></span></div>` : ''}
       ${o.iast ? `<div class="lo-res"><span class="lo-note">IAST</span><span class="s" style="font-size:16px">${h(o.iast)}</span><button class="btn btn-line lo-copy" data-t="${h(o.iast)}">Copy</button></div>` : ''}
-      ${o.results.map(r => `<div class="lo-res"><span><strong style="font-size:13px">${h(r.label)}</strong><br><span class="lo-note">${h(r.hi || '')}</span></span><span><span class="s" dir="${r.direction}" style="${fontStyle(r.code)}">${h(r.text)}</span>${r.missing.length ? `<br><span class="m">Kept in Devanagari (no form in ${h(r.label)}): ${h(r.missing.join(' '))}</span>` : ''}${S.conv.halant !== 'visible' && r.halantStyle && r.halantStyle !== 'stacked' ? `<br><span class="lo-note">${r.halantStyle === 'partial' ? 'Some conjuncts join; others show the halant.' : 'Shown with a visible halant.'} ${h((all.find(x => x.code === r.code) || {}).halantNote || '')}</span>` : ''}</span><button class="btn btn-line lo-copy" data-t="${h(r.text)}">Copy</button></div>`).join('')}
+      ${exportPanel(o, deps)}
+      ${o.results.map(r => `<div class="lo-res"><span><strong style="font-size:13px">${h(r.label)}</strong><br><span class="lo-note">${h(r.hi || '')}</span></span><span><span class="s" dir="${r.direction}" style="${fontStyle(r.code)}">${h(r.text)}</span>${r.missing.length ? `<br><span class="m">Kept in Devanagari (no form in ${h(r.label)}): ${h(r.missing.join(' '))}</span>` : ''}${S.conv.halant !== 'visible' && r.halantStyle && r.halantStyle !== 'stacked' ? `<br><span class="lo-note">${r.halantStyle === 'partial' ? 'Some conjuncts join; others show the halant.' : 'Shown with a visible halant.'} ${h((all.find(x => x.code === r.code) || {}).halantNote || '')}</span>` : ''}</span><span class="lo-row" style="gap:4px"><button class="btn btn-line lo-copy" data-t="${h(r.text)}">Copy</button>${EXPORTABLE.has(r.code) ? `<button class="btn btn-line lo-exp1" data-code="${h(r.code)}" title="Save this script as a print-ready file">Export</button>` : ''}</span></div>`).join('')}
     </div>` : ''}`;
   const readText = () => { S.conv.text = el.querySelector('#loText').value; };
   el.querySelector('#loGo').onclick = async () => { readText(); await run(); rerender(); };
@@ -751,6 +752,59 @@ async function convert(el, deps, rerender) {
   el.querySelector('#loNone').onclick = () => { readText(); S.conv.sel = new Set(); S.conv.out = null; rerender(); };
   el.querySelectorAll('.lo-chip[data-code]').forEach(b => b.onclick = async () => { const c = b.dataset.code; S.conv.sel.has(c) ? S.conv.sel.delete(c) : S.conv.sel.add(c); readText(); if (S.conv.sel.size) await run(); else S.conv.out = null; rerender(); });
   el.querySelectorAll('.lo-copy').forEach(b => b.onclick = () => { navigator.clipboard?.writeText(b.dataset.t).then(() => deps.toast('Copied.'), () => deps.toast('Copy was blocked; select the text instead.')); });
+  wireExport(el, deps, readText);
+}
+
+// --- export: print-ready SVG / PDF / PNG of the converted text (lib/lipi-export.js) ----------------
+// Scripts with a font shipped by Maataa; the modern ones use the computer's fonts and are not exported yet.
+export const EXPORTABLE = new Set(['Brah', 'Brah+', 'Brah+Kush', 'Brah+Gupt', 'Brah+Turk', 'Brah-Taml', 'Khar', 'Bhks', 'Shrd', 'Sidd', 'Gran', 'Nand', 'Newa', 'Tirh', 'Takr', 'Modi', 'Kthi', 'Dogr', 'Sind', 'Diak', 'Kawi']);
+if (!S.exp) S.exp = { format: 'pdf', page: 'A4', orientation: 'auto', labels: true, title: '', color: '#1a1a1a', dpi: 300 };
+function exportPanel(o, deps) {
+  const h = deps.escapeHtml, e = S.exp, n = o.results.filter(r => EXPORTABLE.has(r.code)).length;
+  if (!n) return '';
+  const opt = (v, cur, label) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${label}</option>`;
+  return `<div class="lo-res" id="loExport" style="grid-template-columns:1fr"><div class="lo-row" style="gap:6px">
+    <strong style="font-size:13px">Export ${n} script${n > 1 ? 's' : ''}</strong>
+    <select id="loExpFormat" aria-label="File type" style="${deps.FIELD}">${opt('pdf', e.format, 'PDF (print)')}${opt('svg', e.format, 'SVG (outlines)')}${opt('png', e.format, 'PNG (picture)')}</select>
+    <select id="loExpPage" aria-label="Page size" style="${deps.FIELD}">${['A4', 'A3', 'A2', 'A1'].map(p => opt(p, e.page, p)).join('')}${opt('fit', e.page, 'Fit to text')}</select>
+    <select id="loExpOrient" aria-label="Orientation" style="${deps.FIELD}">${opt('auto', e.orientation, 'Auto')}${opt('portrait', e.orientation, 'Portrait')}${opt('landscape', e.orientation, 'Landscape')}</select>
+    <input id="loExpTitle" aria-label="Title (optional)" placeholder="Title (optional)" value="${h(e.title)}" style="${deps.FIELD};width:160px">
+    <label class="lo-note"><input type="checkbox" id="loExpLabels" ${e.labels ? 'checked' : ''}> Script names</label>
+    <label class="lo-note">Colour <input type="color" id="loExpColor" value="${h(e.color)}"></label>
+    <button class="btn btn-amber" id="loExpGo">Download</button></div>
+    <p class="lo-note" id="loExpNote" style="margin:4px 0 0">Letters are saved as outlines, so the file prints the same anywhere without the fonts. PNG is made at ${e.dpi} dpi.</p></div>`;
+}
+async function download(body, deps) {
+  const fmt = body.format === 'png' ? 'svg' : body.format;
+  const res = await fetch('/api/lipi/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, format: fmt }) });
+  if (!res.ok) { let m = 'Export failed.'; try { m = (await res.json()).error || m; } catch (_) {} throw new Error(m); }
+  let blob = await res.blob(), name = (/filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '') || [])[1] || 'lipi.' + fmt;
+  if (body.format === 'png') { blob = await svgToPng(blob, S.exp.dpi); name = name.replace(/\.svg$/, '.png'); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const missing = decodeURIComponent(res.headers.get('X-Lipi-Missing') || '');
+  deps.toast(res.headers.get('X-Lipi-Outlines') === '0' ? 'Saved. The font tools are not installed, so the SVG carries the fonts instead of outlines.' : missing ? 'Saved. Kept in Devanagari: ' + missing : 'Saved ' + name + '.');
+}
+/** The outlined SVG drawn onto a canvas at the chosen dpi (the SVG is sized in millimetres). */
+export async function svgToPng(svgBlob, dpi = 300) {
+  const text = await svgBlob.text();
+  const m = /width="([\d.]+)mm" height="([\d.]+)mm"/.exec(text) || [0, 210, 297];
+  const w = Math.round(m[1] / 25.4 * dpi), hgt = Math.round(m[2] / 25.4 * dpi);
+  const img = new Image(); img.src = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+  await img.decode();
+  const c = document.createElement('canvas'); c.width = w; c.height = hgt;
+  const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, hgt); g.drawImage(img, 0, 0, w, hgt);
+  URL.revokeObjectURL(img.src);
+  return await new Promise(r => c.toBlob(r, 'image/png'));
+}
+function wireExport(el, deps, readText) {
+  const q = id => el.querySelector('#' + id);
+  if (!q('loExport') && !el.querySelector('.lo-exp1')) return;
+  const read = () => { if (!q('loExport')) return; S.exp.format = q('loExpFormat').value; S.exp.page = q('loExpPage').value; S.exp.orientation = q('loExpOrient').value; S.exp.title = q('loExpTitle').value; S.exp.labels = q('loExpLabels').checked; S.exp.color = q('loExpColor').value; };
+  const body = codes => ({ text: S.conv.text, codes, halant: S.conv.halant, format: S.exp.format, page: S.exp.page, orientation: S.exp.orientation, title: S.exp.title, labels: S.exp.labels, color: S.exp.color, roman: true });
+  const go = async (codes, btn) => { readText(); read(); btn.disabled = true; try { await download(body(codes), deps); } catch (e) { deps.toast(e.message); } finally { btn.disabled = false; } };
+  if (q('loExpGo')) q('loExpGo').onclick = () => go(S.conv.out.results.map(r => r.code).filter(c => EXPORTABLE.has(c)).slice(0, 12), q('loExpGo'));
+  el.querySelectorAll('.lo-exp1').forEach(b => b.onclick = () => { read(); go([b.dataset.code], b); });
 }
 
 // --- scripts registry --------------------------------------------------------------------------------

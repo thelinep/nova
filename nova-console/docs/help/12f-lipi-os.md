@@ -61,6 +61,26 @@ Plain Brahmi+ stands for the Ashokan (Maurya) shapes, which Noto Sans Brahmi fol
 
 The font is Maataa Lipi Tamil Brahmi: Brahmi+ shapes, with the puḷḷi placed above the letter (Noto Sans Brahmi draws it beside the letter). Converted text follows the later inscriptions that mark the puḷḷi; the earliest ones leave it out and readers decide from context, which a converter cannot do.
 
+### Export: print-ready files
+
+Under the results in **Convert**, **Export** saves the text as a file for print, signage, film titles or a museum label:
+
+- **PDF (print):** one vector page, A4 to A1 or fitted to the text, portrait or landscape (Auto picks portrait for more than two scripts).
+- **SVG (outlines):** every letter as an outline, so it opens and prints the same in Illustrator, Inkscape or a print shop without the fonts.
+- **PNG (picture):** made from the same outlines at 300 dpi.
+
+Each script row also has its own **Export** button. Options: a title, script names on or off, and the colour. The file is shaped with the same fonts and rules as the screen, so conjuncts, stacked letters, the Tamil-Brahmi puḷḷi and right-to-left Kharoshthi come out as shown; an edited font from the conjunct editor is used. Export works for the 21 scripts whose fonts Maataa ships (Brahmi and its styles, Tamil-Brahmi, Kharoshthi, Sharada, Siddham, Grantha and the other historic scripts); the modern scripts use your computer's fonts and are not exported yet. Outlines need the Lipi font tools (double-click **Lipi - Install font tools** in brahmini/launchers); without them only SVG is possible, with the fonts embedded instead of outlines.
+
+### Kiosk mode
+
+For an exhibition or a museum, double-click **Lipi - Kiosk** in brahmini/launchers. It opens a full-screen page where a visitor types a name and sees it in Brahmi+, Gupta, Tamil-Brahmi, Kharoshthi, Grantha and Siddham at once. It works offline.
+
+- Visitors type with the computer's keyboard or with the on-screen **ABC** or **अ** (Hindi) keyboard. Names in English letters are read as people spell them (Hemant, Priya, Lakshmi); the kiosk shows its reading (हेमन्त) so a visitor can correct it with the Hindi keyboard.
+- When nobody touches it, it shows example names, and after 45 seconds without a touch it starts over.
+- **Settings:** press and hold the top-left corner for 3 seconds to choose up to nine scripts, the title and subtitle, the start-over time, light colours and a **Print** button. With Chrome, the launcher prints straight to the default printer without a dialog.
+- Leave the kiosk with ⌘Q.
+
+
 ### Conjunct editor
 
 Open **Conjunct editor** to change how a pair is drawn in Brahmi+, Sharada or Dives Akuru.

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Lipi OS · Write your name in Brahmi</title>
+<!--
+  Lipi OS kiosk: a visitor types a name and sees it in historic Indian scripts.
+  Runs on this computer only (no internet). Open with "Lipi - Kiosk.command" or /lipi-kiosk.html.
+  Settings: press and hold the top-left corner for 3 seconds, or use the address:
+    ?scripts=Brah+,Brah+Gupt,Brah-Taml,Khar   which scripts (codes from /api/lipi/scripts)
+    &title=…&subtitle=…                     headings     &idle=45   seconds before it starts over
+    &print=1                                show a Print button   &theme=light|dark
+-->
+<style>
+@font-face{font-family:'Work Sans';src:url('/fonts/ui/work-sans-latin-400-normal.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Work Sans';src:url('/fonts/ui/work-sans-latin-600-normal.woff2') format('woff2');font-weight:600}
+:root{--bg:#12100d;--panel:#1d1a15;--line:#3a332a;--ink:#f3ead8;--muted:#b3a68e;--amber:#e0a43a;--key:#2a251e}
+body.light{--bg:#f7f1e4;--panel:#fffaf0;--line:#d9ccb3;--ink:#2a2118;--muted:#7a6b55;--amber:#b5741a;--key:#efe5d1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Work Sans',system-ui,sans-serif;overflow:hidden;user-select:none}
+#app{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;padding:2.2vh 3vw;gap:1.6vh}
+header h1{margin:0;font-size:clamp(26px,4.2vh,54px);font-weight:600;letter-spacing:.01em}
+header p{margin:.4vh 0 0;color:var(--muted);font-size:clamp(15px,2.1vh,26px)}
+.entry{display:flex;gap:1vw;align-items:stretch}
+#name{flex:1;font:600 clamp(28px,5vh,64px)/1.2 'Work Sans',system-ui,sans-serif;padding:1vh 1.4vw;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);outline:none;min-width:0}
+#name:focus{border-color:var(--amber)}
+.btn{font:600 clamp(16px,2.2vh,26px) 'Work Sans',system-ui,sans-serif;border-radius:14px;border:2px solid var(--line);background:var(--key);color:var(--ink);padding:0 1.6vw;cursor:pointer;min-height:7vh}
+.btn.on,.btn.primary{border-color:var(--amber);color:var(--amber)}
+#reading{color:var(--muted);font-size:clamp(15px,2.2vh,26px);min-height:1.4em}
+#reading b{color:var(--ink);font-weight:600}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30vw),1fr));gap:1.4vh 1.4vw;align-content:start;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.4vh 1.4vw;display:flex;flex-direction:column;justify-content:center;min-height:15vh;transition:opacity .5s}
+.card .l{font-size:clamp(14px,1.9vh,22px);color:var(--muted)}
+.card .l b{color:var(--ink);font-weight:600}
+.card .t{font-size:clamp(40px,8vh,110px);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.fade .card .t{opacity:.35}
+#kb{display:none;gap:.8vh;flex-direction:column}
+#kb.show{display:flex}
+.row{display:flex;gap:.5vw;justify-content:center}
+.k{flex:1;max-width:7vw;min-height:6.4vh;font:600 clamp(18px,3vh,36px) 'Work Sans',system-ui,sans-serif;background:var(--key);color:var(--ink);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.k.wide{max-width:22vw;flex:3}
+.k:active{background:var(--amber);color:#000}
+#hint{position:fixed;left:0;top:0;width:9vh;height:9vh}
+#admin{position:fixed;inset:6vh 10vw;background:var(--panel);border:2px solid var(--amber);border-radius:20px;padding:3vh 3vw;display:none;overflow:auto;z-index:5;font-size:18px}
+#admin.show{display:block}
+#admin label{display:inline-flex;gap:8px;align-items:center;margin:6px 18px 6px 0}
+#admin input[type=text],#admin input[type=number]{font:18px 'Work Sans',system-ui,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#printArea{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff;overflow:visible}
+  #app,#admin,#hint{display:none!important}
+  #printArea{display:block}
+  #printArea img{width:210mm;height:297mm;display:block}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="title"></h1><p id="subtitle"></p></header>
+  <div>
+    <div class="entry">
+      <input id="name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" aria-label="Your name">
+      <button class="btn" id="kbAbc" aria-pressed="false">ABC</button>
+      <button class="btn" id="kbDeva" aria-pressed="false" lang="hi">अ</button>
+      <button class="btn" id="clear">Clear</button>
+      <button class="btn primary" id="print" hidden>Print</button>
+    </div>
+    <div id="reading" aria-live="polite"></div>
+  </div>
+  <div id="cards" aria-live="polite"></div>
+  <div id="kb" aria-label="On-screen keyboard"></div>
+</div>
+<div id="hint" title="Press and hold for settings"></div>
+<div id="admin" role="dialog" aria-label="Kiosk settings"></div>
+<div id="printArea"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const DEFAULT = ['Brah+', 'Brah+Gupt', 'Brah-Taml', 'Khar', 'Gran', 'Sidd'];
+const saved = (() => { try { return JSON.parse(localStorage.getItem('lipi.kiosk') || '{}'); } catch (_) { return {}; } })();
+const cfg = {
+  scripts: (q.get('scripts') || saved.scripts || DEFAULT.join(',')).split(',').map(s => s.trim()).filter(Boolean).slice(0, 9),
+  title: q.get('title') || saved.title || 'Write your name in Brahmi',
+  subtitle: q.get('subtitle') || saved.subtitle || 'अपना नाम ब्राह्मी और भारत की प्राचीन लिपियों में देखिए · Type your name, see it as it was written 2,000 years ago',
+  idle: Math.max(15, Number(q.get('idle') || saved.idle || 45)),
+  print: (q.get('print') || String(saved.print ?? '')) === '1',
+  theme: q.get('theme') || saved.theme || 'dark',
+};
+const SAMPLES = ['Ashoka', 'Asha', 'Bharat', 'Meera', 'Vikram', 'Priya', 'Arjun', 'Lakshmi', 'Kabir', 'Gautam'];
+const $ = id => document.getElementById(id);
+let meta = {}, fonts = {}, timer = null, idleTimer = null, attract = null, sample = 0, last = '';
+
+document.body.classList.toggle('light', cfg.theme === 'light');
+$('title').textContent = cfg.title; $('subtitle').textContent = cfg.subtitle;
+$('print').hidden = !cfg.print;
+
+async function get(p) { const r = await fetch(p); if (!r.ok) throw new Error((await r.json()).error || r.status); return r.json(); }
+async function post(p, b) { const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status); return r; }
+
+async function boot() {
+  const [list, ex] = await Promise.all([get('/api/lipi/scripts'), get('/api/lipi/export')]);
+  meta = Object.fromEntries(list.map(s => [s.code, s])); fonts = ex.fonts || {};
+  cfg.scripts = cfg.scripts.filter(c => meta[c] && fonts[c]);
+  if (!cfg.scripts.length) cfg.scripts = DEFAULT;
+  const css = Object.entries(fonts).map(([c, url]) => `@font-face{font-family:'K ${c}';src:url('${url}') format('woff2')}`).join('\n');
+  document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+  $('cards').innerHTML = cfg.scripts.map(c => `<div class="card"><div class="l"><b>${esc(meta[c].label)}</b>${meta[c].era ? ' · ' + esc(meta[c].era) : ''}</div><div class="t" data-code="${esc(c)}" dir="${meta[c].direction || 'ltr'}" style="font-family:'K ${c}',sans-serif"></div></div>`).join('');
+  startAttract();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function show(text, { demo = false } = {}) {
+  if (!text.trim()) { document.querySelectorAll('.card .t').forEach(t => t.textContent = ''); $('reading').textContent = ''; return; }
+  try {
+    const out = await (await post('/api/lipi/convert', { text, scripts: cfg.scripts, phonetic: true })).json();
+    for (const r of out.results) { const el = document.querySelector(`.card .t[data-code="${CSS.escape(r.code)}"]`); if (el) { el.textContent = r.text; fit(el); } }
+    $('reading').innerHTML = demo ? '' : `Read as <b lang="hi">${esc(out.devanagari)}</b>${out.iast ? ' · ' + esc(out.iast) : ''} — not right? Use the <b>अ</b> keyboard to spell it in Hindi.`;
+  } catch (e) { $('reading').textContent = e.message; }
+}
+/** Shrinks a long name so it fits its card. */
+function fit(el) { el.style.fontSize = ''; let s = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth && s > 18) { s -= 4; el.style.fontSize = s + 'px'; } }
+
+function startAttract() {
+  stopAttract(); $('cards').classList.add('fade');
+  const step = () => { show(SAMPLES[sample++ % SAMPLES.length], { demo: true }); };
+  step(); attract = setInterval(step, 3500);
+}
+function stopAttract() { if (attract) clearInterval(attract); attract = null; $('cards').classList.remove('fade'); }
+function touched() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { $('name').value = ''; last = ''; keyboard(null); startAttract(); }, cfg.idle * 1000);
+}
+function changed() {
+  const v = $('name').value; if (v === last) return; last = v; stopAttract(); touched();
+  clearTimeout(timer); timer = setTimeout(() => show(v), 200);
+}
+$('name').addEventListener('input', changed);
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (attract && !$('admin').classList.contains('show')) { stopAttract(); show($('name').value); } touched(); }, true));
+$('clear').onclick = () => { $('name').value = ''; changed(); $('name').focus(); };
+
+// on-screen keyboards
+const ABC = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const DEVA = [['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ए', 'ऐ', 'ओ', 'औ', 'ऋ'], ['क', 'ख', 'ग', 'घ', 'च', 'छ', 'ज', 'झ', 'ट', 'ठ', 'ड', 'ढ', 'ण'], ['त', 'थ', 'द', 'ध', 'न', 'प', 'फ', 'ब', 'भ', 'म', 'य', 'र', 'ल'], ['व', 'श', 'ष', 'स', 'ह', 'ळ', 'ा', 'ि', 'ी', 'ु', 'ू', 'े', 'ै'], ['ो', 'ौ', 'ं', 'ः', '्', 'ृ']];
+let kbMode = null;
+function keyboard(mode) {
+  kbMode = kbMode === mode ? null : mode;
+  $('kbAbc').classList.toggle('on', kbMode === 'abc'); $('kbAbc').setAttribute('aria-pressed', kbMode === 'abc');
+  $('kbDeva').classList.toggle('on', kbMode === 'deva'); $('kbDeva').setAttribute('aria-pressed', kbMode === 'deva');
+  const rows = kbMode === 'abc' ? ABC.map(r => [...r]) : kbMode === 'deva' ? DEVA : [];
+  $('kb').classList.toggle('show', !!kbMode);
+  $('kb').innerHTML = rows.map(r => `<div class="row">${r.map(k => `<button class="k" data-k="${k}">${kbMode === 'abc' ? k.toUpperCase() : k}</button>`).join('')}</div>`).join('')
+    + (kbMode ? `<div class="row"><button class="k wide" data-k=" ">space</button><button class="k wide" data-k="⌫">⌫</button></div>` : '');
+  $('kb').querySelectorAll('.k').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, n = $('name');
+    if (k === '⌫') n.value = [...n.value].slice(0, -1).join('');
+    else if (n.value.length < 40) n.value += (kbMode === 'abc' && !n.value.trim() ? k.toUpperCase() : k);
+    changed();
+  });
+  // the cards make room for the keyboard
+  $('cards').style.gridTemplateColumns = kbMode ? 'repeat(auto-fit,minmax(min(100%,22vw),1fr))' : '';
+}
+$('kbAbc').onclick = () => keyboard('abc');
+$('kbDeva').onclick = () => keyboard('deva');
+
+// print: the export's outlined SVG, one A4 page
+$('print').onclick = async () => {
+  const text = $('name').value.trim(); if (!text) return;
+  try {
+    const r = await post('/api/lipi/export', { text, codes: cfg.scripts, format: 'svg', page: 'A4', orientation: 'portrait', title: cfg.title, labels: true, roman: true, phonetic: true });
+    const url = URL.createObjectURL(await r.blob());
+    $('printArea').innerHTML = `<img alt="" src="${url}">`;
+    await $('printArea').querySelector('img').decode();
+    window.print();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  } catch (e) { $('reading').textContent = 'Printing is not available: ' + e.message; }
+};
+
+// settings: press and hold the top-left corner for 3 seconds
+let hold = null;
+$('hint').addEventListener('pointerdown', () => { hold = setTimeout(openAdmin, 3000); });
+['pointerup', 'pointerleave'].forEach(ev => $('hint').addEventListener(ev, () => clearTimeout(hold)));
+function openAdmin() {
+  const all = Object.values(meta).filter(s => fonts[s.code]);
+  $('admin').innerHTML = `<h2 style="margin-top:0">Kiosk settings</h2>
+    <p>Scripts (up to 9):</p><div>${all.map(s => `<label><input type="checkbox" value="${esc(s.code)}" ${cfg.scripts.includes(s.code) ? 'checked' : ''}> ${esc(s.label)}</label>`).join('')}</div>
+    <p><label>Title <input type="text" id="aTitle" size="40" value="${esc(cfg.title)}"></label></p>
+    <p><label>Subtitle <input type="text" id="aSub" size="70" value="${esc(cfg.subtitle)}"></label></p>
+    <p><label>Start over after <input type="number" id="aIdle" min="15" max="600" value="${cfg.idle}"> seconds</label>
+       <label><input type="checkbox" id="aPrint" ${cfg.print ? 'checked' : ''}> Print button</label>
+       <label><input type="checkbox" id="aLight" ${cfg.theme === 'light' ? 'checked' : ''}> Light colours</label></p>
+    <p><button class="btn primary" id="aSave">Save</button> <button class="btn" id="aCancel">Close</button></p>
+    <p style="color:var(--muted)">To leave the kiosk: press ⌘Q (Mac) or Alt+F4. Settings are kept on this computer; an address with ?scripts=… overrides them.</p>`;
+  $('admin').classList.add('show');
+  $('aCancel').onclick = () => $('admin').classList.remove('show');
+  $('aSave').onclick = () => {
+    const pick = [...$('admin').querySelectorAll('input[type=checkbox][value]:checked')].map(i => i.value).slice(0, 9);
+    const next = { scripts: pick.join(','), title: $('aTitle').value, subtitle: $('aSub').value, idle: Number($('aIdle').value) || 45, print: $('aPrint').checked ? 1 : 0, theme: $('aLight').checked ? 'light' : 'dark' };
+    try { localStorage.setItem('lipi.kiosk', JSON.stringify(next)); } catch (_) {}
+    location.href = location.pathname;   // reload with the saved settings
+  };
+}
+document.addEventListener('contextmenu', e => e.preventDefault());
+boot().catch(e => { $('reading').textContent = 'Lipi OS is not reachable: ' + e.message; });
+</script>
+</body>
+</html>

@@ -190,6 +190,10 @@ test('HTTP routes on a temporary data folder', { timeout: 30000 }, async () => {
     assert.equal((await req('/api/heritage/providers/match')).json.needs.find(n => n.id === 'runner').proposed.name, 'Ravi');
     const font = await req('/fonts/lipi/noto-sans-brahmi-brahmi-400-normal.woff2'); assert.equal(font.status, 200); assert.equal(font.type, 'font/woff2');
     for (const f of ['/lipi-os.js', '/heritage.js']) assert.equal((await req(f)).status, 200);
+    const ex = await req('/api/lipi/export'); assert.equal(ex.status, 200); assert.ok(Array.isArray(ex.json.formats));
+    const svg = await req('/api/lipi/export', 'POST', { text: 'आशा', codes: ['Brah+'], format: 'svg' });
+    assert.equal(svg.status, 200); assert.equal(svg.type, 'image/svg+xml');
+    assert.equal((await req('/api/lipi/export', 'POST', { text: 'आशा', codes: ['Beng'], format: 'svg' })).status, 400, 'a script without a shipped font is refused');
   } finally { child.kill('SIGTERM'); }
 });
 

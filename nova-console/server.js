@@ -51,6 +51,7 @@ const heritage = require('./lib/heritage');
 const lipiGallery = require('./lib/lipi-gallery');
 const lipiOcr = require('./lib/lipi-ocr');
 const lipiIndus = require('./lib/lipi-indus');
+const lipiExport = require('./lib/lipi-export');
 const brahmiNotes = require('./lib/brahmi-notes');
 const BRAHMI_PAD_JS = path.join(__dirname, 'lib', 'brahmi-pad.js');
 const backgroundJobs = require('./lib/background-jobs');
@@ -1136,7 +1137,13 @@ const routes = [
   { method: 'POST', pattern: /^\/api\/lipi\/conjuncts\/reset-fonts$/, handler: async (_req,res)=>sendJson(res,200,lipiConjuncts.resetFonts()) },
   { method: 'GET', pattern: /^\/api\/lipi\/letters$/, handler: async (_req,res)=>sendJson(res,200,lipiLetters.board()) },
   { method: 'GET', pattern: /^\/api\/lipi\/letters\/([^/]+)$/, handler: async (_req,res,[k])=>sendJson(res,200,lipiLetters.letter(decodeURIComponent(k))) },
-  { method: 'POST', pattern: /^\/api\/lipi\/convert$/, handler: async (req,res)=>{const b=await readJsonBody(req);sendJson(res,200,lipiScripts.convert(b.text,{scripts:b.scripts,hindi:!!b.hindi,halant:b.halant}));} },
+  { method: 'POST', pattern: /^\/api\/lipi\/convert$/, handler: async (req,res)=>{const b=await readJsonBody(req);sendJson(res,200,lipiScripts.convert(b.text,{scripts:b.scripts,hindi:!!b.hindi,halant:b.halant,phonetic:!!b.phonetic}));} },
+  { method: 'GET', pattern: /^\/api\/lipi\/export$/, handler: async (_req,res)=>sendJson(res,200,lipiExport.status()) },
+  { method: 'POST', pattern: /^\/api\/lipi\/export$/, handler: async (req,res)=>{
+      const f = lipiExport.exportFile(await readJsonBody(req));
+      res.writeHead(200, { 'Content-Type': f.type, 'Content-Length': f.body.length, 'Content-Disposition': `attachment; filename="${f.filename}"`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Lipi-Outlines': f.outlines ? '1' : '0', 'X-Lipi-Missing': encodeURIComponent((f.missing || []).join(' ')) });
+      res.end(f.body);
+    } },
   { method: 'GET', pattern: /^\/api\/lipi\/indus$/, handler: async (req,res)=>{const q=new URL(req.url,'http://x').searchParams;sendJson(res,200,lipiIndus.board({group:q.get('group')||''}));} },
   { method: 'GET', pattern: /^\/api\/lipi\/indus\/([a-z0-9-]+)$/, handler: async (_req,res,m)=>sendJson(res,200,lipiIndus.object(m[0])) },
   { method: 'GET', pattern: /^\/api\/lipi\/ocr$/, handler: async (_req,res)=>sendJson(res,200,lipiOcr.status()) },
